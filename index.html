@@ -3,44 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>TG Clicker</title>
+  <title>AgentTap</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0; height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: space-between; padding: 24px;
-      background: #121212; color: #ffffff; font-family: sans-serif;
+      margin: 0; height: 100dvh; overflow: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 16px 16px 24px; background: #121212; color: #ffffff; font-family: sans-serif;
     }
-    .header { text-align: center; }
-    .score { font-size: 48px; font-weight: bold; margin: 10px 0; color: #ffd700; }
+    .header { text-align: center; width: 100%; }
+    .username { font-size: 15px; color: #aaaaaa; }
+    .score { font-size: 44px; font-weight: bold; margin: 6px 0; color: #ffd700; }
+    .stats { font-size: 14px; color: #cccccc; }
+
+    .energy-wrap { width: 100%; max-width: 340px; margin-top: 10px; }
+    .energy-text { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; color: #ffd700; }
+    .energy-bar { width: 100%; height: 10px; background: #262626; border-radius: 6px; overflow: hidden; }
+    .energy-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff9900, #ffe600); transition: width 0.15s; }
+
+    .coin-area { position: relative; display: flex; align-items: center; justify-content: center; }
     .coin {
-      width: 200px; height: 200px; border-radius: 50%;
+      width: 185px; height: 185px; border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #ffe600, #ff9900);
       border: 6px solid #fff3a1; box-shadow: 0 0 30px rgba(255, 180, 0, 0.4);
       display: flex; align-items: center; justify-content: center;
-      font-size: 64px; cursor: pointer; transition: transform 0.08s;
+      font-size: 62px; cursor: pointer; transition: transform 0.08s;
     }
     .coin:active { transform: scale(0.93); }
-    .upgrade-btn {
-      width: 100%; max-width: 320px; padding: 16px; border: none; border-radius: 14px;
-      background: #2b5278; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
+    .float-num {
+      position: absolute; font-size: 24px; font-weight: bold; color: #fff;
+      pointer-events: none; animation: floatUp 0.6s ease-out forwards;
     }
-    .upgrade-btn:disabled { background: #2a2a2a; color: #666; }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-70px); }
+    }
+
+    .controls { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 8px; }
+    .ad-btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(90deg, #ff7b00, #ffb700); color: #121212;
+      font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+    .row { display: flex; gap: 8px; }
+    .btn {
+      flex: 1; padding: 12px 8px; border: none; border-radius: 12px;
+      background: #2b5278; color: #fff; font-size: 13px; font-weight: bold; cursor: pointer;
+    }
+    .btn:disabled { background: #262626; color: #666; }
+    .invite-btn {
+      width: 100%; padding: 12px; border: 1px solid #3a3a3a; border-radius: 12px;
+      background: #1e1e1e; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="header">
-    <div id="username">Привет, Игрок!</div>
+    <div class="username" id="username">Привет, Игрок!</div>
     <div class="score" id="score">0</div>
-    <div id="per-tap">+1 за клик</div>
+    <div class="stats" id="stats">+1 за клик | +0/сек</div>
   </div>
 
-  <div class="coin" id="coin">⚡</div>
+  <div class="energy-wrap">
+    <div class="energy-text">
+      <span>⚡ Энергия</span>
+      <span id="energyLabel">500 / 500</span>
+    </div>
+    <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+  </div>
 
-  <button class="upgrade-btn" id="upgradeBtn">Улучшить клик (Цена: 50)</button>
+  <div class="coin-area" id="coinArea">
+    <div class="coin" id="coin">⚡</div>
+  </div>
+
+  <div class="controls">
+    <button class="ad-btn" id="adBtn">📺 Реклама: +500 и полная энергия</button>
+    <div class="row">
+      <button class="btn" id="upgradeBtn">👆 Клик +1<br>Цена: 50</button>
+      <button class="btn" id="autoBtn">🤖 Авто +1/с<br>Цена: 150</button>
+    </div>
+    <button class="invite-btn" id="inviteBtn">👥 Пригласить друга (+300 монет)</button>
+  </div>
 
   <script>
+    // === ВСТАВЬ СЮДА СВОЙ ID БЛОКА ИЗ ADSGRAM (ТОЛЬКО ЦИФРЫ В КАВЫЧКАХ) ===
+    const ADSGRAM_BLOCK_ID = "63569";
+
     const tg = window.Telegram.WebApp;
     tg.ready();
     tg.expand();
@@ -53,28 +103,67 @@
     let score = Number(localStorage.getItem('score')) || 0;
     let power = Number(localStorage.getItem('power')) || 1;
     let cost = Number(localStorage.getItem('cost')) || 50;
+    let autoPower = Number(localStorage.getItem('autoPower')) || 0;
+    let autoCost = Number(localStorage.getItem('autoCost')) || 150;
+    let energy = localStorage.getItem('energy') !== null ? Number(localStorage.getItem('energy')) : 500;
+    let invites = Number(localStorage.getItem('invites')) || 0;
+    const maxEnergy = 500;
 
-    const scoreEl = document.getElementById('score');
-    const perTapEl = document.getElementById('per-tap');
-    const upgradeBtn = document.getElementById('upgradeBtn');
+    let AdController = null;
+    if (window.Adsgram && ADSGRAM_BLOCK_ID !== "ВСТАВЬ_СЮДА_ID") {
+      AdController = window.Adsgram.init({ blockId: String(ADSGRAM_BLOCK_ID) });
+    }
 
     function updateUI() {
-      scoreEl.textContent = score;
-      perTapEl.textContent = `+${power} за клик`;
-      upgradeBtn.textContent = `Улучшить клик (Цена: ${cost})`;
-      upgradeBtn.disabled = score < cost;
+      document.getElementById('score').textContent = Math.floor(score);
+      document.getElementById('stats').textContent = `+${power} за клик | +${autoPower}/сек`;
+      document.getElementById('energyLabel').textContent = `${energy} / ${maxEnergy}`;
+      document.getElementById('energyFill').style.width = `${(energy / maxEnergy) * 100}%`;
+
+      const upgBtn = document.getElementById('upgradeBtn');
+      upgBtn.innerHTML = `👆 Клик +1<br>Цена: ${cost}`;
+      upgBtn.disabled = score < cost;
+
+      const autoBtn = document.getElementById('autoBtn');
+      autoBtn.innerHTML = `🤖 Авто +1/с<br>Цена: ${autoCost}`;
+      autoBtn.disabled = score < autoCost;
+
+      const invBtn = document.getElementById('inviteBtn');
+      invBtn.textContent = invites < 5
+        ? `👥 Пригласить друга (+300) [${invites}/5]`
+        : `👥 Поделиться игрой с друзьями`;
+
       localStorage.setItem('score', score);
       localStorage.setItem('power', power);
       localStorage.setItem('cost', cost);
+      localStorage.setItem('autoPower', autoPower);
+      localStorage.setItem('autoCost', autoCost);
+      localStorage.setItem('energy', energy);
+      localStorage.setItem('invites', invites);
     }
 
-    document.getElementById('coin').addEventListener('pointerdown', () => {
-      score += power;
+    document.getElementById('coin').addEventListener('pointerdown', (e) => {
+      if (energy <= 0) {
+        tg.HapticFeedback?.notificationOccurred('error');
+        return;
+      }
+      const gain = Math.min(power, energy);
+      score += gain;
+      energy -= gain;
       tg.HapticFeedback?.impactOccurred('light');
+
+      const num = document.createElement('div');
+      num.className = 'float-num';
+      num.textContent = `+${gain}`;
+      num.style.left = `${e.offsetX}px`;
+      num.style.top = `${e.offsetY}px`;
+      document.getElementById('coinArea').appendChild(num);
+      setTimeout(() => num.remove(), 600);
+
       updateUI();
     });
 
-    upgradeBtn.addEventListener('click', () => {
+    document.getElementById('upgradeBtn').addEventListener('click', () => {
       if (score >= cost) {
         score -= cost;
         power += 1;
@@ -84,7 +173,57 @@
       }
     });
 
+    document.getElementById('autoBtn').addEventListener('click', () => {
+      if (score >= autoCost) {
+        score -= autoCost;
+        autoPower += 1;
+        autoCost = Math.floor(autoCost * 1.7);
+        tg.HapticFeedback?.notificationOccurred('success');
+        updateUI();
+      }
+    });
+
+    document.getElementById('adBtn').addEventListener('click', () => {
+      if (!AdController) {
+        tg.showAlert("Рекламный блок ещё не подключён: вставь ID из Adsgram в код.");
+        return;
+      }
+      AdController.show().then(() => {
+        score += 500;
+        energy = maxEnergy;
+        tg.HapticFeedback?.notificationOccurred('success');
+        updateUI();
+      }).catch(() => {
+        tg.showAlert("Реклама не досмотрена до конца или сейчас нет доступных роликов.");
+      });
+    });
+
+    document.getElementById('inviteBtn').addEventListener('click', () => {
+      const botUrl = encodeURIComponent("https://t.me/AgentTap_bot");
+      const text = encodeURIComponent("Залетай в AgentTap! Тапай молнию и качай уровень ⚡");
+      if (invites < 5) {
+        invites += 1;
+        score += 300;
+        updateUI();
+      }
+      tg.openTelegramLink(`https://t.me/share/url?url=${botUrl}&text=${text}`);
+    });
+
+    setInterval(() => {
+      let changed = false;
+      if (energy < maxEnergy) {
+        energy = Math.min(maxEnergy, energy + 2);
+        changed = true;
+      }
+      if (autoPower > 0) {
+        score += autoPower;
+        changed = true;
+      }
+      if (changed) updateUI();
+    }, 1000);
+
     updateUI();
   </script>
 </body>
 </html>
+      
