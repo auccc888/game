@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TG Clicker</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; padding: 24px;
+      background: #121212; color: #ffffff; font-family: sans-serif;
+    }
+    .header { text-align: center; }
+    .score { font-size: 48px; font-weight: bold; margin: 10px 0; color: #ffd700; }
+    .coin {
+      width: 200px; height: 200px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe600, #ff9900);
+      border: 6px solid #fff3a1; box-shadow: 0 0 30px rgba(255, 180, 0, 0.4);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 64px; cursor: pointer; transition: transform 0.08s;
+    }
+    .coin:active { transform: scale(0.93); }
+    .upgrade-btn {
+      width: 100%; max-width: 320px; padding: 16px; border: none; border-radius: 14px;
+      background: #2b5278; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    .upgrade-btn:disabled { background: #2a2a2a; color: #666; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div id="username">Привет, Игрок!</div>
+    <div class="score" id="score">0</div>
+    <div id="per-tap">+1 за клик</div>
+  </div>
+
+  <div class="coin" id="coin">⚡</div>
+
+  <button class="upgrade-btn" id="upgradeBtn">Улучшить клик (Цена: 50)</button>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+    if (user?.first_name) {
+      document.getElementById('username').textContent = `Привет, ${user.first_name}!`;
+    }
+
+    let score = Number(localStorage.getItem('score')) || 0;
+    let power = Number(localStorage.getItem('power')) || 1;
+    let cost = Number(localStorage.getItem('cost')) || 50;
+
+    const scoreEl = document.getElementById('score');
+    const perTapEl = document.getElementById('per-tap');
+    const upgradeBtn = document.getElementById('upgradeBtn');
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      perTapEl.textContent = `+${power} за клик`;
+      upgradeBtn.textContent = `Улучшить клик (Цена: ${cost})`;
+      upgradeBtn.disabled = score < cost;
+      localStorage.setItem('score', score);
+      localStorage.setItem('power', power);
+      localStorage.setItem('cost', cost);
+    }
+
+    document.getElementById('coin').addEventListener('pointerdown', () => {
+      score += power;
+      tg.HapticFeedback?.impactOccurred('light');
+      updateUI();
+    });
+
+    upgradeBtn.addEventListener('click', () => {
+      if (score >= cost) {
+        score -= cost;
+        power += 1;
+        cost = Math.floor(cost * 1.6);
+        tg.HapticFeedback?.notificationOccurred('success');
+        updateUI();
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
