@@ -64,6 +64,9 @@
       filter: hue-rotate(var(--agent-hue)) brightness(0.62) blur(2.5px) contrast(0.92);
       image-rendering: pixelated;
     }
+    body.q-480p .bg-layer.lightning-flash .bg-photo {
+      filter: hue-rotate(var(--agent-hue)) brightness(1.48) blur(2.5px) contrast(0.92);
+    }
     body.q-480p .agent-photo {
       filter: hue-rotate(var(--agent-hue)) contrast(0.95) saturate(0.85) blur(0.6px);
       image-rendering: pixelated;
@@ -804,6 +807,22 @@
     }
 
     .btn-ad:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+
+    .btn-stars {
+      width: 100%;
+      padding: 6.5px 10px;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      color: #060913;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      box-shadow: 0 4px 14px rgba(250, 204, 21, 0.3);
+      cursor: pointer;
+    }
+
+    .btn-stars:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
 
     .bottom-row {
       display: grid;
@@ -1717,7 +1736,7 @@
       </div>
       <div class="modal-actions">
         <button class="modal-btn modal-cancel" id="claimOfflineBtn">💰 Забрать</button>
-        <button class="modal-btn modal-submit" id="claimOffline2xBtn" style="background:linear-gradient(135deg,#f97316,#ea580c);">📺 Забрать x2</button>
+        <button class="modal-btn modal-submit" id="claimOffline2xBtn" style="background:linear-gradient(135deg,#fde047,#f59e0b);color:#060913;">⭐ Забрать x2 (1 ⭐)</button>
       </div>
     </div>
   </div>
@@ -1962,6 +1981,7 @@
 
   <script>
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
+    const STARS_API_URL = "https://super-fire-a4b8.maryan000274.workers.dev/create-star-invoice";
     const TG_CHANNEL_URL = "https://t.me/AgentTap_bot";
     const TG_SUPPORT_URL = "https://t.me/AgentTap_bot";
 
@@ -1970,6 +1990,16 @@
       "@Agentikss",
       "Агент_OEQT"
     ];
+
+    function safeJsonParse(raw, fallback) {
+      if (!raw) return fallback;
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed !== null && parsed !== undefined ? parsed : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
 
     function isHiddenPlayer(player) {
       if (!player) return false;
@@ -2033,8 +2063,8 @@
     const WHEEL_COOLDOWN_MS = 3 * 60 * 60 * 1000;
     const OFFLINE_MAX_SEC = 3 * 60 * 60;
     const OFFLINE_RATE_FACTOR = 0.6;
-    const SECRET_CYCLE_MS = 3 * 24 * 60 * 60 * 1000;
     const OVERDRIVE_DURATION_MS = 10000;
+    const FIREBASE_PUSH_MIN_INTERVAL_MS = 15000;
 
     const I18N = {
       ru: {
@@ -2055,6 +2085,11 @@
         adLoading: '⏳ Загрузка рекламы...',
         adOpenTg: 'Открой игру внутри Telegram, чтобы посмотреть рекламу.',
         adIncomplete: 'Реклама не была досмотрена до конца.',
+        adRewardToast: '🎉 +500 💰 и ⚡ восстановлена!',
+        starLoading: '⏳ Создание счёта...',
+        starOpenTg: 'Открой игру внутри Telegram для оплаты ⭐',
+        starCancelled: 'Оплата звездой отменена.',
+        starFailed: 'Не удалось провести оплату ⭐.',
         noEnergy: '⚡ Закончилась энергия! Подожди или посмотри рекламу',
         regenToast: (r) => `⚡ Реген энергии теперь +${r}/сек!`,
         newRankToast: (r) => `🎉 Новый ранг: ${r}!`,
@@ -2169,8 +2204,8 @@
         wheelSpinning: '⏳ Крутится...',
         wheelNeed: (c) => `🔒 Нужно ${c} 💰`,
         wheelSpinBtn: (c) => `🎡 Крутить (${c} 💰)`,
-        wheelAdSpinBtn: '📺 Крутить бесплатно за рекламу',
-        wheelLimitToast: '⏳ Колесо доступно 1 раз в 3 часа или за рекламу',
+        wheelAdSpinBtn: '⭐ Крутить за 1 звезду',
+        wheelLimitToast: '⏳ Колесо доступно 1 раз в 3 часа или за 1 ⭐',
         wheelWinCoins: (c) => `🎡 Выпало: +${c} 💰!`,
         wheelWinBoost: (l) => `🎡 Буст колеса: ${l}!`,
         achReceived: 'Получено',
@@ -2206,7 +2241,7 @@
         offlineMaxNote: ' (макс. 3 ч)',
         offlineSub: 'Начисляется за автоклик до 3 часов офлайна (ставка 60% от автодохода/сек).',
         offlineClaim: '💰 Забрать',
-        offlineClaim2x: '📺 Забрать x2',
+        offlineClaim2x: '⭐ Забрать x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-доход: +${c} 💰!`,
         shareText: 'Зацени новую тапалку AgentTap в Telegram!',
         ranks: ['🕵️ Новичок', '🔍 Сыщик', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
@@ -2251,6 +2286,11 @@
         adLoading: '⏳ Завантаження реклами...',
         adOpenTg: 'Відкрий гру всередині Telegram, щоб переглянути рекламу.',
         adIncomplete: 'Реклама не була доглянута до кінця.',
+        adRewardToast: '🎉 +500 💰 і ⚡ відновлено!',
+        starLoading: '⏳ Створення рахунку...',
+        starOpenTg: 'Відкрий гру всередині Telegram для оплати ⭐',
+        starCancelled: 'Оплату зіркою скасовано.',
+        starFailed: 'Не вдалося провести оплату ⭐.',
         noEnergy: '⚡ Закінчилась енергія! Зачекай або подивись рекламу',
         regenToast: (r) => `⚡ Реген енергії тепер +${r}/сек!`,
         newRankToast: (r) => `🎉 Новий ранг: ${r}!`,
@@ -2355,7 +2395,7 @@
         claimDailyBtn: (d) => `🎁 Забрати нагороду дня ${d}`,
         dailyClaimedBtn: '✅ Бонус за сьогодні вже отримано',
         dailyToast: (d, c) => `📅 День ${d}: +${c} 💰!`,
-        streakSavedToast: '🛡️ Щит захисту врятував твою щоденную серію!',
+        streakSavedToast: '🛡️ Щит захисту врятував твою щоденну серію!',
         dailyQuestsHead: '☀️ Щоденні (00:00)',
         weeklyQuestsHead: '📆 Щотижневі (Пн 00:00)',
         questClaimed: 'Забрано',
@@ -2365,8 +2405,8 @@
         wheelSpinning: '⏳ Крутиться...',
         wheelNeed: (c) => `🔒 Потрібно ${c} 💰`,
         wheelSpinBtn: (c) => `🎡 Крутити (${c} 💰)`,
-        wheelAdSpinBtn: '📺 Крутити безкоштовно за рекламу',
-        wheelLimitToast: '⏳ Колесо доступне 1 раз в 3 години або за рекламу',
+        wheelAdSpinBtn: '⭐ Крутити за 1 зірку',
+        wheelLimitToast: '⏳ Колесо доступне 1 раз в 3 години або за 1 ⭐',
         wheelWinCoins: (c) => `🎡 Випало: +${c} 💰!`,
         wheelWinBoost: (l) => `🎡 Буст колеса: ${l}!`,
         achReceived: 'Отримано',
@@ -2389,11 +2429,11 @@
         lbRefresh: '🔄 Оновити',
         lbYou: ' (Ви)',
         lbNickEmpty: '⚠️ Введи нік',
-        lbNickSaved: (n) => `✅ Ник збережено: ${n}`,
+        lbNickSaved: (n) => `✅ Нік збережено: ${n}`,
         promoTitle: '🎟 Секретний код',
         promoHint: 'Введи код із роликів TikTok',
         promoClose: 'Закрити',
-        promoClaim: 'Забрать',
+        promoClaim: 'Забрати',
         promoErrEmpty: 'Введи промокод',
         promoErrUsed: 'Вже активовано',
         promoErrInvalid: 'Невірний код',
@@ -2402,7 +2442,7 @@
         offlineMaxNote: ' (макс. 3 год)',
         offlineSub: 'Нараховується за автоклік до 3 годин офлайну (ставка 60% від автодоходу/сек).',
         offlineClaim: '💰 Забрати',
-        offlineClaim2x: '📺 Забрати x2',
+        offlineClaim2x: '⭐ Забрати x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-дохід: +${c} 💰!`,
         shareText: 'Заціни нову тапалку AgentTap в Telegram!',
         ranks: ['🕵️ Новачок', '🔍 Детектив', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
@@ -2413,12 +2453,12 @@
           super_1m: { title: 'Супербуст (1 хв)', desc: 'x2.5 до доходу та +20 монет/сек на 60 сек' }
         },
         skins: {
-          default_agent: { title: 'Агент Штаба', desc: 'Базовий образ агента' },
+          default_agent: { title: 'Агент Штабу', desc: 'Базовий образ агента' },
           neon_fox: { title: 'Неоновий Лис', desc: 'Потайний агент у фіолетовому диму' },
           combat_drone: { title: 'Бойовий Дрон', desc: 'Нічний розвідник під прицілом' },
           fire_dragon: { title: 'Вогняний Дракон', desc: 'Лють полум’я у вогняному кільці' },
           none: { title: 'Базова аура', desc: 'М’яке світіння за кольором теми' },
-          gold: { title: 'Золотая аура', desc: 'Яскраве золоте світіння навколо агента' },
+          gold: { title: 'Золота аура', desc: 'Яскраве золоте світіння навколо агента' },
           neon: { title: 'Неонове кільце', desc: 'Обертове неонове кільце' },
           rank_auto: { title: 'За рангом', desc: 'Автопідбір кольору під поточний ранг' },
           emerald: { title: 'Смарагд', desc: 'Глибокий зелений стиль інтерфейсу' },
@@ -2447,6 +2487,11 @@
         adLoading: '⏳ Loading ad...',
         adOpenTg: 'Open the game inside Telegram to watch ads.',
         adIncomplete: 'Ad was not watched completely.',
+        adRewardToast: '🎉 +500 💰 & ⚡ restored!',
+        starLoading: '⏳ Creating invoice...',
+        starOpenTg: 'Open the game inside Telegram to pay with ⭐',
+        starCancelled: 'Star payment cancelled.',
+        starFailed: 'Star payment failed.',
         noEnergy: '⚡ Out of energy! Wait or watch an ad',
         regenToast: (r) => `⚡ Energy regen is now +${r}/s!`,
         newRankToast: (r) => `🎉 New Rank: ${r}!`,
@@ -2561,8 +2606,8 @@
         wheelSpinning: '⏳ Spinning...',
         wheelNeed: (c) => `🔒 Need ${c} 💰`,
         wheelSpinBtn: (c) => `🎡 Spin (${c} 💰)`,
-        wheelAdSpinBtn: '📺 Free Spin via Ad',
-        wheelLimitToast: '⏳ Wheel is available once every 3 hours or via Ad',
+        wheelAdSpinBtn: '⭐ Spin for 1 Star',
+        wheelLimitToast: '⏳ Wheel is available once every 3 hours or for 1 ⭐',
         wheelWinCoins: (c) => `🎡 Won: +${c} 💰!`,
         wheelWinBoost: (l) => `🎡 Wheel Boost: ${l}!`,
         achReceived: 'Claimed',
@@ -2598,7 +2643,7 @@
         offlineMaxNote: ' (max 3h)',
         offlineSub: 'Earned via autoclick up to 3 hours offline (60% of auto-income/sec).',
         offlineClaim: '💰 Claim',
-        offlineClaim2x: '📺 Claim x2',
+        offlineClaim2x: '⭐ Claim x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Offline Income: +${c} 💰!`,
         shareText: 'Check out the new AgentTap clicker in Telegram!',
         ranks: ['🕵️ Rookie', '🔍 Sleuth', '🕶️ Operative', '⚡ Special Agent', '👑 TG Legend'],
@@ -2638,7 +2683,7 @@
     }
 
     function fmtNum(n) {
-      return Number(n || 0).toLocaleString(getNumberLocale());
+      return Math.floor(Number(n || 0)).toLocaleString(getNumberLocale());
     }
 
     let gameSettings = Object.assign(
@@ -2653,7 +2698,7 @@
         compactHints: false,
         turboBackup: null
       },
-      JSON.parse(localStorage.getItem('agenttap_settings') || '{}')
+      safeJsonParse(localStorage.getItem('agenttap_settings'), {})
     );
 
     let resetConfirmArmed = false;
@@ -2829,6 +2874,44 @@
       { id: "sec_prestige", reward: 30000, check: () => secretCycleStats.prestiges >= 1 }
     ];
 
+    /* ==================== TELEGRAM STARS (XTR) ==================== */
+    async function payWithTelegramStars(type, onPaid, onEnd) {
+      const t = T();
+      if (!tg || typeof tg.openInvoice !== 'function') {
+        showToast(t.starOpenTg);
+        if (onEnd) onEnd();
+        return;
+      }
+
+      try {
+        const resp = await fetch(STARS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type,
+            userId: playerIdentity.id
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        if (!data || !data.invoiceLink) throw new Error('No invoiceLink');
+
+        tg.openInvoice(data.invoiceLink, (status) => {
+          if (onEnd) onEnd();
+          if (status === 'paid') {
+            onPaid();
+          } else if (status === 'cancelled') {
+            showToast(t.starCancelled);
+          } else {
+            showToast(t.starFailed);
+          }
+        });
+      } catch (err) {
+        if (onEnd) onEnd();
+        showToast(t.starFailed);
+      }
+    }
+
     /* ==================== ЗВУКОВОЙ ДВИЖОК (Web Audio API) ==================== */
     let audioCtx = null;
     let lastTapSoundAt = 0;
@@ -2995,16 +3078,23 @@
       return `mon-${monday.getFullYear()}-${monday.getMonth() + 1}-${monday.getDate()}`;
     }
 
+    function getLocalEpochDay(d = new Date()) {
+      return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    }
+
     function getSecretCycleStartMs() {
       const now = new Date();
-      const dayStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
-      const epochDay = Math.floor(dayStartMs / 86400000);
-      const cycleStartDay = epochDay - (epochDay % 3);
-      return cycleStartDay * 86400000;
+      const epochDay = getLocalEpochDay(now);
+      const offsetDays = epochDay % 3;
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate() - offsetDays, 0, 0, 0, 0).getTime();
     }
 
     function getMsUntilNextSecretCycle() {
-      return Math.max(0, (getSecretCycleStartMs() + SECRET_CYCLE_MS) - Date.now());
+      const now = new Date();
+      const epochDay = getLocalEpochDay(now);
+      const daysRemaining = 3 - (epochDay % 3);
+      const nextStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysRemaining, 0, 0, 0, 0).getTime();
+      return Math.max(0, nextStart - now.getTime());
     }
 
     function getMsUntilNextMidnight() {
@@ -3047,32 +3137,36 @@
       return candidates.slice(0, count).map(q => q.id);
     }
 
-    let coins = parseInt(localStorage.getItem('agenttap_coins')) || 0;
-    let totalEarned = Math.max(coins, parseInt(localStorage.getItem('agenttap_total_earned')) || 0);
-    let totalTaps = parseInt(localStorage.getItem('agenttap_total_taps')) || 0;
-    let upgradesBought = parseInt(localStorage.getItem('agenttap_upgrades_bought')) || 0;
-    let tapLevel = parseInt(localStorage.getItem('agenttap_tap_lvl')) || 0;
-    let autoLevel = parseInt(localStorage.getItem('agenttap_auto')) || 0;
-    let energyLevel = parseInt(localStorage.getItem('agenttap_energy_lvl')) || 0;
-    let regenLevel = parseInt(localStorage.getItem('agenttap_regen_lvl')) || 0;
-    let prestigeCount = parseInt(localStorage.getItem('agenttap_prestige')) || 0;
-    let usedPromos = JSON.parse(localStorage.getItem('agenttap_used_promos') || '[]');
-    let lastSeenTs = parseInt(localStorage.getItem('agenttap_last_seen_ts')) || 0;
+    let coins = Math.floor(parseInt(localStorage.getItem('agenttap_coins'), 10) || 0);
+    let totalEarned = Math.max(coins, Math.floor(parseInt(localStorage.getItem('agenttap_total_earned'), 10) || 0));
+    let totalTaps = parseInt(localStorage.getItem('agenttap_total_taps'), 10) || 0;
+    let upgradesBought = parseInt(localStorage.getItem('agenttap_upgrades_bought'), 10) || 0;
+    let tapLevel = parseInt(localStorage.getItem('agenttap_tap_lvl'), 10) || 0;
+    let autoLevel = parseInt(localStorage.getItem('agenttap_auto'), 10) || 0;
+    let energyLevel = parseInt(localStorage.getItem('agenttap_energy_lvl'), 10) || 0;
+    let regenLevel = parseInt(localStorage.getItem('agenttap_regen_lvl'), 10) || 0;
+    let prestigeCount = parseInt(localStorage.getItem('agenttap_prestige'), 10) || 0;
+    let usedPromos = safeJsonParse(localStorage.getItem('agenttap_used_promos'), []);
+    if (!Array.isArray(usedPromos)) usedPromos = [];
+    let lastSeenTs = parseInt(localStorage.getItem('agenttap_last_seen_ts'), 10) || 0;
     let pendingOfflineReward = 0;
+    let autoIncomeCarry = 0;
 
-    let activeBoosts = JSON.parse(localStorage.getItem('agenttap_boosts') || '{}');
-    let boosterBuyCounts = JSON.parse(localStorage.getItem('agenttap_boost_buys') || '{}');
-    let ownedSkins = JSON.parse(localStorage.getItem('agenttap_owned_skins') || '["default_agent","none","rank_auto","classic"]');
-    let equippedSkins = JSON.parse(localStorage.getItem('agenttap_equipped_skins') || '{"avatar":"default_agent","aura":"none","theme":"rank_auto","click":"classic"}');
+    let activeBoosts = safeJsonParse(localStorage.getItem('agenttap_boosts'), {});
+    let boosterBuyCounts = safeJsonParse(localStorage.getItem('agenttap_boost_buys'), {});
+    let ownedSkins = safeJsonParse(localStorage.getItem('agenttap_owned_skins'), ["default_agent", "none", "rank_auto", "classic"]);
+    if (!Array.isArray(ownedSkins)) ownedSkins = ["default_agent", "none", "rank_auto", "classic"];
+    let equippedSkins = safeJsonParse(localStorage.getItem('agenttap_equipped_skins'), { avatar: "default_agent", aura: "none", theme: "rank_auto", click: "classic" });
     let currentSkinTab = 'avatar';
 
-    let claimedAchievements = JSON.parse(localStorage.getItem('agenttap_claimed_ach') || '[]');
-    let dailyStreak = parseInt(localStorage.getItem('agenttap_daily_streak')) || 0;
+    let claimedAchievements = safeJsonParse(localStorage.getItem('agenttap_claimed_ach'), []);
+    if (!Array.isArray(claimedAchievements)) claimedAchievements = [];
+    let dailyStreak = parseInt(localStorage.getItem('agenttap_daily_streak'), 10) || 0;
     let lastDailyDate = localStorage.getItem('agenttap_last_daily_date') || '';
     let streakShieldAvailable = localStorage.getItem('agenttap_streak_shield') !== '0';
-    let wheelSpinsCount = parseInt(localStorage.getItem('agenttap_wheel_spins')) || 0;
-    let wheelRotation = parseInt(localStorage.getItem('agenttap_wheel_rot')) || 0;
-    let lastWheelSpinTs = parseInt(localStorage.getItem('agenttap_last_wheel_ts')) || 0;
+    let wheelSpinsCount = parseInt(localStorage.getItem('agenttap_wheel_spins'), 10) || 0;
+    let wheelRotation = parseInt(localStorage.getItem('agenttap_wheel_rot'), 10) || 0;
+    let lastWheelSpinTs = parseInt(localStorage.getItem('agenttap_last_wheel_ts'), 10) || 0;
     let isSpinningWheel = false;
     let wheelSpinAnim = null;
     let currentHubTab = 'daily';
@@ -3119,6 +3213,14 @@
       }
     }
 
+    function removeActiveAnomaly() {
+      if (activeAnomalyEl) {
+        activeAnomalyEl.remove();
+        activeAnomalyEl = null;
+      }
+      clearTimeout(anomalyCleanupTimer);
+    }
+
     function spawnAnomalyOrb() {
       if (activeAnomalyEl) return;
       const orb = document.createElement('button');
@@ -3141,17 +3243,9 @@
       orb.style.left = `${rx}px`;
       orb.style.top = `${ry}px`;
 
-      const removeOrb = () => {
-        if (activeAnomalyEl) {
-          activeAnomalyEl.remove();
-          activeAnomalyEl = null;
-        }
-        clearTimeout(anomalyCleanupTimer);
-      };
-
       orb.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
-        removeOrb();
+        removeActiveAnomaly();
         playRewardSound();
         if (gameSettings.vibro && tg && tg.HapticFeedback) {
           tg.HapticFeedback.notificationOccurred('success');
@@ -3177,20 +3271,20 @@
 
       document.body.appendChild(orb);
       activeAnomalyEl = orb;
-      anomalyCleanupTimer = setTimeout(removeOrb, 5200);
+      anomalyCleanupTimer = setTimeout(removeActiveAnomaly, 5200);
     }
 
     let dailyQuestStats = Object.assign(
       { date: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, claimed: [] },
-      JSON.parse(localStorage.getItem('agenttap_daily_quests') || '{}')
+      safeJsonParse(localStorage.getItem('agenttap_daily_quests'), {})
     );
     let weeklyQuestStats = Object.assign(
       { week: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, ads: 0, claimed: [] },
-      JSON.parse(localStorage.getItem('agenttap_weekly_quests') || '{}')
+      safeJsonParse(localStorage.getItem('agenttap_weekly_quests'), {})
     );
     let secretCycleStats = Object.assign(
       { cycleStart: 0, activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, promos: 0, skinsBought: 0, prestiges: 0, claimed: [] },
-      JSON.parse(localStorage.getItem('agenttap_secret_cycle') || '{}')
+      safeJsonParse(localStorage.getItem('agenttap_secret_cycle'), {})
     );
 
     function refreshQuestPeriods() {
@@ -3248,6 +3342,7 @@
     let cachedPlayersList = [];
     let lbLoading = false;
     let lbError = '';
+    let lastFirebasePushTs = 0;
 
     function getRankIdxByEarned(earnedVal) {
       let res = 0;
@@ -3272,13 +3367,17 @@
       return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
     }
 
-    async function pushProgressToFirebase() {
+    async function pushProgressToFirebase(force = false) {
       const baseUrl = getNormalizedFirebaseUrl();
       if (!baseUrl) return;
+
+      const now = Date.now();
+      if (!force && now - lastFirebasePushTs < FIREBASE_PUSH_MIN_INTERVAL_MS) return;
 
       playerIdentity = getOrCreatePlayerIdentity();
       if (isHiddenPlayer(playerIdentity)) return;
 
+      lastFirebasePushTs = now;
       const rankIdx = getRankIdxByEarned(totalEarned);
       const payload = {
         id: playerIdentity.id,
@@ -3289,7 +3388,7 @@
         mult: Number(getPrestigeMult(prestigeCount)),
         rankIdx,
         rankName: I18N.ru.ranks[rankIdx],
-        updatedAt: Date.now()
+        updatedAt: now
       };
 
       try {
@@ -3428,7 +3527,7 @@
           }
           localStorage.setItem('agenttap_custom_nick', cleaned);
           playerIdentity = getOrCreatePlayerIdentity();
-          await pushProgressToFirebase();
+          await pushProgressToFirebase(true);
           await loadLeaderboardFromFirebase();
           showToast(t.lbNickSaved(cleaned));
         });
@@ -3437,7 +3536,7 @@
       const refBtn = document.getElementById('refreshLbBtn');
       if (refBtn) {
         refBtn.addEventListener('click', async () => {
-          await pushProgressToFirebase();
+          await pushProgressToFirebase(true);
           await loadLeaderboardFromFirebase();
         });
       }
@@ -3454,14 +3553,6 @@
       const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
       const s = String(totalSec % 60).padStart(2, '0');
       return `${h}:${m}:${s}`;
-    }
-
-    function formatMinutesSeconds(totalSec) {
-      const sec = Math.max(0, Math.ceil(totalSec));
-      const h = Math.floor(sec / 3600);
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
     }
 
     function formatOfflineDuration(sec) {
@@ -3488,9 +3579,34 @@
       return lastDailyDate !== getTodayKey();
     }
 
+    function getEffectiveDailyStreak() {
+      const todayKey = getTodayKey();
+      const yesterdayKey = getYesterdayKey();
+      const twoDaysAgoKey = getTwoDaysAgoKey();
+
+      if (lastDailyDate === todayKey || lastDailyDate === yesterdayKey) {
+        return dailyStreak;
+      }
+      if (lastDailyDate === twoDaysAgoKey && streakShieldAvailable && dailyStreak > 0) {
+        return dailyStreak;
+      }
+      return 0;
+    }
+
     function clearAllBoosts() {
       activeBoosts = {};
       boosterBuyCounts = {};
+    }
+
+    function cancelWheelAndAnomaly() {
+      if (wheelSpinAnim) {
+        cancelAnimationFrame(wheelSpinAnim);
+        wheelSpinAnim = null;
+      }
+      isSpinningWheel = false;
+      const wrapEl = document.getElementById('wheelWrap');
+      if (wrapEl) wrapEl.classList.remove('spinning');
+      removeActiveAnomaly();
     }
 
     function getBoosterCost(booster) {
@@ -3511,14 +3627,14 @@
       : getMaxEnergy();
 
     function getTodayAdsUsed() {
-      const today = new Date().toDateString();
+      const today = getTodayKey();
       const savedDate = localStorage.getItem('agenttap_ad_date');
       if (savedDate !== today) {
         localStorage.setItem('agenttap_ad_date', today);
         localStorage.setItem('agenttap_ad_count', '0');
         return 0;
       }
-      return parseInt(localStorage.getItem('agenttap_ad_count')) || 0;
+      return parseInt(localStorage.getItem('agenttap_ad_count'), 10) || 0;
     }
 
     let adsUsedToday = getTodayAdsUsed();
@@ -3734,7 +3850,9 @@
       setText('lbTabPrestige', t.lbTabPrestige);
 
       setText('promoModalTitle', t.promoTitle);
-      setText('promoMsg', t.promoHint);
+      if (!promoModal.classList.contains('open')) {
+        setText('promoMsg', t.promoHint);
+      }
       setText('promoCloseBtn', t.promoClose);
       setText('applyPromoBtn', t.promoClaim);
 
@@ -3755,6 +3873,9 @@
         bgLayerEl.classList.remove('lightning-flash');
       }
       fxCanvas.style.display = gameSettings.fx ? 'block' : 'none';
+      if (!gameSettings.fx) {
+        ctx.clearRect(0, 0, fxWidth, fxHeight);
+      }
       applyLanguage();
       resizeFxCanvas();
       syncSettingsModalUI();
@@ -4035,8 +4156,6 @@
     function renderRankAnimations(now) {
       requestAnimationFrame(renderRankAnimations);
 
-      if (!gameSettings.fx) return;
-
       const targetFps = gameSettings.fps || 60;
       const frameInterval = 1000 / targetFps;
       const delta = now - lastFrameRenderTime;
@@ -4055,15 +4174,17 @@
         }
       }
 
-      const dtFactor = Math.min(3, Math.max(0.5, delta / 16.6667));
-      const is4k = gameSettings.quality === '4k';
       const is480 = gameSettings.quality === '480p';
-
       const orbitRingEl = document.querySelector('.orbit-ring');
       if (orbitRingEl && !is480) {
         orbitAngleDeg = (orbitAngleDeg + (isOverdriveActive() ? 75 : 22) * (delta / 1000)) % 360;
         orbitRingEl.style.transform = `rotate(${orbitAngleDeg.toFixed(2)}deg)`;
       }
+
+      if (!gameSettings.fx) return;
+
+      const dtFactor = Math.min(3, Math.max(0.5, delta / 16.6667));
+      const is4k = gameSettings.quality === '4k';
 
       ctx.clearRect(0, 0, fxWidth, fxHeight);
 
@@ -4237,8 +4358,11 @@
       if (!canvas) return;
       const size = 214;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = size * dpr;
-      canvas.height = size * dpr;
+      const targetPx = Math.floor(size * dpr);
+      if (canvas.width !== targetPx || canvas.height !== targetPx) {
+        canvas.width = targetPx;
+        canvas.height = targetPx;
+      }
       const wctx = canvas.getContext('2d');
       wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -4434,6 +4558,8 @@
         return;
       }
 
+      cancelWheelAndAnomaly();
+
       const keysToRemove = [
         'agenttap_coins', 'agenttap_total_earned', 'agenttap_total_taps',
         'agenttap_upgrades_bought', 'agenttap_energy', 'agenttap_tap_lvl',
@@ -4459,6 +4585,7 @@
       usedPromos = [];
       lastSeenTs = 0;
       pendingOfflineReward = 0;
+      autoIncomeCarry = 0;
       energy = BASE_ENERGY;
       adsUsedToday = 0;
       currentRankIndex = -1;
@@ -4497,13 +4624,14 @@
     }
 
     function addCoins(amount) {
-      if (amount <= 0) return;
+      const intAmount = Math.floor(Number(amount) || 0);
+      if (intAmount <= 0) return;
       refreshQuestPeriods();
-      coins += amount;
-      totalEarned += amount;
-      dailyQuestStats.earned += amount;
-      weeklyQuestStats.earned += amount;
-      secretCycleStats.earned += amount;
+      coins += intAmount;
+      totalEarned += intAmount;
+      dailyQuestStats.earned += intAmount;
+      weeklyQuestStats.earned += intAmount;
+      secretCycleStats.earned += intAmount;
     }
 
     function recordTapStat(count = 1) {
@@ -4566,8 +4694,8 @@
     function syncTelegramCloudBackup() {
       if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === 'function') {
         const snapshot = JSON.stringify({
-          c: coins,
-          te: totalEarned,
+          c: Math.floor(coins),
+          te: Math.floor(totalEarned),
           tl: tapLevel,
           al: autoLevel,
           el: energyLevel,
@@ -4582,32 +4710,59 @@
       }
     }
 
+    function restoreTelegramCloudBackup() {
+      if (!tg || !tg.CloudStorage || typeof tg.CloudStorage.getItem !== 'function') return;
+      try {
+        tg.CloudStorage.getItem('agenttap_cloud_v1', (err, val) => {
+          if (err || !val) return;
+          const data = safeJsonParse(val, null);
+          if (!data || typeof data !== 'object') return;
+          const cloudPr = parseInt(data.pr, 10) || 0;
+          const cloudTe = parseInt(data.te, 10) || 0;
+          if (cloudPr > prestigeCount || (cloudPr === prestigeCount && cloudTe > totalEarned && totalEarned === 0)) {
+            coins = Math.floor(parseInt(data.c, 10) || 0);
+            totalEarned = Math.max(coins, cloudTe);
+            tapLevel = parseInt(data.tl, 10) || 0;
+            autoLevel = parseInt(data.al, 10) || 0;
+            energyLevel = parseInt(data.el, 10) || 0;
+            regenLevel = parseInt(data.rl, 10) || 0;
+            prestigeCount = cloudPr;
+            dailyStreak = parseInt(data.ds, 10) || 0;
+            energy = Math.min(getMaxEnergy(), energy);
+            saveState();
+            updateUI();
+          }
+        });
+      } catch (e) {}
+    }
+
     function saveState() {
       refreshQuestPeriods();
       const nowTs = Date.now();
+      lastSeenTs = nowTs;
       localStorage.setItem('agenttap_last_seen_ts', String(nowTs));
-      localStorage.setItem('agenttap_coins', coins);
-      localStorage.setItem('agenttap_total_earned', totalEarned);
-      localStorage.setItem('agenttap_total_taps', totalTaps);
-      localStorage.setItem('agenttap_upgrades_bought', upgradesBought);
-      localStorage.setItem('agenttap_energy', energy);
-      localStorage.setItem('agenttap_tap_lvl', tapLevel);
-      localStorage.setItem('agenttap_auto', autoLevel);
-      localStorage.setItem('agenttap_energy_lvl', energyLevel);
-      localStorage.setItem('agenttap_regen_lvl', regenLevel);
-      localStorage.setItem('agenttap_prestige', prestigeCount);
+      localStorage.setItem('agenttap_coins', String(Math.floor(coins)));
+      localStorage.setItem('agenttap_total_earned', String(Math.floor(totalEarned)));
+      localStorage.setItem('agenttap_total_taps', String(totalTaps));
+      localStorage.setItem('agenttap_upgrades_bought', String(upgradesBought));
+      localStorage.setItem('agenttap_energy', String(energy));
+      localStorage.setItem('agenttap_tap_lvl', String(tapLevel));
+      localStorage.setItem('agenttap_auto', String(autoLevel));
+      localStorage.setItem('agenttap_energy_lvl', String(energyLevel));
+      localStorage.setItem('agenttap_regen_lvl', String(regenLevel));
+      localStorage.setItem('agenttap_prestige', String(prestigeCount));
       localStorage.setItem('agenttap_boosts', JSON.stringify(activeBoosts));
       localStorage.setItem('agenttap_boost_buys', JSON.stringify(boosterBuyCounts));
       localStorage.setItem('agenttap_owned_skins', JSON.stringify(ownedSkins));
       localStorage.setItem('agenttap_equipped_skins', JSON.stringify(equippedSkins));
 
       localStorage.setItem('agenttap_claimed_ach', JSON.stringify(claimedAchievements));
-      localStorage.setItem('agenttap_daily_streak', dailyStreak);
+      localStorage.setItem('agenttap_daily_streak', String(dailyStreak));
       localStorage.setItem('agenttap_last_daily_date', lastDailyDate);
       localStorage.setItem('agenttap_streak_shield', streakShieldAvailable ? '1' : '0');
-      localStorage.setItem('agenttap_wheel_spins', wheelSpinsCount);
-      localStorage.setItem('agenttap_wheel_rot', wheelRotation);
-      localStorage.setItem('agenttap_last_wheel_ts', lastWheelSpinTs);
+      localStorage.setItem('agenttap_wheel_spins', String(wheelSpinsCount));
+      localStorage.setItem('agenttap_wheel_rot', String(wheelRotation));
+      localStorage.setItem('agenttap_last_wheel_ts', String(lastWheelSpinTs));
       localStorage.setItem('agenttap_daily_quests', JSON.stringify(dailyQuestStats));
       localStorage.setItem('agenttap_weekly_quests', JSON.stringify(weeklyQuestStats));
       localStorage.setItem('agenttap_secret_cycle', JSON.stringify(secretCycleStats));
@@ -4640,14 +4795,14 @@
       agentFallbackEl.style.display = 'flex';
     });
 
-    function applyRankAndTheme(idx) {
-      const rank = RANKS[idx];
-      activeFxRank = idx;
+    function applyRankAndTheme(displayIdx, realIdx = displayIdx) {
+      const rank = RANKS[displayIdx] || RANKS[0];
+      activeFxRank = realIdx;
       const rootStyle = document.documentElement.style;
       const customTheme = SKINS.theme.find(s => s.id === equippedSkins.theme);
 
       rootStyle.setProperty('--agent-hue', rank.hue);
-      rankBadgeEl.textContent = getRankName(idx);
+      rankBadgeEl.textContent = getRankName(displayIdx);
 
       if (customTheme && customTheme.accent) {
         rootStyle.setProperty('--accent', customTheme.accent);
@@ -4686,7 +4841,7 @@
       currentRankIndex = realIdx;
 
       const displayIdx = previewRankOverride !== -1 ? previewRankOverride : realIdx;
-      applyRankAndTheme(displayIdx);
+      applyRankAndTheme(displayIdx, realIdx);
 
       const nextRank = RANKS[realIdx + 1];
       if (nextRank) {
@@ -4707,7 +4862,7 @@
       const baseIdx = previewRankOverride !== -1 ? previewRankOverride : currentRankIndex;
       const nextIdx = (baseIdx + 1) % RANKS.length;
       previewRankOverride = nextIdx === currentRankIndex ? -1 : nextIdx;
-      applyRankAndTheme(nextIdx);
+      applyRankAndTheme(nextIdx, currentRankIndex);
       showToast(T().previewToast(getRankName(nextIdx)));
     });
 
@@ -4725,6 +4880,30 @@
       balanceBoxEl.classList.toggle('boosted', hasAnyActiveBoost());
     }
 
+    function updateBoostsModalTimers() {
+      const t = T();
+      for (const b of BOOSTERS) {
+        const card = boostsList.querySelector(`[data-boostcard="${b.id}"]`);
+        if (!card) continue;
+        const rem = getBoostRemainingSec(b.id);
+        const cost = getBoosterCost(b);
+        card.classList.toggle('active-item', rem > 0);
+        const timerEl = card.querySelector('.shop-info-timer');
+        if (timerEl) {
+          if (rem > 0) {
+            timerEl.style.display = 'block';
+            timerEl.textContent = t.activeSecLbl(rem);
+          } else {
+            timerEl.style.display = 'none';
+          }
+        }
+        const btn = card.querySelector('[data-buyboost]');
+        if (btn) {
+          btn.disabled = coins < cost;
+        }
+      }
+    }
+
     function renderBoostsModal() {
       const t = T();
       boostsList.innerHTML = BOOSTERS.map(b => {
@@ -4733,11 +4912,11 @@
         const buys = boosterBuyCounts[b.id] || 0;
         const bInfo = t.boosters[b.id];
         return `
-          <div class="shop-card ${rem > 0 ? 'active-item' : ''}">
+          <div class="shop-card ${rem > 0 ? 'active-item' : ''}" data-boostcard="${b.id}">
             <div>
               <div class="shop-info-title">${bInfo.title} <span style="font-size:10px;color:#94a3b8;">(${t.boughtLbl} ${buys})</span></div>
               <div class="shop-info-desc">${bInfo.desc}</div>
-              ${rem > 0 ? `<div class="shop-info-timer">${t.activeSecLbl(rem)}</div>` : ''}
+              <div class="shop-info-timer" style="display:${rem > 0 ? 'block' : 'none'};">${rem > 0 ? t.activeSecLbl(rem) : ''}</div>
             </div>
             <button class="action-pill-btn" data-buyboost="${b.id}" ${coins < cost ? 'disabled' : ''}>
               ${fmtNum(cost)} 💰
@@ -4852,8 +5031,10 @@
     document.getElementById('doPrestigeBtn').addEventListener('click', () => {
       const reqCoins = getPrestigeReq(prestigeCount);
       if (coins < reqCoins) return;
+      cancelWheelAndAnomaly();
       prestigeCount += 1;
       coins = 0;
+      autoIncomeCarry = 0;
       tapLevel = 0;
       autoLevel = 0;
       energyLevel = 0;
@@ -4874,10 +5055,12 @@
     });
 
     document.getElementById('resetToRank1Btn').addEventListener('click', () => {
+      cancelWheelAndAnomaly();
       coins = 0;
       totalEarned = 0;
       totalTaps = 0;
       upgradesBought = 0;
+      autoIncomeCarry = 0;
       tapLevel = 0;
       autoLevel = 0;
       energyLevel = 0;
@@ -4968,9 +5151,9 @@
       `;
     }
 
-    function triggerWheelSpinExecution(isAdSpin = false) {
+    function triggerWheelSpinExecution(isPaidStarSpin = false) {
       if (isSpinningWheel) return;
-      if (!isAdSpin) {
+      if (!isPaidStarSpin) {
         if (getWheelCooldownRemainingMs() > 0) {
           showToast(T().wheelLimitToast);
           updateWheelControlsUI();
@@ -5022,7 +5205,7 @@
     function updateWheelControlsUI() {
       const t = T();
       const spinBtn = document.getElementById('spinWheelBtn');
-      const adSpinBtn = document.getElementById('spinWheelAdBtn');
+      const starSpinBtn = document.getElementById('spinWheelAdBtn');
       const cdLabel = document.getElementById('wheelCooldownText');
       if (!spinBtn) return;
 
@@ -5047,9 +5230,9 @@
         spinBtn.textContent = t.wheelSpinBtn(fmtNum(WHEEL_SPIN_COST));
       }
 
-      if (adSpinBtn) {
-        adSpinBtn.disabled = isSpinningWheel;
-        adSpinBtn.textContent = t.wheelAdSpinBtn;
+      if (starSpinBtn && !starSpinBtn.dataset.inFlight) {
+        starSpinBtn.disabled = isSpinningWheel;
+        starSpinBtn.textContent = t.wheelAdSpinBtn;
       }
     }
 
@@ -5091,11 +5274,14 @@
       if (currentHubTab === 'daily') {
         hubModalTitleEl.textContent = t.hubDailyTitle;
         const canClaim = canClaimDailyToday();
-        const activeDay = canClaim ? (dailyStreak % 7) + 1 : ((dailyStreak - 1) % 7) + 1;
+        const effectiveStreak = getEffectiveDailyStreak();
+        const activeDay = canClaim
+          ? (effectiveStreak % 7) + 1
+          : ((Math.max(1, effectiveStreak) - 1) % 7) + 1;
 
         const cardsHtml = DAILY_REWARDS.map(item => {
           const isClaimed = !canClaim
-            ? item.day <= (((dailyStreak - 1) % 7) + 1)
+            ? item.day <= (((Math.max(1, effectiveStreak) - 1) % 7) + 1)
             : item.day < activeDay;
           const isToday = canClaim && item.day === activeDay;
           return `
@@ -5111,7 +5297,7 @@
 
         hubContentEl.innerHTML = `
           <div class="shop-info-desc" style="margin-bottom:8px;text-align:center;">
-            ${t.streakLbl(dailyStreak, streakShieldAvailable)}
+            ${t.streakLbl(effectiveStreak, streakShieldAvailable)}
           </div>
           <div class="daily-grid">${cardsHtml}</div>
           <button class="btn-prestige-do" id="claimDailyBtn" ${canClaim ? '' : 'disabled'}>
@@ -5232,7 +5418,7 @@
             <button class="btn-prestige-do" id="spinWheelBtn" style="margin-bottom:4px;" ${isSpinningWheel || remMs > 0 || coins < WHEEL_SPIN_COST ? 'disabled' : ''}>
               ${isSpinningWheel ? t.wheelSpinning : remMs > 0 ? `⏳ ${formatDurationHHMMSS(remMs)}` : coins < WHEEL_SPIN_COST ? t.wheelNeed(fmtNum(WHEEL_SPIN_COST)) : t.wheelSpinBtn(fmtNum(WHEEL_SPIN_COST))}
             </button>
-            <button class="btn-ad" id="spinWheelAdBtn" ${isSpinningWheel ? 'disabled' : ''}>
+            <button class="btn-stars" id="spinWheelAdBtn" ${isSpinningWheel ? 'disabled' : ''}>
               ${t.wheelAdSpinBtn}
             </button>
           </div>
@@ -5245,27 +5431,25 @@
           spinBtn.addEventListener('click', () => triggerWheelSpinExecution(false));
         }
 
-        const adSpinBtn = document.getElementById('spinWheelAdBtn');
-        if (adSpinBtn) {
-          adSpinBtn.addEventListener('click', () => {
+        const starSpinBtn = document.getElementById('spinWheelAdBtn');
+        if (starSpinBtn) {
+          starSpinBtn.addEventListener('click', () => {
             if (isSpinningWheel) return;
-            if (!AdController) {
-              showToast(t.adOpenTg);
-              return;
-            }
-            const origText = adSpinBtn.textContent;
-            adSpinBtn.disabled = true;
-            adSpinBtn.textContent = t.adLoading;
+            starSpinBtn.dataset.inFlight = '1';
+            starSpinBtn.disabled = true;
+            starSpinBtn.textContent = T().starLoading;
 
-            AdController.show().then(() => {
-              adSpinBtn.disabled = false;
-              adSpinBtn.textContent = origText;
-              triggerWheelSpinExecution(true);
-            }).catch(() => {
-              adSpinBtn.disabled = false;
-              adSpinBtn.textContent = origText;
-              showToast(t.adIncomplete);
-            });
+            payWithTelegramStars(
+              'wheel_spin',
+              () => {
+                triggerWheelSpinExecution(true);
+              },
+              () => {
+                delete starSpinBtn.dataset.inFlight;
+                starSpinBtn.disabled = isSpinningWheel;
+                starSpinBtn.textContent = T().wheelAdSpinBtn;
+              }
+            );
           });
         }
         return;
@@ -5419,7 +5603,7 @@
     document.getElementById('navTopBtn').addEventListener('click', async () => {
       setActiveNav('navTopBtn');
       leaderboardModal.classList.add('open');
-      await pushProgressToFirebase();
+      await pushProgressToFirebase(true);
       await loadLeaderboardFromFirebase();
     });
 
@@ -5465,6 +5649,7 @@
     });
 
     function checkOfflineEarnings() {
+      if (offlineModal.classList.contains('open')) return;
       const autoSec = getAutoPerSec();
       if (!lastSeenTs || autoSec <= 0) return;
 
@@ -5515,22 +5700,19 @@
         offlineModal.classList.remove('open');
         return;
       }
-      if (!AdController) {
-        showToast(t.adOpenTg);
-        return;
-      }
       btn2x.disabled = true;
-      btn2x.textContent = t.adLoading;
+      btn2x.textContent = t.starLoading;
 
-      AdController.show().then(() => {
-        btn2x.disabled = false;
-        btn2x.textContent = t.offlineClaim2x;
-        finishOfflineClaim(2);
-      }).catch(() => {
-        btn2x.disabled = false;
-        btn2x.textContent = t.offlineClaim2x;
-        showToast(t.adIncomplete);
-      });
+      payWithTelegramStars(
+        'offline_2x',
+        () => {
+          finishOfflineClaim(2);
+        },
+        () => {
+          btn2x.disabled = false;
+          btn2x.textContent = T().offlineClaim2x;
+        }
+      );
     });
 
     function updateAdButton() {
@@ -5727,16 +5909,22 @@
       updateUI();
     }
 
-    let skipClickAfterPointer = false;
+    let pointerDownActive = false;
 
     tapBtn.addEventListener('pointerdown', (e) => {
-      skipClickAfterPointer = true;
+      pointerDownActive = true;
       handleTap(e.clientX, e.clientY);
-      setTimeout(() => { skipClickAfterPointer = false; }, 220);
+    });
+
+    tapBtn.addEventListener('pointercancel', () => {
+      pointerDownActive = false;
     });
 
     tapBtn.addEventListener('click', (e) => {
-      if (skipClickAfterPointer) return;
+      if (pointerDownActive) {
+        pointerDownActive = false;
+        return;
+      }
       handleTap(e.clientX, e.clientY);
     });
 
@@ -5820,7 +6008,7 @@
         if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         saveState();
         updateUI();
-        showToast('🎉 +500 💰 и ⚡ восстановлена!');
+        showToast(T().adRewardToast);
       }).catch(() => {
         updateAdButton();
         showToast(t.adIncomplete);
@@ -5894,7 +6082,12 @@
 
       const autoPerSec = getAutoPerSec();
       if (autoPerSec > 0) {
-        addCoins(autoPerSec * dtSec);
+        autoIncomeCarry += autoPerSec * dtSec;
+        const wholeCoins = Math.floor(autoIncomeCarry);
+        if (wholeCoins > 0) {
+          autoIncomeCarry -= wholeCoins;
+          addCoins(wholeCoins);
+        }
       }
 
       const maxEn = getMaxEnergy();
@@ -5923,7 +6116,7 @@
       }
 
       if (boostsModal.classList.contains('open')) {
-        renderBoostsModal();
+        updateBoostsModalTimers();
       }
 
       updateUI();
@@ -5936,6 +6129,9 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         saveState();
+      } else {
+        lastTickMs = Date.now();
+        checkOfflineEarnings();
       }
     });
 
@@ -5943,9 +6139,10 @@
 
     applySkinsVisuals();
     applyGameSettings();
+    restoreTelegramCloudBackup();
     checkOfflineEarnings();
     updateUI();
-    pushProgressToFirebase();
+    pushProgressToFirebase(true);
     requestAnimationFrame(renderRankAnimations);
   </script>
 </body>
