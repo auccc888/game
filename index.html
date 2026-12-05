@@ -44,6 +44,12 @@
       transition: background-color 0.4s ease;
     }
 
+    body.compact-hints .setting-desc,
+    body.compact-hints .fps-live-meter,
+    body.compact-hints .render-telemetry {
+      display: none !important;
+    }
+
     /* ==================== КАЧЕСТВО ГРАФИКИ: 480p / 1080p / 4K ==================== */
 
     body.q-480p {
@@ -324,6 +330,12 @@
       transition: transform 0.1s ease;
     }
 
+    .balance-box.boosted {
+      background: linear-gradient(180deg, #fef08a 15%, #fbbf24 65%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
     .balance-box.bump {
       transform: scale(1.06);
     }
@@ -386,6 +398,108 @@
       color: #fde68a;
     }
 
+    /* ==================== КОМБО-ШКАЛА + OVERDRIVE ==================== */
+    .combo-hud {
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 999px;
+      padding: 3px 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .combo-hud.overdrive {
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.24), rgba(250, 204, 21, 0.26));
+      border-color: #facc15;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.45);
+    }
+
+    .combo-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+      white-space: nowrap;
+      min-width: 92px;
+    }
+
+    .combo-hud.overdrive .combo-label {
+      color: #fde047;
+      animation: pulseText 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseText {
+      from { opacity: 0.82; }
+      to { opacity: 1; }
+    }
+
+    .combo-bar-bg {
+      flex: 1;
+      height: 5px;
+      background: rgba(6, 9, 19, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .combo-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      border-radius: 999px;
+      transition: width 0.12s linear;
+    }
+
+    .combo-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+      min-width: 32px;
+      text-align: right;
+    }
+
+    .tap-stage.overdrive-active .agent-aura {
+      width: 192px;
+      height: 192px;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.95) 0%, rgba(56, 189, 248, 0.72) 52%, transparent 76%) !important;
+      box-shadow: 0 0 44px rgba(250, 204, 21, 0.85), 0 0 28px rgba(56, 189, 248, 0.8) !important;
+      opacity: 0.96 !important;
+    }
+
+    /* ==================== СЛУЧАЙНАЯ АНОМАЛИЯ ==================== */
+    .anomaly-orb {
+      position: fixed;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2px solid #fde047;
+      background: radial-gradient(circle at 30% 30%, #fef08a 0%, #38bdf8 55%, #1d4ed8 100%);
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.85), 0 0 42px rgba(56, 189, 248, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 65;
+      transform: translate(-50%, -50%);
+      animation: anomalyPulse 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes anomalyPulse {
+      from { transform: translate(-50%, -50%) scale(0.92); }
+      to { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    .floating-plus.crit {
+      font-size: 23px;
+      color: #fde047;
+      text-shadow: 0 0 14px rgba(250, 204, 21, 0.95), 0 2px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    /* ======================================================================== */
+
     .tap-stage {
       position: relative;
       display: flex;
@@ -393,7 +507,7 @@
       justify-content: center;
       margin: 0;
       flex: 1;
-      min-height: 140px;
+      min-height: 136px;
     }
 
     .agent-aura {
@@ -944,6 +1058,25 @@
       color: var(--accent);
     }
 
+    .btn-danger-confirm {
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(127, 29, 29, 0.35);
+      color: #fca5a5;
+      font-family: 'Rubik', sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-danger-confirm.armed {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #ffffff;
+      border-color: #f87171;
+    }
+
     .promo-input {
       width: 100%;
       padding: 11px;
@@ -1441,14 +1574,14 @@
   <div class="container">
     <div class="header-card">
       <div class="top-row">
-        <span class="rank-badge" id="rankBadge" title="Нажми для теста анимации ранга">🕵️ Новичок</span>
+        <span class="rank-badge" id="rankBadge">🕵️ Новичок</span>
         <div class="top-right-group">
           <div class="stats-pills">
             <span class="stat-pill pill-tap">👆+<span id="tapPowerText">1</span></span>
-            <span class="stat-pill pill-auto">🤖+<span id="autoRate">0</span>/с</span>
+            <span class="stat-pill pill-auto" id="autoPill">🤖+<span id="autoRate">0</span>/с</span>
             <span class="stat-pill pill-prestige" id="prestigePill">💎x1</span>
           </div>
-          <button class="settings-icon-btn" id="openSettingsBtn" title="Настройки графики, FPS и звука">⚙️</button>
+          <button class="settings-icon-btn" id="openSettingsBtn">⚙️</button>
         </div>
       </div>
 
@@ -1469,6 +1602,15 @@
     </div>
 
     <div class="active-boosts-bar" id="activeBoostsBar"></div>
+
+    <!-- Комбо-шкала + Overdrive -->
+    <div class="combo-hud" id="comboHud">
+      <span class="combo-label" id="comboLabel">⚡ КОМБО</span>
+      <div class="combo-bar-bg">
+        <div class="combo-bar-fill" id="comboFill"></div>
+      </div>
+      <span class="combo-pct" id="comboPct">0%</span>
+    </div>
 
     <div class="tap-stage" id="tapStage">
       <div class="agent-aura" id="agentAura"></div>
@@ -1500,7 +1642,7 @@
           <div class="upg-top">
             <div class="upg-left">
               <span class="upg-icon">👆</span>
-              <span class="upg-title">Мультитап</span>
+              <span class="upg-title" id="upgTapTitle">Мультитап</span>
             </div>
             <span class="upg-meta" id="tapLvlText">Ур.0 • +1</span>
           </div>
@@ -1511,7 +1653,7 @@
           <div class="upg-top">
             <div class="upg-left">
               <span class="upg-icon">🤖</span>
-              <span class="upg-title">Автоклик</span>
+              <span class="upg-title" id="upgAutoTitle">Автоклик</span>
             </div>
             <span class="upg-meta" id="autoLvlText">Ур.0 • +1/с</span>
           </div>
@@ -1522,7 +1664,7 @@
           <div class="upg-top">
             <div class="upg-left">
               <span class="upg-icon">🔋</span>
-              <span class="upg-title">Батарея</span>
+              <span class="upg-title" id="upgEnergyTitle">Батарея</span>
             </div>
             <span class="upg-meta" id="energyLvlText">Ур.0 • +50</span>
           </div>
@@ -1533,7 +1675,7 @@
           <div class="upg-top">
             <div class="upg-left">
               <span class="upg-icon">⚡</span>
-              <span class="upg-title">Реген/с</span>
+              <span class="upg-title" id="upgRegenTitle">Реген/с</span>
             </div>
             <span class="upg-meta" id="regenLvlText">Ур.0 • 2→3/с</span>
           </div>
@@ -1565,15 +1707,18 @@
   <div class="modal-backdrop" id="offlineModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">🕵️ Агент работал в штабе</div>
+        <div class="modal-title" id="offlineModalTitle">🕵️ Агент работал в штабе</div>
         <button class="modal-close-x" id="closeOfflineX">✕</button>
       </div>
       <div class="offline-card">
         <div class="offline-time" id="offlineTimeText">Отсутствовал: 0 мин</div>
         <div class="offline-reward-num" id="offlineRewardText">+0 💰</div>
-        <div class="offline-sub">Начисляется за автоклик до 3 часов офлайна (ставка 60% от автодохода/сек).</div>
+        <div class="offline-sub" id="offlineSubText">Начисляется за автоклик до 3 часов офлайна (ставка 60% от автодохода/сек).</div>
       </div>
-      <button class="btn-prestige-do" id="claimOfflineBtn" style="margin-bottom:0;">💰 Забрать награду</button>
+      <div class="modal-actions">
+        <button class="modal-btn modal-cancel" id="claimOfflineBtn">💰 Забрать</button>
+        <button class="modal-btn modal-submit" id="claimOffline2xBtn" style="background:linear-gradient(135deg,#f97316,#ea580c);">📺 Забрать x2</button>
+      </div>
     </div>
   </div>
 
@@ -1581,21 +1726,34 @@
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">⚙️ Настройки игры</div>
+        <div class="modal-title" id="settingsModalTitle">⚙️ Настройки игры</div>
         <button class="modal-close-x" data-close="settingsModal">✕</button>
       </div>
 
       <div class="turbo-banner">
         <div>
-          <div class="setting-title">🚀 Турбо / Эко-режим</div>
-          <div class="setting-desc" style="margin-top:2px;">24 FPS, 480p и без фоновых эффектов для батареи.</div>
+          <div class="setting-title" id="turboTitle">🚀 Турбо / Эко-режим</div>
+          <div class="setting-desc" id="turboDesc" style="margin-top:2px;">24 FPS, 480p и без фоновых эффектов для экономии батареи.</div>
         </div>
         <button class="turbo-btn" id="turboModeBtn">Включить</button>
       </div>
 
       <div class="setting-group">
         <div class="setting-label-row">
-          <span class="setting-title">⚡ Частота кадров (FPS)</span>
+          <span class="setting-title" id="langSettingTitle">🌐 Язык интерфейса</span>
+          <span class="setting-badge" id="langStatusBadge">RU</span>
+        </div>
+        <div class="seg-grid-3" id="langSegGroup">
+          <button class="seg-btn active" data-lang="ru">RU</button>
+          <button class="seg-btn" data-lang="ua">UA</button>
+          <button class="seg-btn" data-lang="en">EN</button>
+        </div>
+        <div class="setting-desc" id="langSettingDesc">Переключает язык кнопок, меню и подсказок.</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="fpsSettingTitle">⚡ Частота кадров (FPS)</span>
           <span class="setting-badge" id="fpsStatusBadge">60 FPS</span>
         </div>
         <div class="seg-grid-3" id="fpsSegGroup">
@@ -1603,16 +1761,16 @@
           <button class="seg-btn" data-fps="30">30 FPS</button>
           <button class="seg-btn active" data-fps="60">60 FPS</button>
         </div>
-        <div class="setting-desc" id="fpsDescText">Максимальная плавность анимаций и эффектов.</div>
+        <div class="setting-desc" id="fpsDescText">Максимальная плавность 60 кадров/с для всех анимаций.</div>
         <div class="fps-live-meter">
-          <span>Движок: <strong id="fpsTargetMeter">60 FPS</strong></span>
-          <span>Реально: <strong id="fpsActualMeter">-- FPS</strong></span>
+          <span id="fpsEngineLbl">Движок: <strong id="fpsTargetMeter">60 FPS</strong></span>
+          <span id="fpsRealLbl">Реально: <strong id="fpsActualMeter">-- FPS</strong></span>
         </div>
       </div>
 
       <div class="setting-group">
         <div class="setting-label-row">
-          <span class="setting-title">🖥️ Качество графики</span>
+          <span class="setting-title" id="qualitySettingTitle">🖥️ Качество графики</span>
           <span class="setting-badge" id="qualityStatusBadge">1080P</span>
         </div>
         <div class="seg-grid-3" id="qualitySegGroup">
@@ -1620,43 +1778,88 @@
           <button class="seg-btn active" data-quality="1080p">1080p</button>
           <button class="seg-btn" data-quality="4k">4K</button>
         </div>
-        <div class="setting-desc" id="qualityDescText">Стандартное разрешение и сбалансированное размытие.</div>
+        <div class="setting-desc" id="qualityDescText">1080p Full HD: стандартная чёткость и сбалансированное свечение.</div>
         <div class="render-telemetry" id="renderTelemetry">Рендер: 1.25x • Частицы: 100% • Шейдер: Стандарт</div>
       </div>
 
       <div class="setting-group">
         <div class="setting-label-row">
-          <span class="setting-title">✨ Фоновые спецэффекты</span>
+          <span class="setting-title" id="fxSettingTitle">✨ Фоновые спецэффекты</span>
           <span class="setting-badge" id="fxStatusBadge">ВКЛ</span>
         </div>
         <div class="seg-grid-2" id="fxSegGroup">
-          <button class="seg-btn active" data-fx="1">Включены</button>
-          <button class="seg-btn" data-fx="0">Выключены</button>
+          <button class="seg-btn active" data-fx="1" id="fxOnBtn">Вкл</button>
+          <button class="seg-btn" data-fx="0" id="fxOffBtn">Выкл</button>
         </div>
-        <div class="setting-desc">Молнии, частицы, лазеры, сканер и матрица на фоне.</div>
+        <div class="setting-desc" id="fxSettingDesc">Частицы, сканер, лазеры, матрица и молнии на фоне.</div>
       </div>
 
       <div class="setting-group">
         <div class="setting-label-row">
-          <span class="setting-title">🔊 Звуковые эффекты</span>
+          <span class="setting-title" id="lightningSettingTitle">⚡ Молнии и вспышки</span>
+          <span class="setting-badge" id="lightningStatusBadge">ВКЛ</span>
+        </div>
+        <div class="seg-grid-2" id="lightningSegGroup">
+          <button class="seg-btn active" data-lightning="1" id="lightOnBtn">Вкл</button>
+          <button class="seg-btn" data-lightning="0" id="lightOffBtn">Выкл</button>
+        </div>
+        <div class="setting-desc" id="lightningSettingDesc">Отключает яркие разряды и вспышки фона.</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="soundSettingTitle">🔊 Звуковые эффекты</span>
           <span class="setting-badge" id="soundStatusBadge">ВКЛ</span>
         </div>
         <div class="seg-grid-2" id="soundSegGroup">
-          <button class="seg-btn active" data-sound="1">Включены</button>
-          <button class="seg-btn" data-sound="0">Выключены</button>
+          <button class="seg-btn active" data-sound="1" id="soundOnBtn">Вкл</button>
+          <button class="seg-btn" data-sound="0" id="soundOffBtn">Выкл</button>
         </div>
-        <div class="setting-desc">Синтезатор звука: тапы, прокачки, награды и раскат грома.</div>
+        <div class="setting-desc" id="soundSettingDesc">Синтезатор звука: тапы, прокачки, награды и гром.</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="vibroSettingTitle">📳 Вибрация при тапах</span>
+          <span class="setting-badge" id="vibroStatusBadge">ВКЛ</span>
+        </div>
+        <div class="seg-grid-2" id="vibroSegGroup">
+          <button class="seg-btn active" data-vibro="1" id="vibroOnBtn">Вкл</button>
+          <button class="seg-btn" data-vibro="0" id="vibroOffBtn">Выкл</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="hintsSettingTitle">💡 Компактные подсказки</span>
+          <span class="setting-badge" id="hintsStatusBadge">ВЫКЛ</span>
+        </div>
+        <div class="seg-grid-2" id="hintsSegGroup">
+          <button class="seg-btn" data-hints="1" id="hintsHideBtn">Скрыть</button>
+          <button class="seg-btn active" data-hints="0" id="hintsShowBtn">Показать</button>
+        </div>
+        <div class="setting-desc" id="hintsSettingDesc">Убирает описания и телеметрию в меню настроек.</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="linksSettingTitle">📣 Канал и связь</span>
+          <span class="setting-badge">TG</span>
+        </div>
+        <div class="seg-grid-2">
+          <button class="seg-btn" id="openChannelBtn">📢 Канал</button>
+          <button class="seg-btn" id="openSupportBtn">💬 Поддержка</button>
+        </div>
+        <div class="setting-desc" id="linksSettingDesc">Новости обновлений, промокоды и связь по вопросам игры.</div>
       </div>
 
       <div class="setting-group" style="margin-bottom:0;">
         <div class="setting-label-row">
-          <span class="setting-title">📳 Вибрация при тапах</span>
-          <span class="setting-badge" id="vibroStatusBadge">ВКЛ</span>
+          <span class="setting-title" id="localResetTitle">🗑️ Локальные данные</span>
+          <span class="setting-badge" style="color:#f87171;" id="dangerBadge">ОПАСНО</span>
         </div>
-        <div class="seg-grid-2" id="vibroSegGroup">
-          <button class="seg-btn active" data-vibro="1">Включена</button>
-          <button class="seg-btn" data-vibro="0">Выключена</button>
-        </div>
+        <button class="btn-danger-confirm" id="localResetConfirmBtn">Сбросить локальный прогресс</button>
+        <div class="setting-desc" id="localResetDesc">Нажми дважды для полного сброса локального сохранения на этом устройстве.</div>
       </div>
     </div>
   </div>
@@ -1665,7 +1868,7 @@
   <div class="modal-backdrop" id="boostsModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">⚡ Временные бустеры</div>
+        <div class="modal-title" id="boostsModalTitle">⚡ Временные бустеры</div>
         <button class="modal-close-x" data-close="boostsModal">✕</button>
       </div>
       <div class="item-list" id="boostsList"></div>
@@ -1676,14 +1879,14 @@
   <div class="modal-backdrop" id="skinsModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">🎨 Магазин скинов</div>
+        <div class="modal-title" id="skinsModalTitle">🎨 Магазин скинов</div>
         <button class="modal-close-x" data-close="skinsModal">✕</button>
       </div>
       <div class="skin-tabs">
-        <button class="skin-tab-btn active" data-skintab="avatar">Аватар</button>
-        <button class="skin-tab-btn" data-skintab="aura">Аура</button>
-        <button class="skin-tab-btn" data-skintab="theme">Цвета</button>
-        <button class="skin-tab-btn" data-skintab="click">Клик</button>
+        <button class="skin-tab-btn active" data-skintab="avatar" id="skinTabAvatar">Аватар</button>
+        <button class="skin-tab-btn" data-skintab="aura" id="skinTabAura">Аура</button>
+        <button class="skin-tab-btn" data-skintab="theme" id="skinTabTheme">Цвета</button>
+        <button class="skin-tab-btn" data-skintab="click" id="skinTabClick">Клик</button>
       </div>
       <div class="item-list" id="skinsList"></div>
     </div>
@@ -1693,13 +1896,13 @@
   <div class="modal-backdrop" id="prestigeModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">💎 Перерождение</div>
+        <div class="modal-title" id="prestigeModalTitle">💎 Перерождение</div>
         <button class="modal-close-x" data-close="prestigeModal">✕</button>
       </div>
       <div class="prestige-box">
         <div class="prestige-stat" id="prestigeCurrentText">Перерождений: 0 • Множитель: x1</div>
         <div class="prestige-stat" id="prestigeNextText" style="color:#fde047;">Следующее: x1.25</div>
-        <div class="prestige-warn">
+        <div class="prestige-warn" id="prestigeWarnText">
           Сбрасывает монеты, прокачки и активные бустеры, но даёт постоянный множитель дохода и сохраняет счётчик перерождений.
         </div>
       </div>
@@ -1716,11 +1919,11 @@
         <button class="modal-close-x" data-close="hubModal">✕</button>
       </div>
       <div class="hub-tabs">
-        <button class="hub-tab-btn active" data-hubtab="daily">📅 Бонус</button>
-        <button class="hub-tab-btn" data-hubtab="quests">📋 Задания</button>
-        <button class="hub-tab-btn" data-hubtab="wheel">🎡 Колесо</button>
-        <button class="hub-tab-btn" data-hubtab="ach">🏆 Ачивки</button>
-        <button class="hub-tab-btn" data-hubtab="secret">🕵️ Секреты</button>
+        <button class="hub-tab-btn active" data-hubtab="daily" id="hubTabDaily">📅 Бонус</button>
+        <button class="hub-tab-btn" data-hubtab="quests" id="hubTabQuests">📋 Задания</button>
+        <button class="hub-tab-btn" data-hubtab="wheel" id="hubTabWheel">🎡 Колесо</button>
+        <button class="hub-tab-btn" data-hubtab="ach" id="hubTabAch">🏆 Ачивки</button>
+        <button class="hub-tab-btn" data-hubtab="secret" id="hubTabSecret">🕵️ Секреты</button>
       </div>
       <div id="hubContent"></div>
     </div>
@@ -1730,12 +1933,12 @@
   <div class="modal-backdrop" id="leaderboardModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">🏆 Рейтинг игроков</div>
+        <div class="modal-title" id="lbModalTitle">🏆 Рейтинг игроков</div>
         <button class="modal-close-x" data-close="leaderboardModal">✕</button>
       </div>
       <div class="lb-tabs">
-        <button class="lb-tab-btn active" data-lbtab="coins">🏆 Топ по очкам</button>
-        <button class="lb-tab-btn" data-lbtab="prestige">💎 Топ перерождений</button>
+        <button class="lb-tab-btn active" data-lbtab="coins" id="lbTabCoins">🏆 Топ по очкам</button>
+        <button class="lb-tab-btn" data-lbtab="prestige" id="lbTabPrestige">💎 Топ перерождений</button>
       </div>
       <div id="leaderboardContent"></div>
     </div>
@@ -1745,13 +1948,13 @@
   <div class="modal-backdrop" id="promoModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title">🎟 Секретный код</div>
+        <div class="modal-title" id="promoModalTitle">🎟 Секретный код</div>
         <button class="modal-close-x" data-close="promoModal">✕</button>
       </div>
       <div class="promo-msg" id="promoMsg">Введи код из роликов TikTok</div>
-      <input type="text" class="promo-input" id="promoInput" placeholder="НАПРИМЕР: AGENT2026" maxlength="20">
+      <input type="text" class="promo-input" id="promoInput" placeholder="AGENT2026" maxlength="20">
       <div class="modal-actions">
-        <button class="modal-btn modal-cancel" data-close="promoModal">Закрыть</button>
+        <button class="modal-btn modal-cancel" data-close="promoModal" id="promoCloseBtn">Закрыть</button>
         <button class="modal-btn modal-submit" id="applyPromoBtn">Забрать</button>
       </div>
     </div>
@@ -1759,8 +1962,9 @@
 
   <script>
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
+    const TG_CHANNEL_URL = "https://t.me/AgentTap_bot";
+    const TG_SUPPORT_URL = "https://t.me/AgentTap_bot";
 
-    // Профили, которые не должны отправляться в рейтинг и показываться в топе
     const HIDDEN_LEADERBOARD_PLAYERS = [
       "Владелец (Acode)",
       "@Agentikss",
@@ -1788,7 +1992,7 @@
       if (tgUser && tgUser.id) {
         const tgName = tgUser.username
           ? `@${tgUser.username}`
-          : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || `Агент_${tgUser.id}`;
+          : [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || `Agent_${tgUser.id}`;
         const savedCustomNick = (localStorage.getItem('agenttap_custom_nick') || '').trim();
         return {
           id: `tg_${tgUser.id}`,
@@ -1806,7 +2010,7 @@
 
       let localName = (localStorage.getItem('agenttap_custom_nick') || '').trim();
       if (!localName) {
-        localName = `Агент_${localId.slice(-4).toUpperCase()}`;
+        localName = `Agent_${localId.slice(-4).toUpperCase()}`;
       }
 
       return {
@@ -1830,11 +2034,630 @@
     const OFFLINE_MAX_SEC = 3 * 60 * 60;
     const OFFLINE_RATE_FACTOR = 0.6;
     const SECRET_CYCLE_MS = 3 * 24 * 60 * 60 * 1000;
+    const OVERDRIVE_DURATION_MS = 10000;
+
+    const I18N = {
+      ru: {
+        sec: 'с',
+        lvl: 'Ур.',
+        toRank: 'До',
+        maxRank: 'Максимальный ранг',
+        fullEnergy: 'Фулл',
+        infEnergy: 'Бесконечно',
+        comboLbl: '⚡ КОМБО',
+        overdriveLbl: (s) => `🔥 OVERDRIVE x2 (${s}с)`,
+        overdriveStartToast: '🔥 OVERDRIVE x2! Клик усилен, расход ⚡ снижен!',
+        anomalyCoinsToast: (c) => `✨ Аномалия: +${c} 💰!`,
+        anomalyEnergyToast: '⚡ Аномалия: +35% энергии ядра!',
+        anomalyBoostToast: '🔥 Аномалия: x2 доход на 20 сек!',
+        adBtnText: (left, max) => `📺 Реклама (${left}/${max}): +500 💰 и полный ⚡`,
+        adBtnLimit: (max) => `📺 Лимит на сегодня (0/${max})`,
+        adLoading: '⏳ Загрузка рекламы...',
+        adOpenTg: 'Открой игру внутри Telegram, чтобы посмотреть рекламу.',
+        adIncomplete: 'Реклама не была досмотрена до конца.',
+        noEnergy: '⚡ Закончилась энергия! Подожди или посмотри рекламу',
+        regenToast: (r) => `⚡ Реген энергии теперь +${r}/сек!`,
+        newRankToast: (r) => `🎉 Новый ранг: ${r}!`,
+        previewToast: (r) => `👁 Превью: ${r}`,
+        settingsTitle: '⚙️ Настройки игры',
+        turboTitle: '🚀 Турбо / Эко-режим',
+        turboDesc: '24 FPS, 480p и без фоновых эффектов для экономии батареи.',
+        turboEnable: 'Включить',
+        turboRestore: 'Вернуть',
+        turboOnToast: '🚀 Турбо-режим включён (24 FPS • 480p • Без FX)',
+        turboOffToast: '✨ Обычные настройки графики восстановлены',
+        langTitle: '🌐 Язык интерфейса',
+        langDesc: 'Переключает язык кнопок, меню и подсказок.',
+        fpsTitle: '⚡ Частота кадров (FPS)',
+        fpsDesc24: 'Кинематографичные 24 кадра/с — максимальная экономия заряда.',
+        fpsDesc30: 'Сбалансированные 30 кадров/с — плавность и экономия батареи.',
+        fpsDesc60: 'Максимальная плавность 60 кадров/с для всех анимаций.',
+        fpsEngine: 'Движок',
+        fpsReal: 'Реально',
+        qualityTitle: '🖥️ Качество графики',
+        qualityDesc480: '480p: пикселизация эффектов и размытый фон без свечения.',
+        qualityDesc1080: '1080p Full HD: стандартная чёткость и сбалансированное свечение.',
+        qualityDesc4k: '4K Ultra: суперчёткость, HDR-контраст и 210% частиц.',
+        telemetryFmt: (dpr, pct, bloom) => `Рендер: ${dpr}x • Частицы: ${pct}% • Шейдер: ${bloom}`,
+        shader4k: 'Ультра HDR',
+        shader480: 'Выкл (Pixel)',
+        shader1080: 'Стандарт',
+        fxTitle: '✨ Фоновые спецэффекты',
+        fxDesc: 'Частицы, сканер, лазеры, матрица и молнии на фоне.',
+        lightningTitle: '⚡ Молнии и вспышки',
+        lightningDesc: 'Отключает яркие разряды и вспышки фона.',
+        soundTitle: '🔊 Звуковые эффекты',
+        soundDesc: 'Синтезатор звука: тапы, прокачки, награды и гром.',
+        vibroTitle: '📳 Вибрация при тапах',
+        hintsTitle: '💡 Компактные подсказки',
+        hintsDesc: 'Убирает описания и телеметрию в меню настроек.',
+        hintsHide: 'Скрыть',
+        hintsShow: 'Показать',
+        linksTitle: '📣 Канал и связь',
+        linksDesc: 'Новости обновлений, промокоды и связь по вопросам игры.',
+        channelBtn: '📢 Канал',
+        supportBtn: '💬 Поддержка',
+        localResetTitle: '🗑️ Локальные данные',
+        dangerBadge: 'ОПАСНО',
+        localResetBtn: 'Сбросить локальный прогресс',
+        localResetArmed: '⚠️ Нажми ещё раз для сброса!',
+        localResetDesc: 'Нажми дважды для полного сброса локального сохранения на этом устройстве.',
+        localResetDone: '🗑️ Локальный прогресс сброшен',
+        btnOn: 'Вкл',
+        btnOff: 'Выкл',
+        on: 'ВКЛ',
+        off: 'ВЫКЛ',
+        promoBtn: '🎟 Промокод',
+        shareBtn: '📤 Поделиться',
+        navTap: '👆 Тап',
+        navBoosts: '⚡ Буст',
+        navSkins: '🎨 Скины',
+        navPrestige: '💎 Престиж',
+        navHub: '🎯 Ивенты',
+        navTop: '🏆 Топ',
+        upgTap: 'Мультитап',
+        upgAuto: 'Автоклик',
+        upgEnergy: 'Батарея',
+        upgRegen: 'Реген/с',
+        boostsTitle: '⚡ Временные бустеры',
+        boughtLbl: 'купл.',
+        activeSecLbl: (s) => `Активен ещё ${s} сек`,
+        boostActivated: (t) => `⚡ Активирован: ${t}!`,
+        skinsTitle: '🎨 Магазин скинов',
+        skinTabAvatar: 'Аватар',
+        skinTabAura: 'Аура',
+        skinTabTheme: 'Цвета',
+        skinTabClick: 'Клик',
+        equipped: 'Надето',
+        select: 'Выбрать',
+        skinBought: (t) => `🎨 Куплено: ${t}!`,
+        skinApplied: '✅ Скин применён',
+        prestigeTitle: '💎 Перерождение',
+        prestigeCurrent: (c, m) => `Перерождений: ${c} • Множитель: x${m}`,
+        prestigeNext: (m, req) => `Следующее: x${m} (нужно ${req} 💰)`,
+        prestigeWarn: 'Сбрасывает монеты, прокачки и активные бустеры, но даёт постоянный множитель дохода и сохраняет счётчик перерождений.',
+        prestigeDo: (m) => `💎 Переродиться и получить x${m}`,
+        prestigeNeed: (req) => `🔒 Нужно ${req} монет`,
+        resetRankBtn: '🔄 Сбросить прогресс и вернуть 1 ранг',
+        prestigeToast: (c, m) => `💎 Перерождение №${c}! Множитель x${m}`,
+        resetRankToast: '🔄 Прогресс сброшен — 1 ранг!',
+        hubDailyTitle: '📅 Ежедневный бонус',
+        hubQuestsTitle: '📋 Задания',
+        hubWheelTitle: '🎡 Колесо удачи',
+        hubAchTitle: '🏆 Достижения',
+        hubSecretTitle: '🕵️ Секретные миссии',
+        hubTabDaily: '📅 Бонус',
+        hubTabQuests: '📋 Задания',
+        hubTabWheel: '🎡 Колесо',
+        hubTabAch: '🏆 Ачивки',
+        hubTabSecret: '🕵️ Секреты',
+        dayLbl: (d) => `День ${d}`,
+        claimedLbl: '✅ Забрано',
+        todayLbl: '🎁 Сегодня',
+        laterLbl: '🔒 Далее',
+        streakLbl: (d, shield) => `Текущая серия: <strong style="color:#f8fafc;">${d} дн.</strong> ${shield ? '• 🛡️ Щит активен' : ''}`,
+        claimDailyBtn: (d) => `🎁 Забрать награду дня ${d}`,
+        dailyClaimedBtn: '✅ Бонус за сегодня уже получен',
+        dailyToast: (d, c) => `📅 День ${d}: +${c} 💰!`,
+        streakSavedToast: '🛡️ Щит защиты спас твою ежедневную серию!',
+        dailyQuestsHead: '☀️ Ежедневные (00:00)',
+        weeklyQuestsHead: '📆 Еженедельные (Пн 00:00)',
+        questClaimed: 'Забрано',
+        questToast: (c) => `🎉 Награда за задание: +${c} 💰!`,
+        wheelNextSpin: (t) => `⏳ Следующий спин через ${t}`,
+        wheelReady: '✅ Спин доступен (лимит: 1 раз в 3 часа)',
+        wheelSpinning: '⏳ Крутится...',
+        wheelNeed: (c) => `🔒 Нужно ${c} 💰`,
+        wheelSpinBtn: (c) => `🎡 Крутить (${c} 💰)`,
+        wheelAdSpinBtn: '📺 Крутить бесплатно за рекламу',
+        wheelLimitToast: '⏳ Колесо доступно 1 раз в 3 часа или за рекламу',
+        wheelWinCoins: (c) => `🎡 Выпало: +${c} 💰!`,
+        wheelWinBoost: (l) => `🎡 Буст колеса: ${l}!`,
+        achReceived: 'Получено',
+        achToast: (c) => `🏆 Ачивка: +${c} 💰!`,
+        secretHead: '🕵️ Секретные миссии (раз в 3 дня)',
+        secretHint: 'Секреты обновляются каждые 3 дня в 00:00 — выпадают 3 новые задачи за цикл.',
+        secretOpened: 'Открыто',
+        secretLocked: '🔒 Тайна',
+        secretHiddenTitle: '??? Секретное задание',
+        secretHiddenDesc: 'Выполни скрытое условие в этом цикле, чтобы раскрыть',
+        secretToast: (c) => `🕵️ Секрет раскрыт: +${c} 💰!`,
+        lbTitle: '🏆 Рейтинг игроков',
+        lbTabCoins: '🏆 Топ по очкам',
+        lbTabPrestige: '💎 Топ перерождений',
+        lbLoading: '⏳ Загрузка игроков из Firebase...',
+        lbEmpty: 'В рейтинге пока нет игроков.',
+        lbNickPlaceholder: 'Твой ник в топе',
+        lbSaveNick: '💾 Ник',
+        lbCount: (n) => `Игроков в рейтинге: ${n}`,
+        lbRefresh: '🔄 Обновить',
+        lbYou: ' (Вы)',
+        lbNickEmpty: '⚠️ Введи ник',
+        lbNickSaved: (n) => `✅ Ник сохранён: ${n}`,
+        promoTitle: '🎟 Секретный код',
+        promoHint: 'Введи код из роликов TikTok',
+        promoClose: 'Закрыть',
+        promoClaim: 'Забрать',
+        promoErrEmpty: 'Введи промокод',
+        promoErrUsed: 'Уже активировано',
+        promoErrInvalid: 'Неверный код',
+        offlineTitle: '🕵️ Агент работал в штабе',
+        offlineAway: (t) => `Отсутствовал: ${t}`,
+        offlineMaxNote: ' (макс. 3 ч)',
+        offlineSub: 'Начисляется за автоклик до 3 часов офлайна (ставка 60% от автодохода/сек).',
+        offlineClaim: '💰 Забрать',
+        offlineClaim2x: '📺 Забрать x2',
+        offlineToast: (c) => `🕵️ Офлайн-доход: +${c} 💰!`,
+        shareText: 'Зацени новую тапалку AgentTap в Telegram!',
+        ranks: ['🕵️ Новичок', '🔍 Сыщик', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
+        boosters: {
+          x2_income: { title: 'x2 к доходу', desc: 'Удваивает доход на 5 минут' },
+          x3_tap: { title: 'x3 к кликам', desc: 'Усиливает тап в 3 раза на 30 секунд' },
+          auto_10m: { title: 'Автоклик (+10/с)', desc: 'Добавляет +10 монет/сек на 10 минут' },
+          super_1m: { title: 'Супербуст (1 мин)', desc: 'x2.5 к доходу и +20 монет/сек на 60 сек' }
+        },
+        skins: {
+          default_agent: { title: 'Агент Штаба', desc: 'Базовый образ агента' },
+          neon_fox: { title: 'Неоновый Лис', desc: 'Скрытный агент в фиолетовом дыме' },
+          combat_drone: { title: 'Боевой Дрон', desc: 'Ночной разведчик под прицелом' },
+          fire_dragon: { title: 'Огненный Дракон', desc: 'Ярость пламени в огненном кольце' },
+          none: { title: 'Базовая аура', desc: 'Мягкое свечение по цвету темы' },
+          gold: { title: 'Золотая аура', desc: 'Яркое золотое свечение вокруг агента' },
+          neon: { title: 'Неоновое кольцо', desc: 'Вращающееся неоновое кольцо' },
+          rank_auto: { title: 'По рангу', desc: 'Автоподбор цвета под текущий ранг' },
+          emerald: { title: 'Изумруд', desc: 'Глубокий зелёный стиль интерфейса' },
+          crimson: { title: 'Багровый (Crimson)', desc: 'Насыщенный красный стиль интерфейса' },
+          classic: { title: 'Классическая волна', desc: 'Кольцо волны при каждом нажатии' },
+          sparks: { title: 'Искры при клике', desc: 'Разлёт искр от места касания' },
+          storm_10: { title: '⚡ Гроза раз в 10 кликов', desc: 'Яркая молния каждые 10 тапов' }
+        },
+        wheelLabels: ['+2 000 💰', 'x2 доход 2м', '+10 000 💰', '+500 💰', 'x3 клик 30с', '+25 000 💰']
+      },
+      ua: {
+        sec: 'с',
+        lvl: 'Рів.',
+        toRank: 'До',
+        maxRank: 'Максимальний ранг',
+        fullEnergy: 'Фул',
+        infEnergy: 'Нескінченно',
+        comboLbl: '⚡ КОМБО',
+        overdriveLbl: (s) => `🔥 OVERDRIVE x2 (${s}с)`,
+        overdriveStartToast: '🔥 OVERDRIVE x2! Клік посилено, витрата ⚡ знижена!',
+        anomalyCoinsToast: (c) => `✨ Аномалія: +${c} 💰!`,
+        anomalyEnergyToast: '⚡ Аномалія: +35% енергії ядра!',
+        anomalyBoostToast: '🔥 Аномалія: x2 дохід на 20 сек!',
+        adBtnText: (left, max) => `📺 Реклама (${left}/${max}): +500 💰 і повний ⚡`,
+        adBtnLimit: (max) => `📺 Ліміт на сьогодні (0/${max})`,
+        adLoading: '⏳ Завантаження реклами...',
+        adOpenTg: 'Відкрий гру всередині Telegram, щоб переглянути рекламу.',
+        adIncomplete: 'Реклама не була доглянута до кінця.',
+        noEnergy: '⚡ Закінчилась енергія! Зачекай або подивись рекламу',
+        regenToast: (r) => `⚡ Реген енергії тепер +${r}/сек!`,
+        newRankToast: (r) => `🎉 Новий ранг: ${r}!`,
+        previewToast: (r) => `👁 Прев’ю: ${r}`,
+        settingsTitle: '⚙️ Налаштування гри',
+        turboTitle: '🚀 Турбо / Еко-режим',
+        turboDesc: '24 FPS, 480p і без фонових ефектів для економії батареї.',
+        turboEnable: 'Увімкнути',
+        turboRestore: 'Повернути',
+        turboOnToast: '🚀 Турбо-режим увімкнено (24 FPS • 480p • Без FX)',
+        turboOffToast: '✨ Звичайні налаштування графіки відновлено',
+        langTitle: '🌐 Мова інтерфейсу',
+        langDesc: 'Перемикає мову кнопок, меню та підказок.',
+        fpsTitle: '⚡ Частота кадрів (FPS)',
+        fpsDesc24: 'Кінематографічні 24 кадри/с — максимальна економія заряду.',
+        fpsDesc30: 'Збалансовані 30 кадрів/с — плавність та економія батареї.',
+        fpsDesc60: 'Максимальна плавність 60 кадрів/с для всіх анімацій.',
+        fpsEngine: 'Рушій',
+        fpsReal: 'Реально',
+        qualityTitle: '🖥️ Якість графіки',
+        qualityDesc480: '480p: пікселізація ефектів і розмитий фон без світіння.',
+        qualityDesc1080: '1080p Full HD: стандартна чіткість і збалансоване світіння.',
+        qualityDesc4k: '4K Ultra: суперчіткість, HDR-контраст і 210% частинок.',
+        telemetryFmt: (dpr, pct, bloom) => `Рендер: ${dpr}x • Частинки: ${pct}% • Шейдер: ${bloom}`,
+        shader4k: 'Ультра HDR',
+        shader480: 'Вимк (Pixel)',
+        shader1080: 'Стандарт',
+        fxTitle: '✨ Фонові спецефекти',
+        fxDesc: 'Частинки, сканер, лазери, матриця та блискавки на фоні.',
+        lightningTitle: '⚡ Блискавки та спалахи',
+        lightningDesc: 'Вимикає яскраві розряди та спалахи фону.',
+        soundTitle: '🔊 Звукові ефекти',
+        soundDesc: 'Синтезатор звуку: тапи, прокачки, нагороди та грім.',
+        vibroTitle: '📳 Вібрація при тапах',
+        hintsTitle: '💡 Компактні підказки',
+        hintsDesc: 'Прибирає описи та телеметрію в меню налаштувань.',
+        hintsHide: 'Сховати',
+        hintsShow: 'Показати',
+        linksTitle: '📣 Канал і зв’язок',
+        linksDesc: 'Новини оновлень, промокоди та зв’язок щодо гри.',
+        channelBtn: '📢 Канал',
+        supportBtn: '💬 Підтримка',
+        localResetTitle: '🗑️ Локальні дані',
+        dangerBadge: 'НЕБЕЗПЕЧНО',
+        localResetBtn: 'Скинути локальний прогрес',
+        localResetArmed: '⚠️ Натисни ще раз для скидання!',
+        localResetDesc: 'Натисни двічі для повного скидання локального збереження на цьому пристрої.',
+        localResetDone: '🗑️ Локальний прогрес скинуто',
+        btnOn: 'Увімк',
+        btnOff: 'Вимк',
+        on: 'УВІМК',
+        off: 'ВИМК',
+        promoBtn: '🎟 Промокод',
+        shareBtn: '📤 Поділитися',
+        navTap: '👆 Тап',
+        navBoosts: '⚡ Буст',
+        navSkins: '🎨 Скіни',
+        navPrestige: '💎 Престиж',
+        navHub: '🎯 Івенти',
+        navTop: '🏆 Топ',
+        upgTap: 'Мультитап',
+        upgAuto: 'Автоклік',
+        upgEnergy: 'Батарея',
+        upgRegen: 'Реген/с',
+        boostsTitle: '⚡ Тимчасові бустери',
+        boughtLbl: 'купл.',
+        activeSecLbl: (s) => `Активний ще ${s} сек`,
+        boostActivated: (t) => `⚡ Активовано: ${t}!`,
+        skinsTitle: '🎨 Магазин скінів',
+        skinTabAvatar: 'Аватар',
+        skinTabAura: 'Аура',
+        skinTabTheme: 'Кольори',
+        skinTabClick: 'Клік',
+        equipped: 'Одягнено',
+        select: 'Обрати',
+        skinBought: (t) => `🎨 Куплено: ${t}!`,
+        skinApplied: '✅ Скін застосовано',
+        prestigeTitle: '💎 Переродження',
+        prestigeCurrent: (c, m) => `Перероджень: ${c} • Множник: x${m}`,
+        prestigeNext: (m, req) => `Наступне: x${m} (потрібно ${req} 💰)`,
+        prestigeWarn: 'Скидає монети, прокачки та активні бустери, але дає постійний множник доходу та зберігає лічильник перероджень.',
+        prestigeDo: (m) => `💎 Переродитися і отримати x${m}`,
+        prestigeNeed: (req) => `🔒 Потрібно ${req} монет`,
+        resetRankBtn: '🔄 Скинути прогрес і повернути 1 ранг',
+        prestigeToast: (c, m) => `💎 Переродження №${c}! Множник x${m}`,
+        resetRankToast: '🔄 Прогрес скинуто — 1 ранг!',
+        hubDailyTitle: '📅 Щоденний бонус',
+        hubQuestsTitle: '📋 Завдання',
+        hubWheelTitle: '🎡 Колесо удачі',
+        hubAchTitle: '🏆 Досягнення',
+        hubSecretTitle: '🕵️ Секретні місії',
+        hubTabDaily: '📅 Бонус',
+        hubTabQuests: '📋 Завдання',
+        hubTabWheel: '🎡 Колесо',
+        hubTabAch: '🏆 Ачівки',
+        hubTabSecret: '🕵️ Секрети',
+        dayLbl: (d) => `День ${d}`,
+        claimedLbl: '✅ Забрано',
+        todayLbl: '🎁 Сьогодні',
+        laterLbl: '🔒 Далі',
+        streakLbl: (d, shield) => `Поточна серія: <strong style="color:#f8fafc;">${d} дн.</strong> ${shield ? '• 🛡️ Щит активний' : ''}`,
+        claimDailyBtn: (d) => `🎁 Забрати нагороду дня ${d}`,
+        dailyClaimedBtn: '✅ Бонус за сьогодні вже отримано',
+        dailyToast: (d, c) => `📅 День ${d}: +${c} 💰!`,
+        streakSavedToast: '🛡️ Щит захисту врятував твою щоденную серію!',
+        dailyQuestsHead: '☀️ Щоденні (00:00)',
+        weeklyQuestsHead: '📆 Щотижневі (Пн 00:00)',
+        questClaimed: 'Забрано',
+        questToast: (c) => `🎉 Нагорода за завдання: +${c} 💰!`,
+        wheelNextSpin: (t) => `⏳ Наступний спін через ${t}`,
+        wheelReady: '✅ Спін доступний (ліміт: 1 раз в 3 години)',
+        wheelSpinning: '⏳ Крутиться...',
+        wheelNeed: (c) => `🔒 Потрібно ${c} 💰`,
+        wheelSpinBtn: (c) => `🎡 Крутити (${c} 💰)`,
+        wheelAdSpinBtn: '📺 Крутити безкоштовно за рекламу',
+        wheelLimitToast: '⏳ Колесо доступне 1 раз в 3 години або за рекламу',
+        wheelWinCoins: (c) => `🎡 Випало: +${c} 💰!`,
+        wheelWinBoost: (l) => `🎡 Буст колеса: ${l}!`,
+        achReceived: 'Отримано',
+        achToast: (c) => `🏆 Ачівка: +${c} 💰!`,
+        secretHead: '🕵️ Секретні місії (раз на 3 дні)',
+        secretHint: 'Секрети оновлюються кожні 3 дні о 00:00 — випадають 3 нові задачі за цикл.',
+        secretOpened: 'Відкрито',
+        secretLocked: '🔒 Таємниця',
+        secretHiddenTitle: '??? Секретне завдання',
+        secretHiddenDesc: 'Виконай приховану умову в цьому циклі, щоб розкрити',
+        secretToast: (c) => `🕵️ Секрет розкрито: +${c} 💰!`,
+        lbTitle: '🏆 Рейтинг гравців',
+        lbTabCoins: '🏆 Топ за очками',
+        lbTabPrestige: '💎 Топ перероджень',
+        lbLoading: '⏳ Завантаження гравців з Firebase...',
+        lbEmpty: 'У рейтингу поки немає гравців.',
+        lbNickPlaceholder: 'Твій нік у топі',
+        lbSaveNick: '💾 Нік',
+        lbCount: (n) => `Гравців у рейтингу: ${n}`,
+        lbRefresh: '🔄 Оновити',
+        lbYou: ' (Ви)',
+        lbNickEmpty: '⚠️ Введи нік',
+        lbNickSaved: (n) => `✅ Ник збережено: ${n}`,
+        promoTitle: '🎟 Секретний код',
+        promoHint: 'Введи код із роликів TikTok',
+        promoClose: 'Закрити',
+        promoClaim: 'Забрать',
+        promoErrEmpty: 'Введи промокод',
+        promoErrUsed: 'Вже активовано',
+        promoErrInvalid: 'Невірний код',
+        offlineTitle: '🕵️ Агент працював у штабі',
+        offlineAway: (t) => `Відсутній: ${t}`,
+        offlineMaxNote: ' (макс. 3 год)',
+        offlineSub: 'Нараховується за автоклік до 3 годин офлайну (ставка 60% від автодоходу/сек).',
+        offlineClaim: '💰 Забрати',
+        offlineClaim2x: '📺 Забрати x2',
+        offlineToast: (c) => `🕵️ Офлайн-дохід: +${c} 💰!`,
+        shareText: 'Заціни нову тапалку AgentTap в Telegram!',
+        ranks: ['🕵️ Новачок', '🔍 Детектив', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
+        boosters: {
+          x2_income: { title: 'x2 до доходу', desc: 'Подвоює дохід на 5 хвилин' },
+          x3_tap: { title: 'x3 до кліків', desc: 'Посилює тап у 3 рази на 30 секунд' },
+          auto_10m: { title: 'Автоклік (+10/с)', desc: 'Додає +10 монет/сек на 10 хвилин' },
+          super_1m: { title: 'Супербуст (1 хв)', desc: 'x2.5 до доходу та +20 монет/сек на 60 сек' }
+        },
+        skins: {
+          default_agent: { title: 'Агент Штаба', desc: 'Базовий образ агента' },
+          neon_fox: { title: 'Неоновий Лис', desc: 'Потайний агент у фіолетовому диму' },
+          combat_drone: { title: 'Бойовий Дрон', desc: 'Нічний розвідник під прицілом' },
+          fire_dragon: { title: 'Вогняний Дракон', desc: 'Лють полум’я у вогняному кільці' },
+          none: { title: 'Базова аура', desc: 'М’яке світіння за кольором теми' },
+          gold: { title: 'Золотая аура', desc: 'Яскраве золоте світіння навколо агента' },
+          neon: { title: 'Неонове кільце', desc: 'Обертове неонове кільце' },
+          rank_auto: { title: 'За рангом', desc: 'Автопідбір кольору під поточний ранг' },
+          emerald: { title: 'Смарагд', desc: 'Глибокий зелений стиль інтерфейсу' },
+          crimson: { title: 'Багряний (Crimson)', desc: 'Насичений червоний стиль інтерфейсу' },
+          classic: { title: 'Класична хвиля', desc: 'Кільце хвилі при кожному натисканні' },
+          sparks: { title: 'Іскри при кліку', desc: 'Розліт іскор від місця дотику' },
+          storm_10: { title: '⚡ Гроза раз на 10 кліків', desc: 'Яскрава блискавка кожні 10 тапів' }
+        },
+        wheelLabels: ['+2 000 💰', 'x2 дохід 2хв', '+10 000 💰', '+500 💰', 'x3 клік 30с', '+25 000 💰']
+      },
+      en: {
+        sec: 's',
+        lvl: 'Lv.',
+        toRank: 'Next',
+        maxRank: 'Max Rank',
+        fullEnergy: 'Full',
+        infEnergy: 'Infinite',
+        comboLbl: '⚡ COMBO',
+        overdriveLbl: (s) => `🔥 OVERDRIVE x2 (${s}s)`,
+        overdriveStartToast: '🔥 OVERDRIVE x2! Tap boosted & energy drain halved!',
+        anomalyCoinsToast: (c) => `✨ Anomaly: +${c} 💰!`,
+        anomalyEnergyToast: '⚡ Anomaly: +35% core energy!',
+        anomalyBoostToast: '🔥 Anomaly: x2 income for 20s!',
+        adBtnText: (left, max) => `📺 Watch Ad (${left}/${max}): +500 💰 & Full ⚡`,
+        adBtnLimit: (max) => `📺 Daily Limit Reached (0/${max})`,
+        adLoading: '⏳ Loading ad...',
+        adOpenTg: 'Open the game inside Telegram to watch ads.',
+        adIncomplete: 'Ad was not watched completely.',
+        noEnergy: '⚡ Out of energy! Wait or watch an ad',
+        regenToast: (r) => `⚡ Energy regen is now +${r}/s!`,
+        newRankToast: (r) => `🎉 New Rank: ${r}!`,
+        previewToast: (r) => `👁 Preview: ${r}`,
+        settingsTitle: '⚙️ Game Settings',
+        turboTitle: '🚀 Turbo / Eco Mode',
+        turboDesc: '24 FPS, 480p, and no background effects to save battery.',
+        turboEnable: 'Enable',
+        turboRestore: 'Restore',
+        turboOnToast: '🚀 Turbo mode enabled (24 FPS • 480p • No FX)',
+        turboOffToast: '✨ Standard graphics settings restored',
+        langTitle: '🌐 Interface Language',
+        langDesc: 'Switches language for buttons, menus, and hints.',
+        fpsTitle: '⚡ Frame Rate (FPS)',
+        fpsDesc24: 'Cinematic 24 FPS — maximum battery saving on long sessions.',
+        fpsDesc30: 'Balanced 30 FPS — smooth animations with lower battery drain.',
+        fpsDesc60: 'Maximum smoothness at 60 FPS for all animations.',
+        fpsEngine: 'Engine',
+        fpsReal: 'Actual',
+        qualityTitle: '🖥️ Graphics Quality',
+        qualityDesc480: '480p: pixelated effects, blurred background, no glow.',
+        qualityDesc1080: '1080p Full HD: standard sharpness and balanced glow.',
+        qualityDesc4k: '4K Ultra: high sharpness, HDR contrast, 210% particles.',
+        telemetryFmt: (dpr, pct, bloom) => `Render: ${dpr}x • Particles: ${pct}% • Shader: ${bloom}`,
+        shader4k: 'Ultra HDR',
+        shader480: 'Off (Pixel)',
+        shader1080: 'Standard',
+        fxTitle: '✨ Background FX',
+        fxDesc: 'Particles, scanner, lasers, matrix, and lightning.',
+        lightningTitle: '⚡ Lightning & Flashes',
+        lightningDesc: 'Disables bright bolts and background flashes.',
+        soundTitle: '🔊 Sound Effects',
+        soundDesc: 'Sound synth: taps, upgrades, rewards, and thunder.',
+        vibroTitle: '📳 Tap Vibration',
+        hintsTitle: '💡 Compact Hints',
+        hintsDesc: 'Hides descriptions and telemetry inside Settings.',
+        hintsHide: 'Hide',
+        hintsShow: 'Show',
+        linksTitle: '📣 Channel & Support',
+        linksDesc: 'Update news, promo codes, and support contact.',
+        channelBtn: '📢 Channel',
+        supportBtn: '💬 Support',
+        localResetTitle: '🗑️ Local Save Data',
+        dangerBadge: 'DANGER',
+        localResetBtn: 'Reset Local Progress',
+        localResetArmed: '⚠️ Tap again to wipe local save!',
+        localResetDesc: 'Tap twice to completely reset local progress on this device.',
+        localResetDone: '🗑️ Local progress reset',
+        btnOn: 'On',
+        btnOff: 'Off',
+        on: 'ON',
+        off: 'OFF',
+        promoBtn: '🎟 Promo Code',
+        shareBtn: '📤 Share',
+        navTap: '👆 Tap',
+        navBoosts: '⚡ Boost',
+        navSkins: '🎨 Skins',
+        navPrestige: '💎 Prestige',
+        navHub: '🎯 Events',
+        navTop: '🏆 Top',
+        upgTap: 'Multitap',
+        upgAuto: 'Autoclick',
+        upgEnergy: 'Battery',
+        upgRegen: 'Regen/s',
+        boostsTitle: '⚡ Temporary Boosters',
+        boughtLbl: 'bought',
+        activeSecLbl: (s) => `Active for ${s}s`,
+        boostActivated: (t) => `⚡ Activated: ${t}!`,
+        skinsTitle: '🎨 Skin Shop',
+        skinTabAvatar: 'Avatar',
+        skinTabAura: 'Aura',
+        skinTabTheme: 'Colors',
+        skinTabClick: 'Click',
+        equipped: 'Equipped',
+        select: 'Select',
+        skinBought: (t) => `🎨 Purchased: ${t}!`,
+        skinApplied: '✅ Skin equipped',
+        prestigeTitle: '💎 Prestige',
+        prestigeCurrent: (c, m) => `Prestiges: ${c} • Multiplier: x${m}`,
+        prestigeNext: (m, req) => `Next: x${m} (requires ${req} 💰)`,
+        prestigeWarn: 'Resets coins, upgrades, and active boosters, granting a permanent income multiplier.',
+        prestigeDo: (m) => `💎 Prestige & Get x${m}`,
+        prestigeNeed: (req) => `🔒 Need ${req} coins`,
+        resetRankBtn: '🔄 Reset progress back to Rank 1',
+        prestigeToast: (c, m) => `💎 Prestige #${c}! Multiplier x${m}`,
+        resetRankToast: '🔄 Progress reset to Rank 1!',
+        hubDailyTitle: '📅 Daily Bonus',
+        hubQuestsTitle: '📋 Quests',
+        hubWheelTitle: '🎡 Lucky Wheel',
+        hubAchTitle: '🏆 Achievements',
+        hubSecretTitle: '🕵️ Secret Missions',
+        hubTabDaily: '📅 Bonus',
+        hubTabQuests: '📋 Quests',
+        hubTabWheel: '🎡 Wheel',
+        hubTabAch: '🏆 Achiev.',
+        hubTabSecret: '🕵️ Secrets',
+        dayLbl: (d) => `Day ${d}`,
+        claimedLbl: '✅ Claimed',
+        todayLbl: '🎁 Today',
+        laterLbl: '🔒 Next',
+        streakLbl: (d, shield) => `Current streak: <strong style="color:#f8fafc;">${d} d</strong> ${shield ? '• 🛡️ Shield active' : ''}`,
+        claimDailyBtn: (d) => `🎁 Claim Day ${d} Reward`,
+        dailyClaimedBtn: '✅ Today’s bonus already claimed',
+        dailyToast: (d, c) => `📅 Day ${d}: +${c} 💰!`,
+        streakSavedToast: '🛡️ Streak shield saved your daily streak!',
+        dailyQuestsHead: '☀️ Daily (00:00)',
+        weeklyQuestsHead: '📆 Weekly (Mon 00:00)',
+        questClaimed: 'Claimed',
+        questToast: (c) => `🎉 Quest Reward: +${c} 💰!`,
+        wheelNextSpin: (t) => `⏳ Next spin in ${t}`,
+        wheelReady: '✅ Spin ready (limit: once per 3 hours)',
+        wheelSpinning: '⏳ Spinning...',
+        wheelNeed: (c) => `🔒 Need ${c} 💰`,
+        wheelSpinBtn: (c) => `🎡 Spin (${c} 💰)`,
+        wheelAdSpinBtn: '📺 Free Spin via Ad',
+        wheelLimitToast: '⏳ Wheel is available once every 3 hours or via Ad',
+        wheelWinCoins: (c) => `🎡 Won: +${c} 💰!`,
+        wheelWinBoost: (l) => `🎡 Wheel Boost: ${l}!`,
+        achReceived: 'Claimed',
+        achToast: (c) => `🏆 Achievement: +${c} 💰!`,
+        secretHead: '🕵️ Secret Missions (every 3 days)',
+        secretHint: 'Secrets refresh every 3 days at 00:00 — 3 hidden tasks per cycle.',
+        secretOpened: 'Unlocked',
+        secretLocked: '🔒 Mystery',
+        secretHiddenTitle: '??? Secret Task',
+        secretHiddenDesc: 'Complete the hidden condition in this cycle to reveal',
+        secretToast: (c) => `🕵️ Secret Unlocked: +${c} 💰!`,
+        lbTitle: '🏆 Leaderboard',
+        lbTabCoins: '🏆 Top Score',
+        lbTabPrestige: '💎 Top Prestige',
+        lbLoading: '⏳ Loading players from Firebase...',
+        lbEmpty: 'No players in leaderboard yet.',
+        lbNickPlaceholder: 'Your nickname',
+        lbSaveNick: '💾 Save',
+        lbCount: (n) => `Players ranked: ${n}`,
+        lbRefresh: '🔄 Refresh',
+        lbYou: ' (You)',
+        lbNickEmpty: '⚠️ Enter a nickname',
+        lbNickSaved: (n) => `✅ Nickname saved: ${n}`,
+        promoTitle: '🎟 Secret Code',
+        promoHint: 'Enter code from TikTok videos',
+        promoClose: 'Close',
+        promoClaim: 'Claim',
+        promoErrEmpty: 'Enter a promo code',
+        promoErrUsed: 'Already redeemed',
+        promoErrInvalid: 'Invalid code',
+        offlineTitle: '🕵️ Agent Worked at HQ',
+        offlineAway: (t) => `Away for: ${t}`,
+        offlineMaxNote: ' (max 3h)',
+        offlineSub: 'Earned via autoclick up to 3 hours offline (60% of auto-income/sec).',
+        offlineClaim: '💰 Claim',
+        offlineClaim2x: '📺 Claim x2',
+        offlineToast: (c) => `🕵️ Offline Income: +${c} 💰!`,
+        shareText: 'Check out the new AgentTap clicker in Telegram!',
+        ranks: ['🕵️ Rookie', '🔍 Sleuth', '🕶️ Operative', '⚡ Special Agent', '👑 TG Legend'],
+        boosters: {
+          x2_income: { title: 'x2 Income', desc: 'Doubles all income for 5 minutes' },
+          x3_tap: { title: 'x3 Tap Power', desc: 'Triples tap power for 30 seconds' },
+          auto_10m: { title: 'Autoclick (+10/s)', desc: 'Adds +10 coins/sec for 10 minutes' },
+          super_1m: { title: 'Superboost (1m)', desc: 'x2.5 income and +20 coins/sec for 60s' }
+        },
+        skins: {
+          default_agent: { title: 'HQ Agent', desc: 'Default agent look' },
+          neon_fox: { title: 'Neon Fox', desc: 'Stealth agent in purple smoke' },
+          combat_drone: { title: 'Combat Drone', desc: 'Night scout under crosshair' },
+          fire_dragon: { title: 'Fire Dragon', desc: 'Fury of flames in a fiery ring' },
+          none: { title: 'Base Aura', desc: 'Soft glow matching current theme' },
+          gold: { title: 'Golden Aura', desc: 'Bright golden glow around the agent' },
+          neon: { title: 'Neon Ring', desc: 'Spinning neon ring around the button' },
+          rank_auto: { title: 'By Rank', desc: 'Auto-adjusts colors to your rank' },
+          emerald: { title: 'Emerald', desc: 'Deep green interface style' },
+          crimson: { title: 'Crimson', desc: 'Rich red interface style' },
+          classic: { title: 'Classic Wave', desc: 'Ripple ring on every tap' },
+          sparks: { title: 'Click Sparks', desc: 'Burst of sparks from touch point' },
+          storm_10: { title: '⚡ Storm every 10 taps', desc: 'Bright lightning every 10 taps' }
+        },
+        wheelLabels: ['+2,000 💰', 'x2 Inc 2m', '+10,000 💰', '+500 💰', 'x3 Tap 30s', '+25,000 💰']
+      }
+    };
+
+    function T() {
+      return I18N[gameSettings.lang] || I18N.ru;
+    }
+
+    function getNumberLocale() {
+      if (gameSettings.lang === 'en') return 'en-US';
+      if (gameSettings.lang === 'ua') return 'uk-UA';
+      return 'ru-RU';
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString(getNumberLocale());
+    }
 
     let gameSettings = Object.assign(
-      { fps: 60, quality: '1080p', fx: true, sound: true, vibro: true, turboBackup: null },
+      {
+        lang: 'ru',
+        fps: 60,
+        quality: '1080p',
+        fx: true,
+        lightning: true,
+        sound: true,
+        vibro: true,
+        compactHints: false,
+        turboBackup: null
+      },
       JSON.parse(localStorage.getItem('agenttap_settings') || '{}')
     );
+
+    let resetConfirmArmed = false;
+    let resetConfirmTimer = null;
 
     const PROMO_CODES = {
       "AGENT2026": 500,
@@ -1843,12 +2666,17 @@
     };
 
     const RANKS = [
-      { min: 0, name: "🕵️ Новичок", color: "#38bdf8", glow: "rgba(56, 189, 248, 0.5)", hue: "0deg", bgDark: "#060913", cardBg: "rgba(11, 17, 32, 0.78)", cardBorder: "rgba(56, 189, 248, 0.32)" },
-      { min: 1000, name: "🔍 Сыщик", color: "#22c55e", glow: "rgba(34, 197, 94, 0.5)", hue: "-75deg", bgDark: "#05100b", cardBg: "rgba(9, 24, 18, 0.78)", cardBorder: "rgba(34, 197, 94, 0.32)" },
-      { min: 5000, name: "🕶️ Оперативник", color: "#a855f7", glow: "rgba(168, 85, 247, 0.5)", hue: "55deg", bgDark: "#0c0616", cardBg: "rgba(20, 12, 36, 0.78)", cardBorder: "rgba(168, 85, 247, 0.32)" },
-      { min: 25000, name: "⚡ Спецагент", color: "#f59e0b", glow: "rgba(245, 158, 11, 0.5)", hue: "165deg", bgDark: "#120b04", cardBg: "rgba(28, 18, 9, 0.78)", cardBorder: "rgba(245, 158, 11, 0.35)" },
-      { min: 100000, name: "👑 Легенда ТГ", color: "#ef4444", glow: "rgba(239, 68, 68, 0.55)", hue: "135deg", bgDark: "#130507", cardBg: "rgba(30, 10, 14, 0.78)", cardBorder: "rgba(239, 68, 68, 0.35)" }
+      { min: 0, color: "#38bdf8", glow: "rgba(56, 189, 248, 0.5)", hue: "0deg", bgDark: "#060913", cardBg: "rgba(11, 17, 32, 0.78)", cardBorder: "rgba(56, 189, 248, 0.32)" },
+      { min: 1000, color: "#22c55e", glow: "rgba(34, 197, 94, 0.5)", hue: "-75deg", bgDark: "#05100b", cardBg: "rgba(9, 24, 18, 0.78)", cardBorder: "rgba(34, 197, 94, 0.32)" },
+      { min: 5000, color: "#a855f7", glow: "rgba(168, 85, 247, 0.5)", hue: "55deg", bgDark: "#0c0616", cardBg: "rgba(20, 12, 36, 0.78)", cardBorder: "rgba(168, 85, 247, 0.32)" },
+      { min: 25000, color: "#f59e0b", glow: "rgba(245, 158, 11, 0.5)", hue: "165deg", bgDark: "#120b04", cardBg: "rgba(28, 18, 9, 0.78)", cardBorder: "rgba(245, 158, 11, 0.35)" },
+      { min: 100000, color: "#ef4444", glow: "rgba(239, 68, 68, 0.55)", hue: "135deg", bgDark: "#130507", cardBg: "rgba(30, 10, 14, 0.78)", cardBorder: "rgba(239, 68, 68, 0.35)" }
     ];
+
+    function getRankName(idx) {
+      const names = T().ranks || I18N.ru.ranks;
+      return names[idx] || names[0];
+    }
 
     const PRESTIGE_MULTS = [1, 1.25, 1.5, 2, 2.5, 3.5, 5, 7, 10, 15];
     function getPrestigeMult(count) {
@@ -1861,33 +2689,33 @@
     }
 
     const BOOSTERS = [
-      { id: "x2_income", title: "x2 к доходу", desc: "Удваивает доход на 5 минут", durationSec: 300, baseCost: 15000 },
-      { id: "x3_tap", title: "x3 к кликам", desc: "Усиливает тап в 3 раза на 30 секунд", durationSec: 30, baseCost: 12000 },
-      { id: "auto_10m", title: "Автоклик (+10/с)", desc: "Добавляет +10 монет/сек на 10 минут", durationSec: 600, baseCost: 25000 },
-      { id: "super_1m", title: "Супербуст (1 мин)", desc: "x2.5 к доходу и +20 монет/сек на 60 сек", durationSec: 60, baseCost: 35000 }
+      { id: "x2_income", durationSec: 300, baseCost: 15000 },
+      { id: "x3_tap", durationSec: 30, baseCost: 12000 },
+      { id: "auto_10m", durationSec: 600, baseCost: 25000 },
+      { id: "super_1m", durationSec: 60, baseCost: 35000 }
     ];
 
     const SKINS = {
       avatar: [
-        { id: "default_agent", title: "Агент Штаба", desc: "Базовый образ агента", cost: 0, src: "./agent.png", fallbackEmoji: "🕵️", keepHue: true },
-        { id: "neon_fox", title: "Неоновый Лис", desc: "Скрытный агент в фиолетовом дыме", cost: 18000, src: "./fox.png", fallbackEmoji: "🦊", keepHue: false },
-        { id: "combat_drone", title: "Боевой Дрон", desc: "Ночной разведчик под прицелом", cost: 45000, src: "./drone.png", fallbackEmoji: "🤖", keepHue: false },
-        { id: "fire_dragon", title: "Огненный Дракон", desc: "Ярость пламени в огненном кольце", cost: 120000, src: "./dragon.png", fallbackEmoji: "🐉", keepHue: false }
+        { id: "default_agent", cost: 0, src: "./agent.png", fallbackEmoji: "🕵️", keepHue: true },
+        { id: "neon_fox", cost: 18000, src: "./fox.png", fallbackEmoji: "🦊", keepHue: false },
+        { id: "combat_drone", cost: 45000, src: "./drone.png", fallbackEmoji: "🤖", keepHue: false },
+        { id: "fire_dragon", cost: 120000, src: "./dragon.png", fallbackEmoji: "🐉", keepHue: false }
       ],
       aura: [
-        { id: "none", title: "Базовая аура", desc: "Мягкое свечение по цвету темы", cost: 0 },
-        { id: "gold", title: "Золотая аура", desc: "Яркое золотое свечение вокруг агента", cost: 22000 },
-        { id: "neon", title: "Неоновое кольцо", desc: "Вращающееся неоновое кольцо вокруг кнопки", cost: 65000 }
+        { id: "none", cost: 0 },
+        { id: "gold", cost: 22000 },
+        { id: "neon", cost: 65000 }
       ],
       theme: [
-        { id: "rank_auto", title: "По рангу", desc: "Автоподбор цвета под текущий ранг", cost: 0 },
-        { id: "emerald", title: "Изумруд", desc: "Глубокий зелёный стиль интерфейса", cost: 20000, accent: "#10b981", glow: "rgba(16, 185, 129, 0.5)", bgDark: "#04120d", cardBg: "rgba(8, 25, 19, 0.80)", cardBorder: "rgba(16, 185, 129, 0.36)" },
-        { id: "crimson", title: "Багровый (Crimson)", desc: "Насыщенный красный стиль интерфейса", cost: 55000, accent: "#f43f5e", glow: "rgba(244, 63, 94, 0.55)", bgDark: "#140509", cardBg: "rgba(28, 9, 15, 0.80)", cardBorder: "rgba(244, 63, 94, 0.36)" }
+        { id: "rank_auto", cost: 0 },
+        { id: "emerald", cost: 20000, accent: "#10b981", glow: "rgba(16, 185, 129, 0.5)", bgDark: "#04120d", cardBg: "rgba(8, 25, 19, 0.80)", cardBorder: "rgba(16, 185, 129, 0.36)" },
+        { id: "crimson", cost: 55000, accent: "#f43f5e", glow: "rgba(244, 63, 94, 0.55)", bgDark: "#140509", cardBg: "rgba(28, 9, 15, 0.80)", cardBorder: "rgba(244, 63, 94, 0.36)" }
       ],
       click: [
-        { id: "classic", title: "Классическая волна", desc: "Кольцо волны при каждом нажатии", cost: 0 },
-        { id: "sparks", title: "Искры при клике", desc: "Разлёт искр от места касания", cost: 25000 },
-        { id: "storm_10", title: "⚡ Гроза раз в 10 кликов", desc: "Яркая быстрая молния каждые 10 тапов", cost: 60000 }
+        { id: "classic", cost: 0 },
+        { id: "sparks", cost: 25000 },
+        { id: "storm_10", cost: 60000 }
       ]
     };
 
@@ -1901,59 +2729,104 @@
       { day: 7, coins: 50000 }
     ];
 
+    const QUEST_TEXTS = {
+      dq_taps_80: { ru: ['Быстрая разминка', 'Сделать 80 тапов за сегодня'], ua: ['Швидка розминка', 'Зробити 80 тапів за сьогодні'], en: ['Quick Warmup', 'Make 80 taps today'] },
+      dq_taps_180: { ru: ['Ритм агента', 'Сделать 180 тапов за сегодня'], ua: ['Ритм агента', 'Зробити 180 тапів за сьогодні'], en: ['Agent Rhythm', 'Make 180 taps today'] },
+      dq_taps_320: { ru: ['Шквал нажатий', 'Сделать 320 тапов за сегодня'], ua: ['Шквал натискань', 'Зробити 320 тапів за сьогодні'], en: ['Tap Flurry', 'Make 320 taps today'] },
+      dq_earn_8k: { ru: ['Бюджет смены', 'Заработать 8 000 монет за сегодня'], ua: ['Бюджет зміни', 'Заробити 8 000 монет за сьогодні'], en: ['Shift Budget', 'Earn 8,000 coins today'] },
+      dq_earn_25k: { ru: ['Золотой улов', 'Заработать 25 000 монет за сегодня'], ua: ['Золотий улов', 'Заробити 25 000 монет за сьогодні'], en: ['Golden Catch', 'Earn 25,000 coins today'] },
+      dq_earn_60k: { ru: ['Крупная выручка', 'Заработать 60 000 монет за сегодня'], ua: ['Велика виручка', 'Заробити 60 000 монет за сьогодні'], en: ['Big Revenue', 'Earn 60,000 coins today'] },
+      dq_upg_3: { ru: ['Тюнинг штаба', 'Купить 3 уровня прокачки за сегодня'], ua: ['Тюнінг штабу', 'Купити 3 рівні прокачки за сьогодні'], en: ['HQ Tuning', 'Buy 3 upgrade levels today'] },
+      dq_upg_6: { ru: ['Инженер дня', 'Купить 6 уровней прокачки за сегодня'], ua: ['Інженер дня', 'Купити 6 рівнів прокачки за сьогодні'], en: ['Engineer of the Day', 'Buy 6 upgrade levels today'] },
+      dq_boost_1: { ru: ['Форсаж', 'Активировать 1 бустер за сегодня'], ua: ['Форсаж', 'Активувати 1 бустер за сьогодні'], en: ['Overdrive', 'Activate 1 booster today'] },
+      dq_spin_1: { ru: ['Испытать фортуну', 'Крутануть колесо удачи 1 раз за сегодня'], ua: ['Випробувати фортуну', 'Крутнути колесо удачі 1 раз за сьогодні'], en: ['Test Your Luck', 'Spin the wheel once today'] },
+
+      wq_taps_750: { ru: ['Марафон кликов', 'Сделать 750 тапов за неделю'], ua: ['Марафон кліків', 'Зробити 750 тапів за тиждень'], en: ['Click Marathon', 'Make 750 taps this week'] },
+      wq_taps_1800: { ru: ['Стальной палец', 'Сделать 1 800 тапов за неделю'], ua: ['Сталевий палець', 'Зробити 1 800 тапів за тиждень'], en: ['Iron Finger', 'Make 1,800 taps this week'] },
+      wq_earn_80k: { ru: ['Казначей недели', 'Заработать 80 000 монет за неделю'], ua: ['Скарбник тижня', 'Заробити 80 000 монет за тиждень'], en: ['Weekly Treasurer', 'Earn 80,000 coins this week'] },
+      wq_earn_250k: { ru: ['Олигарх штаба', 'Заработать 250 000 монет за неделю'], ua: ['Олігарх штабу', 'Заробити 250 000 монет за тиждень'], en: ['HQ Tycoon', 'Earn 250,000 coins this week'] },
+      wq_upg_18: { ru: ['Главный механик', 'Купить 18 уровней прокачки за неделю'], ua: ['Головний механік', 'Купити 18 рівнів прокачки за тиждень'], en: ['Chief Mechanic', 'Buy 18 upgrade levels this week'] },
+      wq_upg_35: { ru: ['Полная модернизация', 'Купить 35 уровней прокачки за неделю'], ua: ['Повна модернізація', 'Купити 35 рівнів прокачки за тиждень'], en: ['Full Modernization', 'Buy 35 upgrade levels this week'] },
+      wq_spin_4: { ru: ['Охотник за удачей', 'Крутануть колесо удачи 4 раза за неделю'], ua: ['Мисливець за удачею', 'Крутнути колесо удачі 4 рази за тиждень'], en: ['Fortune Hunter', 'Spin the wheel 4 times this week'] },
+      wq_boost_4: { ru: ['На максималках', 'Активировать 4 бустера за неделю'], ua: ['На максималках', 'Активувати 4 бустери за тиждень'], en: ['Full Throttle', 'Activate 4 boosters this week'] },
+      wq_ads_3: { ru: ['Спонсорская поддержка', 'Посмотреть 3 рекламы за неделю'], ua: ['Спонсорська підтримка', 'Переглянути 3 реклами за тиждень'], en: ['Sponsor Support', 'Watch 3 ads this week'] },
+
+      taps_50: { ru: ['Первая разминка', 'Сделать 50 кликов'], ua: ['Перша розминка', 'Зробити 50 кліків'], en: ['First Warmup', 'Make 50 taps'] },
+      taps_500: { ru: ['Палец из титана', 'Сделать 500 кликов'], ua: ['Палець із титану', 'Зробити 500 кліків'], en: ['Titanium Finger', 'Make 500 taps'] },
+      earned_50k: { ru: ['Капитал агента', 'Заработать всего 50 000 монет'], ua: ['Капітал агента', 'Заробити всього 50 000 монет'], en: ['Agent Capital', 'Earn 50,000 total coins'] },
+      upgrades_10: { ru: ['Технарь штаба', 'Купить 10 уровней прокачки'], ua: ['Технар штабу', 'Купити 10 рівнів прокачки'], en: ['HQ Techie', 'Buy 10 upgrade levels'] },
+      prestige_1: { ru: ['Перерождённый', 'Совершить 1 перерождение'], ua: ['Перероджений', 'Здійснити 1 переродження'], en: ['Reborn', 'Complete 1 prestige'] },
+
+      sec_promo: { ru: ['Шифр из эфира', 'Активировать 1 промокод за цикл'], ua: ['Шифр з ефіру', 'Активувати 1 промокод за цикл'], en: ['Broadcast Cipher', 'Redeem 1 promo code this cycle'] },
+      sec_spin_2: { ru: ['Испытатель удачи', 'Крутануть колесо удачи 2 раза за цикл'], ua: ['Випробувач удачі', 'Крутнути колесо удачі 2 рази за цикл'], en: ['Luck Tester', 'Spin the wheel 2 times this cycle'] },
+      sec_skin_buy: { ru: ['Мастер маскировки', 'Купить 1 новый скин за цикл'], ua: ['Майстер маскування', 'Купити 1 новий скін за цикл'], en: ['Master of Disguise', 'Buy 1 new skin this cycle'] },
+      sec_raid: { ru: ['Ночной рейд', 'Сделать 250 тапов и заработать 25 000 💰 за цикл'], ua: ['Нічний рейд', 'Зробити 250 тапів і заробити 25 000 💰 за цикл'], en: ['Night Raid', 'Make 250 taps & earn 25,000 💰 this cycle'] },
+      sec_taps_450: { ru: ['Скрытый импульс', 'Сделать 450 тапов за цикл'], ua: ['Прихований імпульс', 'Зробити 450 тапів за цикл'], en: ['Hidden Impulse', 'Make 450 taps this cycle'] },
+      sec_earned_70k: { ru: ['Тайный счёт', 'Заработать 70 000 💰 за цикл'], ua: ['Таємний рахунок', 'Заробити 70 000 💰 за цикл'], en: ['Secret Account', 'Earn 70,000 💰 this cycle'] },
+      sec_upg_10: { ru: ['Конспиративный апгрейд', 'Купить 10 уровней прокачки за цикл'], ua: ['Конспіративний апгрейд', 'Купити 10 рівнів прокачки за цикл'], en: ['Covert Upgrade', 'Buy 10 upgrade levels this cycle'] },
+      sec_boost_2: { ru: ['Двойной форсаж', 'Активировать 2 бустера за цикл'], ua: ['Подвійний форсаж', 'Активувати 2 бустери за цикл'], en: ['Double Overdrive', 'Activate 2 boosters this cycle'] },
+      sec_prestige: { ru: ['Новая личность', 'Совершить 1 перерождение за цикл'], ua: ['Нова особистість', 'Здійснити 1 переродження за цикл'], en: ['New Identity', 'Complete 1 prestige this cycle'] }
+    };
+
+    function getLocalizedQuestText(id) {
+      const entry = QUEST_TEXTS[id];
+      if (!entry) return [id, ''];
+      return entry[gameSettings.lang] || entry.ru;
+    }
+
     const DAILY_QUEST_POOL = [
-      { id: "dq_taps_80", title: "Быстрая разминка", desc: "Сделать 80 тапов за сегодня", target: 80, reward: 2200, stat: "taps" },
-      { id: "dq_taps_180", title: "Ритм агента", desc: "Сделать 180 тапов за сегодня", target: 180, reward: 4000, stat: "taps" },
-      { id: "dq_taps_320", title: "Шквал нажатий", desc: "Сделать 320 тапов за сегодня", target: 320, reward: 6500, stat: "taps" },
-      { id: "dq_earn_8k", title: "Бюджет смены", desc: "Заработать 8 000 монет за сегодня", target: 8000, reward: 3500, stat: "earned" },
-      { id: "dq_earn_25k", title: "Золотой улов", desc: "Заработать 25 000 монет за сегодня", target: 25000, reward: 7500, stat: "earned" },
-      { id: "dq_earn_60k", title: "Крупная выручка", desc: "Заработать 60 000 монет за сегодня", target: 60000, reward: 14000, stat: "earned" },
-      { id: "dq_upg_3", title: "Тюнинг штаба", desc: "Купить 3 уровня прокачки за сегодня", target: 3, reward: 3200, stat: "upgrades" },
-      { id: "dq_upg_6", title: "Инженер дня", desc: "Купить 6 уровней прокачки за сегодня", target: 6, reward: 6000, stat: "upgrades" },
-      { id: "dq_boost_1", title: "Форсаж", desc: "Активировать 1 бустер за сегодня", target: 1, reward: 5500, stat: "boosts" },
-      { id: "dq_spin_1", title: "Испытать фортуну", desc: "Крутануть колесо удачи 1 раз за сегодня", target: 1, reward: 4500, stat: "spins" }
+      { id: "dq_taps_80", target: 80, reward: 2200, stat: "taps" },
+      { id: "dq_taps_180", target: 180, reward: 4000, stat: "taps" },
+      { id: "dq_taps_320", target: 320, reward: 6500, stat: "taps" },
+      { id: "dq_earn_8k", target: 8000, reward: 3500, stat: "earned" },
+      { id: "dq_earn_25k", target: 25000, reward: 7500, stat: "earned" },
+      { id: "dq_earn_60k", target: 60000, reward: 14000, stat: "earned" },
+      { id: "dq_upg_3", target: 3, reward: 3200, stat: "upgrades" },
+      { id: "dq_upg_6", target: 6, reward: 6000, stat: "upgrades" },
+      { id: "dq_boost_1", target: 1, reward: 5500, stat: "boosts" },
+      { id: "dq_spin_1", target: 1, reward: 4500, stat: "spins" }
     ];
 
     const WEEKLY_QUEST_POOL = [
-      { id: "wq_taps_750", title: "Марафон кликов", desc: "Сделать 750 тапов за неделю", target: 750, reward: 14000, stat: "taps" },
-      { id: "wq_taps_1800", title: "Стальной палец", desc: "Сделать 1 800 тапов за неделю", target: 1800, reward: 28000, stat: "taps" },
-      { id: "wq_earn_80k", title: "Казначей недели", desc: "Заработать 80 000 монет за неделю", target: 80000, reward: 24000, stat: "earned" },
-      { id: "wq_earn_250k", title: "Олигарх штаба", desc: "Заработать 250 000 монет за неделю", target: 250000, reward: 55000, stat: "earned" },
-      { id: "wq_upg_18", title: "Главный механик", desc: "Купить 18 уровней прокачки за неделю", target: 18, reward: 19000, stat: "upgrades" },
-      { id: "wq_upg_35", title: "Полная модернизация", desc: "Купить 35 уровней прокачки за неделю", target: 35, reward: 38000, stat: "upgrades" },
-      { id: "wq_spin_4", title: "Охотник за удачей", desc: "Крутануть колесо удачи 4 раза за неделю", target: 4, reward: 22000, stat: "spins" },
-      { id: "wq_boost_4", title: "На максималках", desc: "Активировать 4 бустера за неделю", target: 4, reward: 26000, stat: "boosts" },
-      { id: "wq_ads_3", title: "Спонд-поддержка", desc: "Посмотреть 3 рекламы за неделю", target: 3, reward: 16000, stat: "ads" }
+      { id: "wq_taps_750", target: 750, reward: 14000, stat: "taps" },
+      { id: "wq_taps_1800", target: 1800, reward: 28000, stat: "taps" },
+      { id: "wq_earn_80k", target: 80000, reward: 24000, stat: "earned" },
+      { id: "wq_earn_250k", target: 250000, reward: 55000, stat: "earned" },
+      { id: "wq_upg_18", target: 18, reward: 19000, stat: "upgrades" },
+      { id: "wq_upg_35", target: 35, reward: 38000, stat: "upgrades" },
+      { id: "wq_spin_4", target: 4, reward: 22000, stat: "spins" },
+      { id: "wq_boost_4", target: 4, reward: 26000, stat: "boosts" },
+      { id: "wq_ads_3", target: 3, reward: 16000, stat: "ads" }
     ];
 
     const WHEEL_SPIN_COST = 5000;
     const WHEEL_PRIZES = [
-      { label: "+2 000 💰", color: "#1d4ed8", type: "coins", amount: 2000 },
-      { label: "x2 доход 2м", color: "#7e22ce", type: "boost", boostId: "x2_income", sec: 120 },
-      { label: "+10 000 💰", color: "#059669", type: "coins", amount: 10000 },
-      { label: "+500 💰", color: "#d97706", type: "coins", amount: 500 },
-      { label: "x3 клик 30с", color: "#be123c", type: "boost", boostId: "x3_tap", sec: 30 },
-      { label: "+25 000 💰", color: "#0284c7", type: "coins", amount: 25000 }
+      { color: "#1d4ed8", type: "coins", amount: 2000 },
+      { color: "#7e22ce", type: "boost", boostId: "x2_income", sec: 120 },
+      { color: "#059669", type: "coins", amount: 10000 },
+      { color: "#d97706", type: "coins", amount: 500 },
+      { color: "#be123c", type: "boost", boostId: "x3_tap", sec: 30 },
+      { color: "#0284c7", type: "coins", amount: 25000 }
     ];
 
     const ACHIEVEMENTS = [
-      { id: "taps_50", title: "Первая разминка", desc: "Сделать 50 кликов", target: 50, reward: 2000, stat: "taps" },
-      { id: "taps_500", title: "Палец из титана", desc: "Сделать 500 кликов", target: 500, reward: 12000, stat: "taps" },
-      { id: "earned_50k", title: "Капитал агента", desc: "Заработать всего 50 000 монет", target: 50000, reward: 15000, stat: "totalEarned" },
-      { id: "upgrades_10", title: "Технарь штаба", desc: "Купить 10 уровней прокачки", target: 10, reward: 8000, stat: "upgradesBought" },
-      { id: "prestige_1", title: "Перерождённый", desc: "Совершить 1 перерождение", target: 1, reward: 25000, stat: "prestige" }
+      { id: "taps_50", target: 50, reward: 2000, stat: "taps" },
+      { id: "taps_500", target: 500, reward: 12000, stat: "taps" },
+      { id: "earned_50k", target: 50000, reward: 15000, stat: "totalEarned" },
+      { id: "upgrades_10", target: 10, reward: 8000, stat: "upgradesBought" },
+      { id: "prestige_1", target: 1, reward: 25000, stat: "prestige" }
     ];
 
     const SECRET_MISSIONS_POOL = [
-      { id: "sec_promo", title: "Шифр из эфира", desc: "Активировать 1 промокод за цикл", reward: 7500, check: () => secretCycleStats.promos >= 1 },
-      { id: "sec_spin_2", title: "Испытатель удачи", desc: "Крутануть колесо удачи 2 раза за цикл", reward: 15000, check: () => secretCycleStats.spins >= 2 },
-      { id: "sec_skin_buy", title: "Мастер маскировки", desc: "Купить 1 новый скин за цикл", reward: 20000, check: () => secretCycleStats.skinsBought >= 1 },
-      { id: "sec_raid", title: "Ночной рейд", desc: "Сделать 250 тапов и заработать 25 000 💰 за цикл", reward: 18000, check: () => secretCycleStats.taps >= 250 && secretCycleStats.earned >= 25000 },
-      { id: "sec_taps_450", title: "Скрытый импульс", desc: "Сделать 450 тапов за цикл", reward: 16000, check: () => secretCycleStats.taps >= 450 },
-      { id: "sec_earned_70k", title: "Тайный счёт", desc: "Заработать 70 000 💰 за цикл", reward: 24000, check: () => secretCycleStats.earned >= 70000 },
-      { id: "sec_upg_10", title: "Конспиративный апгрейд", desc: "Купить 10 уровней прокачки за цикл", reward: 14000, check: () => secretCycleStats.upgrades >= 10 },
-      { id: "sec_boost_2", title: "Двойной форсаж", desc: "Активировать 2 бустера за цикл", reward: 17000, check: () => secretCycleStats.boosts >= 2 },
-      { id: "sec_prestige", title: "Новая личность", desc: "Совершить 1 перерождение за цикл", reward: 30000, check: () => secretCycleStats.prestiges >= 1 }
+      { id: "sec_promo", reward: 7500, check: () => secretCycleStats.promos >= 1 },
+      { id: "sec_spin_2", reward: 15000, check: () => secretCycleStats.spins >= 2 },
+      { id: "sec_skin_buy", reward: 20000, check: () => secretCycleStats.skinsBought >= 1 },
+      { id: "sec_raid", reward: 18000, check: () => secretCycleStats.taps >= 250 && secretCycleStats.earned >= 25000 },
+      { id: "sec_taps_450", reward: 16000, check: () => secretCycleStats.taps >= 450 },
+      { id: "sec_earned_70k", reward: 24000, check: () => secretCycleStats.earned >= 70000 },
+      { id: "sec_upg_10", reward: 14000, check: () => secretCycleStats.upgrades >= 10 },
+      { id: "sec_boost_2", reward: 17000, check: () => secretCycleStats.boosts >= 2 },
+      { id: "sec_prestige", reward: 30000, check: () => secretCycleStats.prestiges >= 1 }
     ];
 
     /* ==================== ЗВУКОВОЙ ДВИЖОК (Web Audio API) ==================== */
@@ -1972,9 +2845,9 @@
       return audioCtx;
     }
 
-    function playTapSound() {
+    function playTapSound(isCrit = false) {
       const nowMs = performance.now();
-      if (nowMs - lastTapSoundAt < 40) return;
+      if (!isCrit && nowMs - lastTapSoundAt < 40) return;
       lastTapSoundAt = nowMs;
 
       const ac = getAudioCtx();
@@ -1982,15 +2855,15 @@
       const now = ac.currentTime;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520 + Math.random() * 120, now);
-      osc.frequency.exponentialRampToValueAtTime(195, now + 0.05);
-      gain.gain.setValueAtTime(0.075, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      osc.type = isCrit ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime((isCrit ? 760 : 520) + Math.random() * 120, now);
+      osc.frequency.exponentialRampToValueAtTime(isCrit ? 260 : 195, now + (isCrit ? 0.09 : 0.05));
+      gain.gain.setValueAtTime(isCrit ? 0.11 : 0.075, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (isCrit ? 0.095 : 0.055));
       osc.connect(gain);
       gain.connect(ac.destination);
       osc.start(now);
-      osc.stop(now + 0.06);
+      osc.stop(now + (isCrit ? 0.1 : 0.06));
     }
 
     function playUpgradeSound() {
@@ -2110,6 +2983,11 @@
       return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
 
+    function getTwoDaysAgoKey() {
+      const d = new Date(Date.now() - 2 * 86400000);
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
     function getMondayWeekKey() {
       const now = new Date();
       const dayOfWeek = (now.getDay() + 6) % 7;
@@ -2149,8 +3027,9 @@
       const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
       const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
       const s = String(totalSec % 60).padStart(2, '0');
+      const dayUnit = gameSettings.lang === 'en' ? 'd' : 'д';
       if (includeDays && days > 0) {
-        return `${days}д ${h}:${m}:${s}`;
+        return `${days}${dayUnit} ${h}:${m}:${s}`;
       }
       const totalHours = String(Math.floor(totalSec / 3600)).padStart(2, '0');
       return `${totalHours}:${m}:${s}`;
@@ -2190,12 +3069,116 @@
     let claimedAchievements = JSON.parse(localStorage.getItem('agenttap_claimed_ach') || '[]');
     let dailyStreak = parseInt(localStorage.getItem('agenttap_daily_streak')) || 0;
     let lastDailyDate = localStorage.getItem('agenttap_last_daily_date') || '';
+    let streakShieldAvailable = localStorage.getItem('agenttap_streak_shield') !== '0';
     let wheelSpinsCount = parseInt(localStorage.getItem('agenttap_wheel_spins')) || 0;
     let wheelRotation = parseInt(localStorage.getItem('agenttap_wheel_rot')) || 0;
     let lastWheelSpinTs = parseInt(localStorage.getItem('agenttap_last_wheel_ts')) || 0;
     let isSpinningWheel = false;
     let wheelSpinAnim = null;
     let currentHubTab = 'daily';
+
+    /* ==================== СОСТОЯНИЕ КОМБО И АНОМАЛИЙ ==================== */
+    let comboCharge = 0;
+    let overdriveEndTs = 0;
+    let tapsSinceLastAnomaly = 0;
+    let nextAnomalyTapTarget = 26 + Math.floor(Math.random() * 18);
+    let activeAnomalyEl = null;
+    let anomalyCleanupTimer = null;
+
+    function isOverdriveActive() {
+      return Date.now() < overdriveEndTs;
+    }
+
+    function getOverdriveRemainingSec() {
+      return Math.max(0, Math.ceil((overdriveEndTs - Date.now()) / 1000));
+    }
+
+    function updateComboUI() {
+      const hud = document.getElementById('comboHud');
+      const lbl = document.getElementById('comboLabel');
+      const fill = document.getElementById('comboFill');
+      const pct = document.getElementById('comboPct');
+      if (!hud) return;
+
+      const t = T();
+      if (isOverdriveActive()) {
+        const rem = getOverdriveRemainingSec();
+        const barPct = Math.min(100, Math.max(0, ((overdriveEndTs - Date.now()) / OVERDRIVE_DURATION_MS) * 100));
+        hud.classList.add('overdrive');
+        tapStageEl.classList.add('overdrive-active');
+        lbl.textContent = t.overdriveLbl(rem);
+        fill.style.width = `${barPct}%`;
+        pct.textContent = 'x2';
+      } else {
+        hud.classList.remove('overdrive');
+        tapStageEl.classList.remove('overdrive-active');
+        lbl.textContent = t.comboLbl;
+        const rounded = Math.round(comboCharge);
+        fill.style.width = `${rounded}%`;
+        pct.textContent = `${rounded}%`;
+      }
+    }
+
+    function spawnAnomalyOrb() {
+      if (activeAnomalyEl) return;
+      const orb = document.createElement('button');
+      orb.className = 'anomaly-orb';
+      const types = [
+        { icon: '💰', kind: 'coins' },
+        { icon: '⚡', kind: 'energy' },
+        { icon: '🔥', kind: 'boost' }
+      ];
+      const chosen = types[Math.floor(Math.random() * types.length)];
+      orb.textContent = chosen.icon;
+
+      const minX = Math.max(48, window.innerWidth * 0.16);
+      const maxX = Math.min(window.innerWidth - 48, window.innerWidth * 0.84);
+      const minY = Math.max(120, window.innerHeight * 0.24);
+      const maxY = Math.min(window.innerHeight - 170, window.innerHeight * 0.56);
+
+      const rx = minX + Math.random() * Math.max(10, maxX - minX);
+      const ry = minY + Math.random() * Math.max(10, maxY - minY);
+      orb.style.left = `${rx}px`;
+      orb.style.top = `${ry}px`;
+
+      const removeOrb = () => {
+        if (activeAnomalyEl) {
+          activeAnomalyEl.remove();
+          activeAnomalyEl = null;
+        }
+        clearTimeout(anomalyCleanupTimer);
+      };
+
+      orb.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        removeOrb();
+        playRewardSound();
+        if (gameSettings.vibro && tg && tg.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred('success');
+        }
+
+        if (chosen.kind === 'coins') {
+          const bonus = Math.max(250, getTapPower() * 35);
+          addCoins(bonus);
+          showToast(T().anomalyCoinsToast(fmtNum(bonus)));
+        } else if (chosen.kind === 'energy') {
+          const maxEn = getMaxEnergy();
+          energy = Math.min(maxEn, energy + Math.ceil(maxEn * 0.35));
+          showToast(T().anomalyEnergyToast);
+        } else {
+          const prevEnd = Math.max(Date.now(), activeBoosts['x2_income'] || 0);
+          activeBoosts['x2_income'] = prevEnd + 20 * 1000;
+          showToast(T().anomalyBoostToast);
+        }
+
+        saveState();
+        updateUI();
+      });
+
+      document.body.appendChild(orb);
+      activeAnomalyEl = orb;
+      anomalyCleanupTimer = setTimeout(removeOrb, 5200);
+    }
 
     let dailyQuestStats = Object.assign(
       { date: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, claimed: [] },
@@ -2266,11 +3249,11 @@
     let lbLoading = false;
     let lbError = '';
 
-    function getRankByEarned(earnedVal) {
-      let res = RANKS[0];
+    function getRankIdxByEarned(earnedVal) {
+      let res = 0;
       for (let i = RANKS.length - 1; i >= 0; i--) {
         if (earnedVal >= RANKS[i].min) {
-          res = RANKS[i];
+          res = i;
           break;
         }
       }
@@ -2296,7 +3279,7 @@
       playerIdentity = getOrCreatePlayerIdentity();
       if (isHiddenPlayer(playerIdentity)) return;
 
-      const rank = getRankByEarned(totalEarned);
+      const rankIdx = getRankIdxByEarned(totalEarned);
       const payload = {
         id: playerIdentity.id,
         name: playerIdentity.name,
@@ -2304,7 +3287,8 @@
         totalEarned: Math.floor(Number(totalEarned) || 0),
         prestige: Math.floor(Number(prestigeCount) || 0),
         mult: Number(getPrestigeMult(prestigeCount)),
-        rankName: rank ? rank.name : RANKS[0].name,
+        rankIdx,
+        rankName: I18N.ru.ranks[rankIdx],
         updatedAt: Date.now()
       };
 
@@ -2342,14 +3326,16 @@
         if (data && typeof data === 'object') {
           for (const [key, val] of Object.entries(data)) {
             if (!val || typeof val !== 'object') continue;
+            const earned = Number(val.totalEarned) || 0;
+            const rIdx = typeof val.rankIdx === 'number' ? val.rankIdx : getRankIdxByEarned(earned);
             const entry = {
               id: val.id || key,
-              name: val.name || `Агент_${key.slice(-4)}`,
+              name: val.name || `Agent_${key.slice(-4)}`,
               coins: Number(val.coins) || 0,
-              totalEarned: Number(val.totalEarned) || 0,
+              totalEarned: earned,
               prestige: Number(val.prestige) || 0,
               mult: Number(val.mult) || 1,
-              rankName: val.rankName || getRankByEarned(Number(val.totalEarned) || 0).name,
+              rankIdx: rIdx,
               updatedAt: Number(val.updatedAt) || 0
             };
             if (!isHiddenPlayer(entry)) {
@@ -2360,7 +3346,7 @@
 
         cachedPlayersList = list;
       } catch (err) {
-        lbError = 'Не удалось загрузить таблицу. Проверь FIREBASE_DB_URL и правила доступа (read: true).';
+        lbError = 'Firebase error';
         cachedPlayersList = [];
       } finally {
         lbLoading = false;
@@ -2369,8 +3355,8 @@
     }
 
     function renderLeaderboardContent() {
+      const t = T();
       playerIdentity = getOrCreatePlayerIdentity();
-      const baseUrl = getNormalizedFirebaseUrl();
       const sortedList = cachedPlayersList.filter(p => !isHiddenPlayer(p));
 
       if (currentLbTab === 'coins') {
@@ -2380,14 +3366,7 @@
       }
 
       let setupNoticeHtml = '';
-      if (!baseUrl) {
-        setupNoticeHtml = `
-          <div class="lb-setup-note">
-            ⚙️ <strong>База Firebase ещё не подключена.</strong><br>
-            Укажи свой URL базы в переменной <code>FIREBASE_DB_URL</code> внутри <code>index.html</code>.
-          </div>
-        `;
-      } else if (lbError) {
+      if (lbError) {
         setupNoticeHtml = `<div class="lb-setup-note">⚠️ ${escapeHtml(lbError)}</div>`;
       }
 
@@ -2395,27 +3374,28 @@
       let rowsHtml = '';
 
       if (lbLoading) {
-        rowsHtml = `<div class="shop-info-desc" style="text-align:center;padding:18px 0;">⏳ Загрузка игроков из Firebase...</div>`;
+        rowsHtml = `<div class="shop-info-desc" style="text-align:center;padding:18px 0;">${t.lbLoading}</div>`;
       } else if (top50.length === 0) {
-        rowsHtml = `<div class="shop-info-desc" style="text-align:center;padding:18px 0;">В рейтинге пока нет игроков.</div>`;
+        rowsHtml = `<div class="shop-info-desc" style="text-align:center;padding:18px 0;">${t.lbEmpty}</div>`;
       } else {
         rowsHtml = top50.map((p, idx) => {
           const place = idx + 1;
           const placeBadge = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : `#${place}`;
           const topClass = place <= 3 ? `top${place}` : '';
           const isMe = !isHiddenPlayer(playerIdentity) && p.id === playerIdentity.id;
+          const localizedRank = getRankName(p.rankIdx);
           const rightStat = currentLbTab === 'coins'
-            ? `${p.totalEarned.toLocaleString('ru-RU')} 💰`
+            ? `${fmtNum(p.totalEarned)} 💰`
             : `💎 ${p.prestige} • x${p.mult}`;
           const subLine = currentLbTab === 'coins'
-            ? `${p.rankName} • 💎 ${p.prestige}`
-            : `${p.rankName} • ${p.totalEarned.toLocaleString('ru-RU')} 💰`;
+            ? `${localizedRank} • 💎 ${p.prestige}`
+            : `${localizedRank} • ${fmtNum(p.totalEarned)} 💰`;
 
           return `
             <div class="lb-row ${isMe ? 'me-row' : ''}">
               <div class="lb-place ${topClass}">${placeBadge}</div>
               <div class="lb-user-info">
-                <div class="lb-user-name">${escapeHtml(p.name)}${isMe ? ' (Вы)' : ''}</div>
+                <div class="lb-user-name">${escapeHtml(p.name)}${isMe ? t.lbYou : ''}</div>
                 <div class="lb-user-sub">${escapeHtml(subLine)}</div>
               </div>
               <div class="lb-score">${rightStat}</div>
@@ -2427,12 +3407,12 @@
       leaderboardContent.innerHTML = `
         ${setupNoticeHtml}
         <div class="lb-nick-box">
-          <input type="text" class="lb-nick-input" id="lbNickInput" value="${escapeHtml(playerIdentity.name)}" maxlength="20" placeholder="Твой ник в топе">
-          <button class="lb-refresh-btn" id="saveNickBtn">💾 Ник</button>
+          <input type="text" class="lb-nick-input" id="lbNickInput" value="${escapeHtml(playerIdentity.name)}" maxlength="20" placeholder="${escapeHtml(t.lbNickPlaceholder)}">
+          <button class="lb-refresh-btn" id="saveNickBtn">${t.lbSaveNick}</button>
         </div>
         <div class="lb-status-bar">
-          <span>Игроков в рейтинге: ${sortedList.length}</span>
-          <button class="lb-refresh-btn" id="refreshLbBtn">🔄 Обновить</button>
+          <span>${t.lbCount(sortedList.length)}</span>
+          <button class="lb-refresh-btn" id="refreshLbBtn">${t.lbRefresh}</button>
         </div>
         <div class="item-list">${rowsHtml}</div>
       `;
@@ -2443,14 +3423,14 @@
         saveNickBtn.addEventListener('click', async () => {
           const cleaned = nickInput.value.trim().slice(0, 20);
           if (!cleaned) {
-            showToast('⚠️ Введи ник');
+            showToast(t.lbNickEmpty);
             return;
           }
           localStorage.setItem('agenttap_custom_nick', cleaned);
           playerIdentity = getOrCreatePlayerIdentity();
           await pushProgressToFirebase();
           await loadLeaderboardFromFirebase();
-          showToast(`✅ Ник сохранён: ${cleaned}`);
+          showToast(t.lbNickSaved(cleaned));
         });
       }
 
@@ -2486,6 +3466,18 @@
 
     function formatOfflineDuration(sec) {
       const mins = Math.floor(sec / 60);
+      if (gameSettings.lang === 'en') {
+        if (mins < 60) return `${mins}m`;
+        const hrs = Math.floor(mins / 60);
+        const remMins = mins % 60;
+        return remMins > 0 ? `${hrs}h ${remMins}m` : `${hrs}h`;
+      }
+      if (gameSettings.lang === 'ua') {
+        if (mins < 60) return `${mins} хв`;
+        const hrs = Math.floor(mins / 60);
+        const remMins = mins % 60;
+        return remMins > 0 ? `${hrs} год ${remMins} хв` : `${hrs} год`;
+      }
       if (mins < 60) return `${mins} мин`;
       const hrs = Math.floor(mins / 60);
       const remMins = mins % 60;
@@ -2515,7 +3507,7 @@
     }
 
     let energy = localStorage.getItem('agenttap_energy') !== null
-      ? Math.min(getMaxEnergy(), parseInt(localStorage.getItem('agenttap_energy')))
+      ? Math.min(getMaxEnergy(), parseFloat(localStorage.getItem('agenttap_energy')) || 0)
       : getMaxEnergy();
 
     function getTodayAdsUsed() {
@@ -2538,6 +3530,10 @@
       return Math.max(0, Math.ceil((endTs - Date.now()) / 1000));
     }
 
+    function hasAnyActiveBoost() {
+      return BOOSTERS.some(b => getBoostRemainingSec(b.id) > 0) || isOverdriveActive();
+    }
+
     function getIncomeMultiplier() {
       let mult = getPrestigeMult(prestigeCount);
       if (getBoostRemainingSec('x2_income') > 0) mult *= 2;
@@ -2548,6 +3544,7 @@
     function getTapPower() {
       let baseTap = 1 + tapLevel;
       if (getBoostRemainingSec('x3_tap') > 0) baseTap *= 3;
+      if (isOverdriveActive()) baseTap *= 2;
       return Math.floor(baseTap * getIncomeMultiplier());
     }
 
@@ -2567,7 +3564,7 @@
     const rankProgressTextEl = document.getElementById('rankProgressText');
     const rankBarFillEl = document.getElementById('rankBarFill');
     const tapPowerTextEl = document.getElementById('tapPowerText');
-    const autoRateEl = document.getElementById('autoRate');
+    const autoPillEl = document.getElementById('autoPill');
     const prestigePillEl = document.getElementById('prestigePill');
     const activeBoostsBarEl = document.getElementById('activeBoostsBar');
 
@@ -2627,6 +3624,7 @@
     let lasers = [];
     let embers = [];
     let tapWaves = [];
+    let miniTapBolts = [];
 
     let lightningTapCounter = 0;
     let activeLightning = null;
@@ -2651,12 +3649,121 @@
       return 1.0;
     }
 
+    function applyLanguage() {
+      const lang = I18N[gameSettings.lang] ? gameSettings.lang : 'ru';
+      const t = I18N[lang];
+      document.documentElement.lang = lang === 'ua' ? 'uk' : lang;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setText('settingsModalTitle', t.settingsTitle);
+      setText('turboTitle', t.turboTitle);
+      setText('turboDesc', t.turboDesc);
+      setText('langSettingTitle', t.langTitle);
+      setText('langSettingDesc', t.langDesc);
+      setText('langStatusBadge', lang.toUpperCase());
+      setText('fpsSettingTitle', t.fpsTitle);
+      setText('qualitySettingTitle', t.qualityTitle);
+      setText('fxSettingTitle', t.fxTitle);
+      setText('fxSettingDesc', t.fxDesc);
+      setText('lightningSettingTitle', t.lightningTitle);
+      setText('lightningSettingDesc', t.lightningDesc);
+      setText('soundSettingTitle', t.soundTitle);
+      setText('soundSettingDesc', t.soundDesc);
+      setText('vibroSettingTitle', t.vibroTitle);
+      setText('hintsSettingTitle', t.hintsTitle);
+      setText('hintsSettingDesc', t.hintsDesc);
+      setText('hintsHideBtn', t.hintsHide);
+      setText('hintsShowBtn', t.hintsShow);
+      setText('linksSettingTitle', t.linksTitle);
+      setText('linksSettingDesc', t.linksDesc);
+      setText('openChannelBtn', t.channelBtn);
+      setText('openSupportBtn', t.supportBtn);
+      setText('localResetTitle', t.localResetTitle);
+      setText('dangerBadge', t.dangerBadge);
+      setText('localResetDesc', t.localResetDesc);
+
+      setText('fxOnBtn', t.btnOn);
+      setText('fxOffBtn', t.btnOff);
+      setText('lightOnBtn', t.btnOn);
+      setText('lightOffBtn', t.btnOff);
+      setText('soundOnBtn', t.btnOn);
+      setText('soundOffBtn', t.btnOff);
+      setText('vibroOnBtn', t.btnOn);
+      setText('vibroOffBtn', t.btnOff);
+
+      const resetBtn = document.getElementById('localResetConfirmBtn');
+      if (resetBtn) {
+        resetBtn.textContent = resetConfirmArmed ? t.localResetArmed : t.localResetBtn;
+      }
+
+      setText('openPromoBtn', t.promoBtn);
+      setText('shareBtn', t.shareBtn);
+      setText('navTapBtn', t.navTap);
+      setText('navBoostsBtn', t.navBoosts);
+      setText('navSkinsBtn', t.navSkins);
+      setText('navPrestigeBtn', t.navPrestige);
+      setText('navHubBtn', t.navHub);
+      setText('navTopBtn', t.navTop);
+      setText('upgTapTitle', t.upgTap);
+      setText('upgAutoTitle', t.upgAuto);
+      setText('upgEnergyTitle', t.upgEnergy);
+      setText('upgRegenTitle', t.upgRegen);
+
+      setText('boostsModalTitle', t.boostsTitle);
+      setText('skinsModalTitle', t.skinsTitle);
+      setText('skinTabAvatar', t.skinTabAvatar);
+      setText('skinTabAura', t.skinTabAura);
+      setText('skinTabTheme', t.skinTabTheme);
+      setText('skinTabClick', t.skinTabClick);
+      setText('prestigeModalTitle', t.prestigeTitle);
+      setText('prestigeWarnText', t.prestigeWarn);
+      setText('resetToRank1Btn', t.resetRankBtn);
+
+      setText('hubTabDaily', t.hubTabDaily);
+      setText('hubTabQuests', t.hubTabQuests);
+      setText('hubTabWheel', t.hubTabWheel);
+      setText('hubTabAch', t.hubTabAch);
+      setText('hubTabSecret', t.hubTabSecret);
+
+      setText('lbModalTitle', t.lbTitle);
+      setText('lbTabCoins', t.lbTabCoins);
+      setText('lbTabPrestige', t.lbTabPrestige);
+
+      setText('promoModalTitle', t.promoTitle);
+      setText('promoMsg', t.promoHint);
+      setText('promoCloseBtn', t.promoClose);
+      setText('applyPromoBtn', t.promoClaim);
+
+      setText('offlineModalTitle', t.offlineTitle);
+      setText('offlineSubText', t.offlineSub);
+      setText('claimOfflineBtn', t.offlineClaim);
+      const btn2x = document.getElementById('claimOffline2xBtn');
+      if (btn2x && !btn2x.disabled) btn2x.textContent = t.offlineClaim2x;
+      updateComboUI();
+    }
+
     function applyGameSettings() {
       document.body.classList.remove('q-480p', 'q-1080p', 'q-4k');
       document.body.classList.add(`q-${gameSettings.quality}`);
+      document.body.classList.toggle('compact-hints', Boolean(gameSettings.compactHints));
+      if (!gameSettings.lightning) {
+        activeLightning = null;
+        bgLayerEl.classList.remove('lightning-flash');
+      }
       fxCanvas.style.display = gameSettings.fx ? 'block' : 'none';
+      applyLanguage();
       resizeFxCanvas();
       syncSettingsModalUI();
+      updateUI();
+      if (boostsModal.classList.contains('open')) renderBoostsModal();
+      if (skinsModal.classList.contains('open')) renderSkinsModal();
+      if (prestigeModal.classList.contains('open')) renderPrestigeModal();
+      if (hubModal.classList.contains('open')) renderHubContent();
+      if (leaderboardModal.classList.contains('open')) renderLeaderboardContent();
     }
 
     function saveSettings() {
@@ -2668,24 +3775,27 @@
     }
 
     function syncSettingsModalUI() {
+      const t = T();
       const turboBtn = document.getElementById('turboModeBtn');
       const fpsBadge = document.getElementById('fpsStatusBadge');
       const fpsDesc = document.getElementById('fpsDescText');
-      const targetMeter = document.getElementById('fpsTargetMeter');
-      const actualMeter = document.getElementById('fpsActualMeter');
+      const fpsEngineLbl = document.getElementById('fpsEngineLbl');
+      const fpsRealLbl = document.getElementById('fpsRealLbl');
       const qBadge = document.getElementById('qualityStatusBadge');
       const qDesc = document.getElementById('qualityDescText');
       const telemetryEl = document.getElementById('renderTelemetry');
       const fxBadge = document.getElementById('fxStatusBadge');
+      const lightBadge = document.getElementById('lightningStatusBadge');
       const soundBadge = document.getElementById('soundStatusBadge');
       const vibroBadge = document.getElementById('vibroStatusBadge');
+      const hintsBadge = document.getElementById('hintsStatusBadge');
 
       if (turboBtn) {
         if (isTurboActive()) {
-          turboBtn.textContent = 'Вернуть';
+          turboBtn.textContent = t.turboRestore;
           turboBtn.classList.add('on');
         } else {
-          turboBtn.textContent = 'Включить';
+          turboBtn.textContent = t.turboEnable;
           turboBtn.classList.remove('on');
         }
       }
@@ -2693,34 +3803,39 @@
       if (fpsBadge) fpsBadge.textContent = `${gameSettings.fps} FPS`;
       if (fpsDesc) {
         fpsDesc.textContent = gameSettings.fps === 24
-          ? 'Кинематографичные 24 кадра/с — заметно ступенчатое движение быстрых объектов и экономия заряда.'
+          ? t.fpsDesc24
           : gameSettings.fps === 30
-            ? 'Сбалансированные 30 кадров/с — экономия заряда без сильных рывков.'
-            : 'Максимальная плавность 60 кадров/с для всех анимаций, кольца и сканера.';
+            ? t.fpsDesc30
+            : t.fpsDesc60;
       }
-      if (targetMeter) targetMeter.textContent = `${gameSettings.fps} FPS`;
-      if (actualMeter) actualMeter.textContent = `~${measuredFps} FPS`;
+      if (fpsEngineLbl) fpsEngineLbl.innerHTML = `${t.fpsEngine}: <strong id="fpsTargetMeter">${gameSettings.fps} FPS</strong>`;
+      if (fpsRealLbl) fpsRealLbl.innerHTML = `${t.fpsReal}: <strong id="fpsActualMeter">~${measuredFps} FPS</strong>`;
 
       if (qBadge) qBadge.textContent = gameSettings.quality.toUpperCase();
       if (qDesc) {
         qDesc.textContent = gameSettings.quality === '480p'
-          ? '480p: пикселизация эффектов, размытый фон, отключено свечение и тени.'
+          ? t.qualityDesc480
           : gameSettings.quality === '4k'
-            ? '4K Ultra: суперчёткость, HDR-контраст, двойная аура и 210% частиц.'
-            : '1080p Full HD: стандартная чёткость и сбалансированное свечение.';
+            ? t.qualityDesc4k
+            : t.qualityDesc1080;
       }
 
       if (telemetryEl) {
         const dprVal = getQualityDpr().toFixed(2);
         const densityPct = Math.round(getDensityScale() * 100);
-        const bloomStr = gameSettings.quality === '4k' ? 'Ультра HDR' : gameSettings.quality === '480p' ? 'Выкл (Pixel)' : 'Стандарт';
-        telemetryEl.textContent = `Рендер: ${dprVal}x • Частицы: ${densityPct}% • Шейдер: ${bloomStr}`;
+        const bloomStr = gameSettings.quality === '4k' ? t.shader4k : gameSettings.quality === '480p' ? t.shader480 : t.shader1080;
+        telemetryEl.textContent = t.telemetryFmt(dprVal, densityPct, bloomStr);
       }
 
-      if (fxBadge) fxBadge.textContent = gameSettings.fx ? 'ВКЛ' : 'ВЫКЛ';
-      if (soundBadge) soundBadge.textContent = gameSettings.sound ? 'ВКЛ' : 'ВЫКЛ';
-      if (vibroBadge) vibroBadge.textContent = gameSettings.vibro ? 'ВКЛ' : 'ВЫКЛ';
+      if (fxBadge) fxBadge.textContent = gameSettings.fx ? t.on : t.off;
+      if (lightBadge) lightBadge.textContent = gameSettings.lightning ? t.on : t.off;
+      if (soundBadge) soundBadge.textContent = gameSettings.sound ? t.on : t.off;
+      if (vibroBadge) vibroBadge.textContent = gameSettings.vibro ? t.on : t.off;
+      if (hintsBadge) hintsBadge.textContent = gameSettings.compactHints ? t.on : t.off;
 
+      document.querySelectorAll('#langSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.lang === gameSettings.lang);
+      });
       document.querySelectorAll('#fpsSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', Number(b.dataset.fps) === gameSettings.fps);
       });
@@ -2730,11 +3845,17 @@
       document.querySelectorAll('#fxSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.fx === '1') === gameSettings.fx);
       });
+      document.querySelectorAll('#lightningSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.lightning === '1') === gameSettings.lightning);
+      });
       document.querySelectorAll('#soundSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.sound === '1') === gameSettings.sound);
       });
       document.querySelectorAll('#vibroSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.vibro === '1') === gameSettings.vibro);
+      });
+      document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.hints === '1') === Boolean(gameSettings.compactHints));
       });
     }
 
@@ -2801,14 +3922,36 @@
       return left.slice(0, -1).concat(right);
     }
 
-    function spawnMegaLightning(targetX, targetY) {
-      if (!gameSettings.fx) return;
-      const startX = fxWidth * (0.2 + Math.random() * 0.6);
-      const startY = -8;
-      const endX = targetX !== undefined ? targetX : fxWidth * (0.2 + Math.random() * 0.6);
-      const endY = targetY !== undefined ? Math.min(fxHeight * 0.88, targetY + 45) : fxHeight * 0.78;
+    function spawnMiniTapBolt(x, y, isCrit) {
+      if (!gameSettings.fx || gameSettings.quality === '480p') return;
+      const angle = Math.random() * Math.PI * 2;
+      const dist = isCrit ? 48 : 30;
+      const pts = buildJaggedPath(
+        x,
+        y,
+        x + Math.cos(angle) * dist,
+        y + Math.sin(angle) * dist,
+        isCrit ? 16 : 11
+      );
+      miniTapBolts.push({
+        pts,
+        alpha: 1.0,
+        color: isCrit ? '#fde047' : '#38bdf8'
+      });
+    }
 
-      const mainBolt = buildJaggedPath(startX, startY, endX, endY, 105);
+    function spawnMegaLightning(targetX, targetY) {
+      if (!gameSettings.fx || !gameSettings.lightning) return;
+      const btnRect = tapBtn ? tapBtn.getBoundingClientRect() : null;
+      const agentCenterX = btnRect ? btnRect.left + btnRect.width / 2 : fxWidth * 0.5;
+      const agentCenterY = btnRect ? btnRect.top + btnRect.height / 2 : fxHeight * 0.45;
+
+      const startX = targetX !== undefined ? targetX : fxWidth * (0.2 + Math.random() * 0.6);
+      const startY = targetY !== undefined ? Math.max(0, targetY - 120) : -8;
+      const endX = targetX !== undefined ? agentCenterX + (Math.random() - 0.5) * 36 : fxWidth * (0.2 + Math.random() * 0.6);
+      const endY = targetY !== undefined ? agentCenterY + (Math.random() - 0.5) * 36 : fxHeight * 0.78;
+
+      const mainBolt = buildJaggedPath(startX, startY, endX, endY, targetX !== undefined ? 65 : 105);
       const branches = [];
       const branchCount = gameSettings.quality === '4k' ? 3 : gameSettings.quality === '480p' ? 1 : 2;
 
@@ -2835,11 +3978,12 @@
       }, 85);
     }
 
-    function triggerRankTapFx(x, y) {
+    function triggerRankTapFx(x, y, isCrit = false) {
       if (!gameSettings.fx) return;
+      spawnMiniTapBolt(x, y, isCrit);
       const stormSkinActive = equippedSkins.click === 'storm_10';
 
-      if (activeFxRank === 4 || stormSkinActive) {
+      if (gameSettings.lightning && (activeFxRank === 4 || stormSkinActive)) {
         lightningTapCounter += 1;
         if (lightningTapCounter >= LIGHTNING_EVERY_TAPS) {
           lightningTapCounter = 0;
@@ -2917,7 +4061,7 @@
 
       const orbitRingEl = document.querySelector('.orbit-ring');
       if (orbitRingEl && !is480) {
-        orbitAngleDeg = (orbitAngleDeg + 22 * (delta / 1000)) % 360;
+        orbitAngleDeg = (orbitAngleDeg + (isOverdriveActive() ? 75 : 22) * (delta / 1000)) % 360;
         orbitRingEl.style.transform = `rotate(${orbitAngleDeg.toFixed(2)}deg)`;
       }
 
@@ -3030,14 +4174,24 @@
           ctx.fillStyle = `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
           ctx.fill();
         }
-      } else if (activeFxRank === 4) {
+      } else if (activeFxRank === 4 && gameSettings.lightning) {
         if (now >= nextAutoBoltTime) {
           spawnMegaLightning();
           nextAutoBoltTime = now + 3200 + Math.random() * 1800;
         }
       }
 
-      if (activeLightning) {
+      for (let i = miniTapBolts.length - 1; i >= 0; i--) {
+        const b = miniTapBolts[i];
+        drawBoltStroke(b.pts, 4.5, b.color, b.alpha * 0.45);
+        drawBoltStroke(b.pts, 1.8, '#ffffff', b.alpha);
+        b.alpha -= 0.14 * dtFactor;
+        if (b.alpha <= 0) {
+          miniTapBolts.splice(i, 1);
+        }
+      }
+
+      if (activeLightning && gameSettings.lightning) {
         const a = activeLightning.alpha;
         if (is4k) {
           drawBoltStroke(activeLightning.main, 22, '#991b1b', a * 0.28);
@@ -3094,6 +4248,7 @@
       const sliceDeg = 360 / WHEEL_PRIZES.length;
       const sliceRad = (sliceDeg * Math.PI) / 180;
       const rotRad = (angleDeg * Math.PI) / 180;
+      const labels = T().wheelLabels;
 
       wctx.clearRect(0, 0, size, size);
       wctx.save();
@@ -3124,7 +4279,7 @@
         wctx.textBaseline = 'middle';
         wctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
         wctx.shadowBlur = 4;
-        wctx.fillText(WHEEL_PRIZES[i].label, 0, -radius * 0.64);
+        wctx.fillText(labels[i], 0, -radius * 0.64);
         wctx.restore();
       }
 
@@ -3132,43 +4287,64 @@
     }
     /* ============================================================================ */
 
-    applyGameSettings();
-    requestAnimationFrame(renderRankAnimations);
-    window.addEventListener('resize', () => {
-      resizeFxCanvas();
-      if (hubModal.classList.contains('open') && currentHubTab === 'wheel') {
-        drawWheelCanvas(wheelRotation);
+    function openExternalUrl(url) {
+      if (tg && tg.openTelegramLink && url.startsWith('https://t.me/')) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
       }
-    });
+    }
+
+    function disarmResetButton() {
+      resetConfirmArmed = false;
+      clearTimeout(resetConfirmTimer);
+      const btn = document.getElementById('localResetConfirmBtn');
+      if (btn) btn.classList.remove('armed');
+      applyLanguage();
+    }
 
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      disarmResetButton();
       syncSettingsModalUI();
       settingsModal.classList.add('open');
     });
 
     document.getElementById('turboModeBtn').addEventListener('click', () => {
+      const t = T();
       if (!isTurboActive()) {
         gameSettings.turboBackup = {
           fps: gameSettings.fps,
           quality: gameSettings.quality,
-          fx: gameSettings.fx
+          fx: gameSettings.fx,
+          lightning: gameSettings.lightning
         };
         gameSettings.fps = 24;
         gameSettings.quality = '480p';
         gameSettings.fx = false;
+        gameSettings.lightning = false;
         saveSettings();
         applyGameSettings();
-        showToast('🚀 Турбо-режим включён (24 FPS • 480p • Без FX)');
+        showToast(t.turboOnToast);
       } else {
         const b = gameSettings.turboBackup;
         gameSettings.fps = b.fps || 60;
         gameSettings.quality = b.quality || '1080p';
         gameSettings.fx = b.fx !== undefined ? b.fx : true;
+        gameSettings.lightning = b.lightning !== undefined ? b.lightning : true;
         gameSettings.turboBackup = null;
         saveSettings();
         applyGameSettings();
-        showToast('✨ Обычные настройки графики восстановлены');
+        showToast(t.turboOffToast);
       }
+    });
+
+    document.querySelectorAll('#langSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.lang = btn.dataset.lang;
+        saveSettings();
+        applyGameSettings();
+        showToast(`🌐 ${gameSettings.lang.toUpperCase()}`);
+      });
     });
 
     document.querySelectorAll('#fpsSegGroup .seg-btn').forEach(btn => {
@@ -3177,7 +4353,7 @@
         gameSettings.fps = Number(btn.dataset.fps);
         saveSettings();
         applyGameSettings();
-        showToast(`⚡ Частота кадров: ${gameSettings.fps} FPS`);
+        showToast(`⚡ ${gameSettings.fps} FPS`);
       });
     });
 
@@ -3187,7 +4363,7 @@
         gameSettings.quality = btn.dataset.quality;
         saveSettings();
         applyGameSettings();
-        showToast(`🖥️ Качество графики: ${gameSettings.quality.toUpperCase()}`);
+        showToast(`🖥️ ${gameSettings.quality.toUpperCase()}`);
       });
     });
 
@@ -3197,7 +4373,17 @@
         gameSettings.fx = btn.dataset.fx === '1';
         saveSettings();
         applyGameSettings();
-        showToast(`✨ Спецэффекты: ${gameSettings.fx ? 'Включены' : 'Выключены'}`);
+        showToast(`✨ ${gameSettings.fx ? T().on : T().off}`);
+      });
+    });
+
+    document.querySelectorAll('#lightningSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.turboBackup = null;
+        gameSettings.lightning = btn.dataset.lightning === '1';
+        saveSettings();
+        applyGameSettings();
+        showToast(`⚡ ${gameSettings.lightning ? T().on : T().off}`);
       });
     });
 
@@ -3207,7 +4393,7 @@
         saveSettings();
         applyGameSettings();
         if (gameSettings.sound) playUpgradeSound();
-        showToast(`🔊 Звук: ${gameSettings.sound ? 'Включён' : 'Выключен'}`);
+        showToast(`🔊 ${gameSettings.sound ? T().on : T().off}`);
       });
     });
 
@@ -3216,8 +4402,90 @@
         gameSettings.vibro = btn.dataset.vibro === '1';
         saveSettings();
         applyGameSettings();
-        showToast(`📳 Вибрация: ${gameSettings.vibro ? 'Включена' : 'Выключена'}`);
+        showToast(`📳 ${gameSettings.vibro ? T().on : T().off}`);
       });
+    });
+
+    document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.compactHints = btn.dataset.hints === '1';
+        saveSettings();
+        applyGameSettings();
+        showToast(`💡 ${gameSettings.compactHints ? T().on : T().off}`);
+      });
+    });
+
+    document.getElementById('openChannelBtn').addEventListener('click', () => {
+      openExternalUrl(TG_CHANNEL_URL);
+    });
+
+    document.getElementById('openSupportBtn').addEventListener('click', () => {
+      openExternalUrl(TG_SUPPORT_URL);
+    });
+
+    document.getElementById('localResetConfirmBtn').addEventListener('click', () => {
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        const btn = document.getElementById('localResetConfirmBtn');
+        if (btn) btn.classList.add('armed');
+        applyLanguage();
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(disarmResetButton, 4000);
+        return;
+      }
+
+      const keysToRemove = [
+        'agenttap_coins', 'agenttap_total_earned', 'agenttap_total_taps',
+        'agenttap_upgrades_bought', 'agenttap_energy', 'agenttap_tap_lvl',
+        'agenttap_auto', 'agenttap_energy_lvl', 'agenttap_regen_lvl',
+        'agenttap_prestige', 'agenttap_boosts', 'agenttap_boost_buys',
+        'agenttap_owned_skins', 'agenttap_equipped_skins', 'agenttap_claimed_ach',
+        'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
+        'agenttap_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
+        'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
+        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count'
+      ];
+      keysToRemove.forEach(k => localStorage.removeItem(k));
+
+      coins = 0;
+      totalEarned = 0;
+      totalTaps = 0;
+      upgradesBought = 0;
+      tapLevel = 0;
+      autoLevel = 0;
+      energyLevel = 0;
+      regenLevel = 0;
+      prestigeCount = 0;
+      usedPromos = [];
+      lastSeenTs = 0;
+      pendingOfflineReward = 0;
+      energy = BASE_ENERGY;
+      adsUsedToday = 0;
+      currentRankIndex = -1;
+      previewRankOverride = -1;
+      lightningTapCounter = 0;
+      comboCharge = 0;
+      overdriveEndTs = 0;
+      clearAllBoosts();
+      ownedSkins = ["default_agent", "none", "rank_auto", "classic"];
+      equippedSkins = { avatar: "default_agent", aura: "none", theme: "rank_auto", click: "classic" };
+      claimedAchievements = [];
+      dailyStreak = 0;
+      lastDailyDate = '';
+      streakShieldAvailable = true;
+      wheelSpinsCount = 0;
+      wheelRotation = 0;
+      lastWheelSpinTs = 0;
+      dailyQuestStats = { date: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, claimed: [] };
+      weeklyQuestStats = { week: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, ads: 0, claimed: [] };
+      secretCycleStats = { cycleStart: 0, activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, promos: 0, skinsBought: 0, prestiges: 0, claimed: [] };
+      refreshQuestPeriods();
+
+      disarmResetButton();
+      applySkinsVisuals();
+      saveState();
+      updateUI();
+      showToast(T().localResetDone);
     });
 
     let toastTimer = null;
@@ -3294,6 +4562,26 @@
     function getEnergyCost() { return Math.max(10, Math.round((140 * Math.pow(1.28, energyLevel) + energyLevel * 30) / 5) * 5); }
     function getRegenCost() { return Math.max(10, Math.round((160 * Math.pow(1.27, regenLevel) + regenLevel * 40) / 5) * 5); }
 
+    /* ==================== ОБЛАЧНЫЙ БЭКАП TELEGRAM CLOUDSTORAGE ==================== */
+    function syncTelegramCloudBackup() {
+      if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === 'function') {
+        const snapshot = JSON.stringify({
+          c: coins,
+          te: totalEarned,
+          tl: tapLevel,
+          al: autoLevel,
+          el: energyLevel,
+          rl: regenLevel,
+          pr: prestigeCount,
+          ds: dailyStreak,
+          ts: Date.now()
+        });
+        try {
+          tg.CloudStorage.setItem('agenttap_cloud_v1', snapshot);
+        } catch (e) {}
+      }
+    }
+
     function saveState() {
       refreshQuestPeriods();
       const nowTs = Date.now();
@@ -3316,6 +4604,7 @@
       localStorage.setItem('agenttap_claimed_ach', JSON.stringify(claimedAchievements));
       localStorage.setItem('agenttap_daily_streak', dailyStreak);
       localStorage.setItem('agenttap_last_daily_date', lastDailyDate);
+      localStorage.setItem('agenttap_streak_shield', streakShieldAvailable ? '1' : '0');
       localStorage.setItem('agenttap_wheel_spins', wheelSpinsCount);
       localStorage.setItem('agenttap_wheel_rot', wheelRotation);
       localStorage.setItem('agenttap_last_wheel_ts', lastWheelSpinTs);
@@ -3323,6 +4612,7 @@
       localStorage.setItem('agenttap_weekly_quests', JSON.stringify(weeklyQuestStats));
       localStorage.setItem('agenttap_secret_cycle', JSON.stringify(secretCycleStats));
 
+      syncTelegramCloudBackup();
       pushProgressToFirebase();
     }
 
@@ -3357,7 +4647,7 @@
       const customTheme = SKINS.theme.find(s => s.id === equippedSkins.theme);
 
       rootStyle.setProperty('--agent-hue', rank.hue);
-      rankBadgeEl.textContent = rank.name;
+      rankBadgeEl.textContent = getRankName(idx);
 
       if (customTheme && customTheme.accent) {
         rootStyle.setProperty('--accent', customTheme.accent);
@@ -3372,14 +4662,10 @@
         rootStyle.setProperty('--card-bg', rank.cardBg);
         rootStyle.setProperty('--card-border', rank.cardBorder);
       }
-
-      if (idx === 4) {
-        lightningTapCounter = 0;
-        spawnMegaLightning();
-      }
     }
 
     function updateRankUI() {
+      const t = T();
       let realIdx = 0;
       for (let i = RANKS.length - 1; i >= 0; i--) {
         if (totalEarned >= RANKS[i].min) {
@@ -3392,7 +4678,7 @@
       if (currentRankIndex !== -1 && realIdx > currentRankIndex) {
         previewRankOverride = -1;
         playRewardSound();
-        showToast(`🎉 Новый ранг: ${realRank.name}!`);
+        showToast(t.newRankToast(getRankName(realIdx)));
         if (gameSettings.vibro && tg && tg.HapticFeedback) {
           tg.HapticFeedback.notificationOccurred('success');
         }
@@ -3407,12 +4693,12 @@
         const span = nextRank.min - realRank.min;
         const current = totalEarned - realRank.min;
         const pct = Math.min(100, Math.max(0, (current / span) * 100));
-        nextRankLabelEl.textContent = `До: ${nextRank.name}`;
-        rankProgressTextEl.textContent = `${totalEarned.toLocaleString('ru-RU')} / ${nextRank.min.toLocaleString('ru-RU')}`;
+        nextRankLabelEl.textContent = `${t.toRank}: ${getRankName(realIdx + 1)}`;
+        rankProgressTextEl.textContent = `${fmtNum(totalEarned)} / ${fmtNum(nextRank.min)}`;
         rankBarFillEl.style.width = `${pct}%`;
       } else {
-        nextRankLabelEl.textContent = 'Максимальный ранг';
-        rankProgressTextEl.textContent = `${totalEarned.toLocaleString('ru-RU')} 💰`;
+        nextRankLabelEl.textContent = t.maxRank;
+        rankProgressTextEl.textContent = `${fmtNum(totalEarned)} 💰`;
         rankBarFillEl.style.width = '100%';
       }
     }
@@ -3422,34 +4708,39 @@
       const nextIdx = (baseIdx + 1) % RANKS.length;
       previewRankOverride = nextIdx === currentRankIndex ? -1 : nextIdx;
       applyRankAndTheme(nextIdx);
-      showToast(`👁 Превью: ${RANKS[nextIdx].name}`);
+      showToast(T().previewToast(getRankName(nextIdx)));
     });
 
     function renderActiveBoostsChips() {
+      const t = T();
       const chips = [];
       for (const b of BOOSTERS) {
         const rem = getBoostRemainingSec(b.id);
         if (rem > 0) {
-          chips.push(`<span class="boost-chip">${b.title}: ${rem}с</span>`);
+          const bTitle = t.boosters[b.id].title;
+          chips.push(`<span class="boost-chip">${bTitle}: ${rem}${t.sec}</span>`);
         }
       }
       activeBoostsBarEl.innerHTML = chips.join('');
+      balanceBoxEl.classList.toggle('boosted', hasAnyActiveBoost());
     }
 
     function renderBoostsModal() {
+      const t = T();
       boostsList.innerHTML = BOOSTERS.map(b => {
         const rem = getBoostRemainingSec(b.id);
         const cost = getBoosterCost(b);
         const buys = boosterBuyCounts[b.id] || 0;
+        const bInfo = t.boosters[b.id];
         return `
           <div class="shop-card ${rem > 0 ? 'active-item' : ''}">
             <div>
-              <div class="shop-info-title">${b.title} <span style="font-size:10px;color:#94a3b8;">(купл: ${buys})</span></div>
-              <div class="shop-info-desc">${b.desc}</div>
-              ${rem > 0 ? `<div class="shop-info-timer">Активен ещё ${rem} сек</div>` : ''}
+              <div class="shop-info-title">${bInfo.title} <span style="font-size:10px;color:#94a3b8;">(${t.boughtLbl} ${buys})</span></div>
+              <div class="shop-info-desc">${bInfo.desc}</div>
+              ${rem > 0 ? `<div class="shop-info-timer">${t.activeSecLbl(rem)}</div>` : ''}
             </div>
             <button class="action-pill-btn" data-buyboost="${b.id}" ${coins < cost ? 'disabled' : ''}>
-              ${cost.toLocaleString('ru-RU')} 💰
+              ${fmtNum(cost)} 💰
             </button>
           </div>
         `;
@@ -3469,26 +4760,28 @@
           saveState();
           updateUI();
           renderBoostsModal();
-          showToast(`⚡ Активирован: ${b.title}!`);
+          showToast(T().boostActivated(T().boosters[b.id].title));
         });
       });
     }
 
     function renderSkinsModal() {
+      const t = T();
       const list = SKINS[currentSkinTab] || [];
       const eqId = equippedSkins[currentSkinTab];
 
       skinsList.innerHTML = list.map(item => {
         const isOwned = ownedSkins.includes(item.id) || item.cost === 0;
         const isEquipped = eqId === item.id;
+        const sInfo = t.skins[item.id] || { title: item.id, desc: '' };
         let btnHtml = '';
 
         if (isEquipped) {
-          btnHtml = `<button class="action-pill-btn equipped" disabled>Надето</button>`;
+          btnHtml = `<button class="action-pill-btn equipped" disabled>${t.equipped}</button>`;
         } else if (isOwned) {
-          btnHtml = `<button class="action-pill-btn" data-equip="${item.id}">Выбрать</button>`;
+          btnHtml = `<button class="action-pill-btn" data-equip="${item.id}">${t.select}</button>`;
         } else {
-          btnHtml = `<button class="action-pill-btn" data-buyskin="${item.id}" ${coins < item.cost ? 'disabled' : ''}>${item.cost.toLocaleString('ru-RU')} 💰</button>`;
+          btnHtml = `<button class="action-pill-btn" data-buyskin="${item.id}" ${coins < item.cost ? 'disabled' : ''}>${fmtNum(item.cost)} 💰</button>`;
         }
 
         const thumbHtml = item.src
@@ -3500,8 +4793,8 @@
             <div class="shop-left">
               ${thumbHtml}
               <div>
-                <div class="shop-info-title">${item.title}</div>
-                <div class="shop-info-desc">${item.desc}</div>
+                <div class="shop-info-title">${sInfo.title}</div>
+                <div class="shop-info-desc">${sInfo.desc}</div>
               </div>
             </div>
             ${btnHtml}
@@ -3522,7 +4815,7 @@
           saveState();
           updateUI();
           renderSkinsModal();
-          showToast(`🎨 Куплено: ${item.title}!`);
+          showToast(T().skinBought(T().skins[item.id].title));
         });
       });
 
@@ -3534,27 +4827,26 @@
           saveState();
           updateUI();
           renderSkinsModal();
-          showToast(`✅ Скин применён`);
+          showToast(T().skinApplied);
         });
       });
     }
 
     function renderPrestigeModal() {
+      const t = T();
       const curMult = getPrestigeMult(prestigeCount);
       const nextMult = getPrestigeMult(prestigeCount + 1);
       const reqCoins = getPrestigeReq(prestigeCount);
       const canPrestige = coins >= reqCoins;
 
-      document.getElementById('prestigeCurrentText').textContent =
-        `Перерождений: ${prestigeCount} • Множитель: x${curMult}`;
-      document.getElementById('prestigeNextText').textContent =
-        `Следующее: x${nextMult} (нужно ${reqCoins.toLocaleString('ru-RU')} 💰)`;
+      document.getElementById('prestigeCurrentText').textContent = t.prestigeCurrent(prestigeCount, curMult);
+      document.getElementById('prestigeNextText').textContent = t.prestigeNext(nextMult, fmtNum(reqCoins));
 
       const doBtn = document.getElementById('doPrestigeBtn');
       doBtn.disabled = !canPrestige;
       doBtn.textContent = canPrestige
-        ? `💎 Переродиться и получить x${nextMult}`
-        : `🔒 Нужно ${reqCoins.toLocaleString('ru-RU')} монет`;
+        ? t.prestigeDo(nextMult)
+        : t.prestigeNeed(fmtNum(reqCoins));
     }
 
     document.getElementById('doPrestigeBtn').addEventListener('click', () => {
@@ -3567,13 +4859,18 @@
       energyLevel = 0;
       regenLevel = 0;
       energy = BASE_ENERGY;
+      comboCharge = 0;
+      overdriveEndTs = 0;
       clearAllBoosts();
       recordPrestigeStat(1);
       playRewardSound();
+      if (gameSettings.vibro && tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
       saveState();
       updateUI();
       renderPrestigeModal();
-      showToast(`💎 Перерождение №${prestigeCount}! Бустеры сброшены, множитель x${getPrestigeMult(prestigeCount)}`);
+      showToast(T().prestigeToast(prestigeCount, getPrestigeMult(prestigeCount)));
     });
 
     document.getElementById('resetToRank1Btn').addEventListener('click', () => {
@@ -3592,11 +4889,13 @@
       currentRankIndex = -1;
       previewRankOverride = -1;
       lightningTapCounter = 0;
+      comboCharge = 0;
+      overdriveEndTs = 0;
       clearAllBoosts();
       saveState();
       updateUI();
       renderPrestigeModal();
-      showToast('🔄 Прогресс и бустеры сброшены — 1 ранг!');
+      showToast(T().resetRankToast);
     });
 
     function getAchievementProgress(ach) {
@@ -3639,24 +4938,26 @@
     }
 
     function renderQuestCard(q, cur, isClaimed, attrName) {
+      const t = T();
+      const [qTitle, qDesc] = getLocalizedQuestText(q.id);
       const pct = Math.min(100, Math.floor((cur / q.target) * 100));
       const canClaim = !isClaimed && cur >= q.target;
 
       let btnHtml = '';
       if (isClaimed) {
-        btnHtml = `<button class="action-pill-btn equipped" disabled>Забрано</button>`;
+        btnHtml = `<button class="action-pill-btn equipped" disabled>${t.questClaimed}</button>`;
       } else if (canClaim) {
-        btnHtml = `<button class="action-pill-btn" ${attrName}="${q.id}">+${q.reward.toLocaleString('ru-RU')} 💰</button>`;
+        btnHtml = `<button class="action-pill-btn" ${attrName}="${q.id}">+${fmtNum(q.reward)} 💰</button>`;
       } else {
-        btnHtml = `<button class="action-pill-btn" disabled>${cur.toLocaleString('ru-RU')}/${q.target.toLocaleString('ru-RU')}</button>`;
+        btnHtml = `<button class="action-pill-btn" disabled>${fmtNum(cur)}/${fmtNum(q.target)}</button>`;
       }
 
       return `
         <div class="shop-card ${isClaimed ? 'active-item' : ''}" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
             <div>
-              <div class="shop-info-title">${q.title}</div>
-              <div class="shop-info-desc">${q.desc} • <span style="color:#fde047;">+${q.reward.toLocaleString('ru-RU')} 💰</span></div>
+              <div class="shop-info-title">${qTitle}</div>
+              <div class="shop-info-desc">${qDesc} • <span style="color:#fde047;">+${fmtNum(q.reward)} 💰</span></div>
             </div>
             ${btnHtml}
           </div>
@@ -3667,161 +4968,224 @@
       `;
     }
 
+    function triggerWheelSpinExecution(isAdSpin = false) {
+      if (isSpinningWheel) return;
+      if (!isAdSpin) {
+        if (getWheelCooldownRemainingMs() > 0) {
+          showToast(T().wheelLimitToast);
+          updateWheelControlsUI();
+          return;
+        }
+        if (coins < WHEEL_SPIN_COST) return;
+        coins -= WHEEL_SPIN_COST;
+        lastWheelSpinTs = Date.now();
+      }
+
+      recordSpinStat(1);
+      isSpinningWheel = true;
+      saveState();
+      updateUI();
+      updateWheelControlsUI();
+
+      const wrapEl = document.getElementById('wheelWrap');
+      if (wrapEl) wrapEl.classList.add('spinning');
+
+      const sliceDeg = 360 / WHEEL_PRIZES.length;
+      const prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+      const prize = WHEEL_PRIZES[prizeIdx];
+      const sectorCenterDeg = prizeIdx * sliceDeg + sliceDeg / 2;
+      const targetAngle = (360 - sectorCenterDeg) % 360;
+      const startDeg = wheelRotation;
+      const currentMod = ((startDeg % 360) + 360) % 360;
+      const delta = ((targetAngle - currentMod) + 360) % 360 + 360 * 6;
+      const endDeg = startDeg + delta;
+
+      runFpsSyncedWheelSpin(startDeg, endDeg, 3200, () => {
+        if (prize.type === 'coins') {
+          addCoins(prize.amount);
+          playRewardSound();
+          showToast(T().wheelWinCoins(fmtNum(prize.amount)));
+        } else if (prize.type === 'boost') {
+          const prevEnd = Math.max(Date.now(), activeBoosts[prize.boostId] || 0);
+          activeBoosts[prize.boostId] = prevEnd + prize.sec * 1000;
+          playUpgradeSound();
+          showToast(T().wheelWinBoost(T().wheelLabels[prizeIdx]));
+        }
+        isSpinningWheel = false;
+        if (wrapEl) wrapEl.classList.remove('spinning');
+        saveState();
+        updateUI();
+        updateWheelControlsUI();
+      });
+    }
+
     function updateWheelControlsUI() {
+      const t = T();
       const spinBtn = document.getElementById('spinWheelBtn');
+      const adSpinBtn = document.getElementById('spinWheelAdBtn');
       const cdLabel = document.getElementById('wheelCooldownText');
       if (!spinBtn) return;
 
       const remMs = getWheelCooldownRemainingMs();
       if (cdLabel) {
         cdLabel.textContent = remMs > 0
-          ? `⏳ Следующий спин через ${formatDurationHHMMSS(remMs)}`
-          : '✅ Спин доступен (лимит: 1 раз в 3 часа)';
+          ? t.wheelNextSpin(formatDurationHHMMSS(remMs))
+          : t.wheelReady;
       }
 
       if (isSpinningWheel) {
         spinBtn.disabled = true;
-        spinBtn.textContent = '⏳ Крутится...';
+        spinBtn.textContent = t.wheelSpinning;
       } else if (remMs > 0) {
         spinBtn.disabled = true;
         spinBtn.textContent = `⏳ ${formatDurationHHMMSS(remMs)}`;
       } else if (coins < WHEEL_SPIN_COST) {
         spinBtn.disabled = true;
-        spinBtn.textContent = `🔒 Нужно ${WHEEL_SPIN_COST.toLocaleString('ru-RU')} 💰`;
+        spinBtn.textContent = t.wheelNeed(fmtNum(WHEEL_SPIN_COST));
       } else {
         spinBtn.disabled = false;
-        spinBtn.textContent = `🎡 Крутить (${WHEEL_SPIN_COST.toLocaleString('ru-RU')} 💰)`;
+        spinBtn.textContent = t.wheelSpinBtn(fmtNum(WHEEL_SPIN_COST));
+      }
+
+      if (adSpinBtn) {
+        adSpinBtn.disabled = isSpinningWheel;
+        adSpinBtn.textContent = t.wheelAdSpinBtn;
       }
     }
 
-    function runFpsSyncedWheelSpin(startDeg, endDeg, durationMs, onDone) {
+    function runFpsSyncedWheelSpin(startDeg, endDeg, durationMs, onComplete) {
       if (wheelSpinAnim) cancelAnimationFrame(wheelSpinAnim);
       const startTime = performance.now();
-      let lastTick = 0;
-      let lastSectorIdx = -1;
-      const sliceDeg = 360 / WHEEL_PRIZES.length;
+      let lastWheelFrame = 0;
 
       function step(now) {
-        const fpsInterval = 1000 / (gameSettings.fps || 60);
-        if (now - lastTick >= fpsInterval - 0.5) {
-          lastTick = now;
-          const rawT = Math.min(1, (now - startTime) / durationMs);
-          const easedT = 1 - Math.pow(1 - rawT, 3);
-          const currentDeg = startDeg + (endDeg - startDeg) * easedT;
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 4);
+        const targetFps = gameSettings.fps || 60;
+        const frameInterval = 1000 / targetFps;
 
-          const sectorIdx = Math.floor((((currentDeg % 360) + 360) % 360) / sliceDeg);
-          if (sectorIdx !== lastSectorIdx) {
-            lastSectorIdx = sectorIdx;
-            playTapSound();
-          }
-
-          drawWheelCanvas(currentDeg);
-
-          if (rawT >= 1) {
-            wheelRotation = ((endDeg % 360) + 360) % 360;
-            drawWheelCanvas(wheelRotation);
-            wheelSpinAnim = null;
-            onDone();
-            return;
-          }
+        if (progress >= 1 || now - lastWheelFrame >= frameInterval - 1) {
+          lastWheelFrame = now;
+          wheelRotation = startDeg + (endDeg - startDeg) * eased;
+          drawWheelCanvas(wheelRotation);
         }
-        wheelSpinAnim = requestAnimationFrame(step);
+
+        if (progress < 1) {
+          wheelSpinAnim = requestAnimationFrame(step);
+        } else {
+          wheelSpinAnim = null;
+          wheelRotation = endDeg;
+          drawWheelCanvas(wheelRotation);
+          onComplete();
+        }
       }
 
       wheelSpinAnim = requestAnimationFrame(step);
     }
 
     function renderHubContent() {
+      const t = T();
       refreshQuestPeriods();
-      const titles = {
-        daily: '📅 Ежедневный бонус',
-        quests: '📋 Ежедневные и еженедельные задания',
-        wheel: '🎡 Колесо удачи',
-        ach: '🏆 Достижения',
-        secret: '🕵️ Секретные миссии'
-      };
-      hubModalTitleEl.textContent = titles[currentHubTab] || '🎯 Активности';
 
       if (currentHubTab === 'daily') {
+        hubModalTitleEl.textContent = t.hubDailyTitle;
         const canClaim = canClaimDailyToday();
-        const activeDayIndex = canClaim
-          ? (dailyStreak % DAILY_REWARDS.length)
-          : Math.max(0, ((dailyStreak - 1) % DAILY_REWARDS.length));
+        const activeDay = canClaim ? (dailyStreak % 7) + 1 : ((dailyStreak - 1) % 7) + 1;
 
-        const cardsHtml = DAILY_REWARDS.map((r, idx) => {
-          const isClaimed = !canClaim ? idx <= activeDayIndex : idx < activeDayIndex;
-          const isToday = canClaim && idx === activeDayIndex;
+        const cardsHtml = DAILY_REWARDS.map(item => {
+          const isClaimed = !canClaim
+            ? item.day <= (((dailyStreak - 1) % 7) + 1)
+            : item.day < activeDay;
+          const isToday = canClaim && item.day === activeDay;
           return `
             <div class="daily-day-card ${isClaimed ? 'claimed' : ''} ${isToday ? 'today' : ''}">
-              <div class="shop-info-title">День ${r.day}</div>
-              <div class="shop-info-timer">+${r.coins.toLocaleString('ru-RU')} 💰</div>
-              <div class="shop-info-desc">${isClaimed ? '✅ Забрано' : isToday ? '🎁 Сегодня' : '🔒 Далее'}</div>
+              <div style="font-size:11px;font-weight:800;color:#cbd5e1;">${t.dayLbl(item.day)}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:800;color:#fbbf24;margin:3px 0;">+${fmtNum(item.coins)} 💰</div>
+              <div style="font-size:10px;color:${isClaimed ? '#4ade80' : isToday ? '#fde047' : '#94a3b8'};">
+                ${isClaimed ? t.claimedLbl : isToday ? t.todayLbl : t.laterLbl}
+              </div>
             </div>
           `;
         }).join('');
 
         hubContentEl.innerHTML = `
-          <div class="shop-info-desc" style="text-align:center;margin-bottom:10px;">
-            Текущая серия: <strong style="color:#f8fafc;">${dailyStreak} дн.</strong>
+          <div class="shop-info-desc" style="margin-bottom:8px;text-align:center;">
+            ${t.streakLbl(dailyStreak, streakShieldAvailable)}
           </div>
           <div class="daily-grid">${cardsHtml}</div>
-          <button class="btn-prestige-do" id="claimDailyBtn" ${!canClaim ? 'disabled' : ''}>
-            ${canClaim ? `🎁 Забрать награду дня ${activeDayIndex + 1}` : '✅ Бонус за сегодня уже получен'}
+          <button class="btn-prestige-do" id="claimDailyBtn" ${canClaim ? '' : 'disabled'}>
+            ${canClaim ? t.claimDailyBtn(activeDay) : t.dailyClaimedBtn}
           </button>
         `;
 
-        const claimBtn = document.getElementById('claimDailyBtn');
-        if (claimBtn && canClaim) {
-          claimBtn.addEventListener('click', () => {
-            if (!canClaimDailyToday()) return;
+        const claimDailyBtn = document.getElementById('claimDailyBtn');
+        if (claimDailyBtn && canClaim) {
+          claimDailyBtn.addEventListener('click', () => {
             const todayKey = getTodayKey();
-            if (lastDailyDate === getYesterdayKey()) {
+            const yesterdayKey = getYesterdayKey();
+            const twoDaysAgoKey = getTwoDaysAgoKey();
+            let usedShield = false;
+
+            if (lastDailyDate === yesterdayKey) {
+              dailyStreak += 1;
+            } else if (lastDailyDate === twoDaysAgoKey && streakShieldAvailable && dailyStreak > 0) {
+              streakShieldAvailable = false;
+              usedShield = true;
               dailyStreak += 1;
             } else {
               dailyStreak = 1;
+              streakShieldAvailable = true;
             }
+
             lastDailyDate = todayKey;
-            const rewardObj = DAILY_REWARDS[(dailyStreak - 1) % DAILY_REWARDS.length];
+            const dayIdx = ((dailyStreak - 1) % 7);
+            const rewardObj = DAILY_REWARDS[dayIdx];
             addCoins(rewardObj.coins);
             playRewardSound();
             saveState();
             updateUI();
             renderHubContent();
-            showToast(`📅 День ${dailyStreak}: +${rewardObj.coins.toLocaleString('ru-RU')} 💰!`);
+            showToast(usedShield ? t.streakSavedToast : t.dailyToast(rewardObj.day, fmtNum(rewardObj.coins)));
           });
         }
-      } else if (currentHubTab === 'quests') {
+        return;
+      }
+
+      if (currentHubTab === 'quests') {
+        hubModalTitleEl.textContent = t.hubQuestsTitle;
         const activeDaily = getActiveDailyQuests();
         const activeWeekly = getActiveWeeklyQuests();
+        const dailyLeftStr = formatQuestCountdown(getMsUntilNextMidnight(), false);
+        const weeklyLeftStr = formatQuestCountdown(getMsUntilNextMondayMidnight(), true);
 
-        const dailyResetStr = formatQuestCountdown(getMsUntilNextMidnight(), false);
-        const weeklyResetStr = formatQuestCountdown(getMsUntilNextMondayMidnight(), true);
+        const dailyHtml = activeDaily.map(q => {
+          const cur = getDailyQuestProgress(q);
+          const isClaimed = dailyQuestStats.claimed.includes(q.id);
+          return renderQuestCard(q, cur, isClaimed, 'data-claimdailyq');
+        }).join('');
 
-        const dailyHtml = activeDaily.map(q =>
-          renderQuestCard(q, getDailyQuestProgress(q), dailyQuestStats.claimed.includes(q.id), 'data-claimdailyq')
-        ).join('');
-
-        const weeklyHtml = activeWeekly.map(q =>
-          renderQuestCard(q, getWeeklyQuestProgress(q), weeklyQuestStats.claimed.includes(q.id), 'data-claimweeklyq')
-        ).join('');
+        const weeklyHtml = activeWeekly.map(q => {
+          const cur = getWeeklyQuestProgress(q);
+          const isClaimed = weeklyQuestStats.claimed.includes(q.id);
+          return renderQuestCard(q, cur, isClaimed, 'data-claimweeklyq');
+        }).join('');
 
         hubContentEl.innerHTML = `
           <div class="quests-section-title">
-            <span>☀️ Ежедневные (00:00)</span>
-            <span class="quest-reset-badge">⏳ ${dailyResetStr}</span>
+            <span>${t.dailyQuestsHead}</span>
+            <span class="quest-reset-badge" id="dailyResetTimer">⏳ ${dailyLeftStr}</span>
           </div>
-          <div class="item-list" style="margin-bottom:12px;">${dailyHtml}</div>
-
+          <div class="item-list" style="margin-bottom:10px;">${dailyHtml}</div>
           <div class="quests-section-title">
-            <span>📆 Еженедельные (Пн 00:00)</span>
-            <span class="quest-reset-badge">⏳ ${weeklyResetStr}</span>
+            <span>${t.weeklyQuestsHead}</span>
+            <span class="quest-reset-badge" id="weeklyResetTimer">⏳ ${weeklyLeftStr}</span>
           </div>
           <div class="item-list">${weeklyHtml}</div>
         `;
 
         hubContentEl.querySelectorAll('[data-claimdailyq]').forEach(btn => {
           btn.addEventListener('click', () => {
-            refreshQuestPeriods();
             const q = DAILY_QUEST_POOL.find(x => x.id === btn.dataset.claimdailyq);
             if (!q || dailyQuestStats.claimed.includes(q.id)) return;
             if (getDailyQuestProgress(q) < q.target) return;
@@ -3831,13 +5195,12 @@
             saveState();
             updateUI();
             renderHubContent();
-            showToast(`☀️ Задание выполнено: +${q.reward.toLocaleString('ru-RU')} 💰!`);
+            showToast(t.questToast(fmtNum(q.reward)));
           });
         });
 
         hubContentEl.querySelectorAll('[data-claimweeklyq]').forEach(btn => {
           btn.addEventListener('click', () => {
-            refreshQuestPeriods();
             const q = WEEKLY_QUEST_POOL.find(x => x.id === btn.dataset.claimweeklyq);
             if (!q || weeklyQuestStats.claimed.includes(q.id)) return;
             if (getWeeklyQuestProgress(q) < q.target) return;
@@ -3847,98 +5210,91 @@
             saveState();
             updateUI();
             renderHubContent();
-            showToast(`📆 Недельное задание: +${q.reward.toLocaleString('ru-RU')} 💰!`);
+            showToast(t.questToast(fmtNum(q.reward)));
           });
         });
-      } else if (currentHubTab === 'wheel') {
+        return;
+      }
+
+      if (currentHubTab === 'wheel') {
+        hubModalTitleEl.textContent = t.hubWheelTitle;
+        const remMs = getWheelCooldownRemainingMs();
         hubContentEl.innerHTML = `
           <div class="wheel-wrap ${isSpinningWheel ? 'spinning' : ''}" id="wheelWrap">
             <div class="wheel-pointer">▼</div>
             <div class="wheel-stage">
               <canvas id="wheelCanvas" width="214" height="214"></canvas>
-              <div class="wheel-center">🎡</div>
+              <div class="wheel-center">🎯</div>
             </div>
-            <div class="wheel-cooldown-label" id="wheelCooldownText"></div>
-            <button class="btn-prestige-do" id="spinWheelBtn">🎡 Крутить (${WHEEL_SPIN_COST.toLocaleString('ru-RU')} 💰)</button>
+            <div class="wheel-cooldown-label" id="wheelCooldownText">
+              ${remMs > 0 ? t.wheelNextSpin(formatDurationHHMMSS(remMs)) : t.wheelReady}
+            </div>
+            <button class="btn-prestige-do" id="spinWheelBtn" style="margin-bottom:4px;" ${isSpinningWheel || remMs > 0 || coins < WHEEL_SPIN_COST ? 'disabled' : ''}>
+              ${isSpinningWheel ? t.wheelSpinning : remMs > 0 ? `⏳ ${formatDurationHHMMSS(remMs)}` : coins < WHEEL_SPIN_COST ? t.wheelNeed(fmtNum(WHEEL_SPIN_COST)) : t.wheelSpinBtn(fmtNum(WHEEL_SPIN_COST))}
+            </button>
+            <button class="btn-ad" id="spinWheelAdBtn" ${isSpinningWheel ? 'disabled' : ''}>
+              ${t.wheelAdSpinBtn}
+            </button>
           </div>
         `;
 
         drawWheelCanvas(wheelRotation);
-        updateWheelControlsUI();
 
         const spinBtn = document.getElementById('spinWheelBtn');
         if (spinBtn) {
-          spinBtn.addEventListener('click', () => {
+          spinBtn.addEventListener('click', () => triggerWheelSpinExecution(false));
+        }
+
+        const adSpinBtn = document.getElementById('spinWheelAdBtn');
+        if (adSpinBtn) {
+          adSpinBtn.addEventListener('click', () => {
             if (isSpinningWheel) return;
-            if (getWheelCooldownRemainingMs() > 0) {
-              showToast('⏳ Колесо доступно 1 раз в 3 часа');
-              updateWheelControlsUI();
+            if (!AdController) {
+              showToast(t.adOpenTg);
               return;
             }
-            if (coins < WHEEL_SPIN_COST) return;
+            const origText = adSpinBtn.textContent;
+            adSpinBtn.disabled = true;
+            adSpinBtn.textContent = t.adLoading;
 
-            coins -= WHEEL_SPIN_COST;
-            recordSpinStat(1);
-            lastWheelSpinTs = Date.now();
-            isSpinningWheel = true;
-            saveState();
-            updateUI();
-            updateWheelControlsUI();
-
-            const wrapEl = document.getElementById('wheelWrap');
-            if (wrapEl) wrapEl.classList.add('spinning');
-
-            const sliceDeg = 360 / WHEEL_PRIZES.length;
-            const prizeIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
-            const prize = WHEEL_PRIZES[prizeIdx];
-            const sectorCenterDeg = prizeIdx * sliceDeg + sliceDeg / 2;
-            const targetAngle = (360 - sectorCenterDeg) % 360;
-            const startDeg = wheelRotation;
-            const currentMod = ((startDeg % 360) + 360) % 360;
-            const delta = ((targetAngle - currentMod) + 360) % 360 + 360 * 6;
-            const endDeg = startDeg + delta;
-
-            runFpsSyncedWheelSpin(startDeg, endDeg, 3200, () => {
-              if (prize.type === 'coins') {
-                addCoins(prize.amount);
-                playRewardSound();
-                showToast(`🎡 Выпало: +${prize.amount.toLocaleString('ru-RU')} 💰!`);
-              } else if (prize.type === 'boost') {
-                const prevEnd = Math.max(Date.now(), activeBoosts[prize.boostId] || 0);
-                activeBoosts[prize.boostId] = prevEnd + prize.sec * 1000;
-                playUpgradeSound();
-                showToast(`🎡 Буст колеса: ${prize.label}!`);
-              }
-              isSpinningWheel = false;
-              if (wrapEl) wrapEl.classList.remove('spinning');
-              saveState();
-              updateUI();
-              updateWheelControlsUI();
+            AdController.show().then(() => {
+              adSpinBtn.disabled = false;
+              adSpinBtn.textContent = origText;
+              triggerWheelSpinExecution(true);
+            }).catch(() => {
+              adSpinBtn.disabled = false;
+              adSpinBtn.textContent = origText;
+              showToast(t.adIncomplete);
             });
           });
         }
-      } else if (currentHubTab === 'ach') {
+        return;
+      }
+
+      if (currentHubTab === 'ach') {
+        hubModalTitleEl.textContent = t.hubAchTitle;
         hubContentEl.innerHTML = `<div class="item-list">` + ACHIEVEMENTS.map(ach => {
           const cur = getAchievementProgress(ach);
-          const pct = Math.min(100, Math.floor((cur / ach.target) * 100));
           const isClaimed = claimedAchievements.includes(ach.id);
           const canClaim = !isClaimed && cur >= ach.target;
+          const pct = Math.min(100, Math.floor((cur / ach.target) * 100));
+          const [achTitle, achDesc] = getLocalizedQuestText(ach.id);
 
           let btnHtml = '';
           if (isClaimed) {
-            btnHtml = `<button class="action-pill-btn equipped" disabled>Получено</button>`;
+            btnHtml = `<button class="action-pill-btn equipped" disabled>${t.achReceived}</button>`;
           } else if (canClaim) {
-            btnHtml = `<button class="action-pill-btn" data-claimach="${ach.id}">+${ach.reward.toLocaleString('ru-RU')} 💰</button>`;
+            btnHtml = `<button class="action-pill-btn" data-claimach="${ach.id}">+${fmtNum(ach.reward)} 💰</button>`;
           } else {
-            btnHtml = `<button class="action-pill-btn" disabled>${cur}/${ach.target}</button>`;
+            btnHtml = `<button class="action-pill-btn" disabled>${fmtNum(cur)}/${fmtNum(ach.target)}</button>`;
           }
 
           return `
             <div class="shop-card ${isClaimed ? 'active-item' : ''}" style="flex-direction:column;align-items:stretch;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                 <div>
-                  <div class="shop-info-title">${ach.title}</div>
-                  <div class="shop-info-desc">${ach.desc}</div>
+                  <div class="shop-info-title">${achTitle}</div>
+                  <div class="shop-info-desc">${achDesc} • <span style="color:#fde047;">+${fmtNum(ach.reward)} 💰</span></div>
                 </div>
                 ${btnHtml}
               </div>
@@ -3960,49 +5316,58 @@
             saveState();
             updateUI();
             renderHubContent();
-            showToast(`🏆 Ачивка: +${ach.reward.toLocaleString('ru-RU')} 💰!`);
+            showToast(t.achToast(fmtNum(ach.reward)));
           });
         });
-      } else if (currentHubTab === 'secret') {
+        return;
+      }
+
+      if (currentHubTab === 'secret') {
+        hubModalTitleEl.textContent = t.hubSecretTitle;
         const activeSecrets = getActiveSecretMissions();
-        const secretResetStr = formatQuestCountdown(getMsUntilNextSecretCycle(), true);
+        const secretLeftStr = formatQuestCountdown(getMsUntilNextSecretCycle(), true);
 
-        hubContentEl.innerHTML = `
-          <div class="quests-section-title">
-            <span>🕵️ Секретные миссии (раз в 3 дня)</span>
-            <span class="quest-reset-badge">⏳ ${secretResetStr}</span>
-          </div>
-          <div class="secret-hint">
-            Секреты обновляются каждые 3 дня в 00:00 — выпадают 3 новые задачи за текущий цикл.
-          </div>
-          <div class="item-list">
-        ` + activeSecrets.map(m => {
+        const secretsHtml = activeSecrets.map(m => {
           const isClaimed = secretCycleStats.claimed.includes(m.id);
-          const unlocked = m.check();
-          let btnHtml = '';
+          const isUnlocked = Boolean(m.check());
+          const canClaim = !isClaimed && isUnlocked;
+          const [secTitle, secDesc] = getLocalizedQuestText(m.id);
 
+          let btnHtml = '';
           if (isClaimed) {
-            btnHtml = `<button class="action-pill-btn equipped" disabled>Открыто</button>`;
-          } else if (unlocked) {
-            btnHtml = `<button class="action-pill-btn" data-claimsecret="${m.id}">+${m.reward.toLocaleString('ru-RU')} 💰</button>`;
+            btnHtml = `<button class="action-pill-btn equipped" disabled>${t.secretOpened}</button>`;
+          } else if (canClaim) {
+            btnHtml = `<button class="action-pill-btn" data-claimsecret="${m.id}">+${fmtNum(m.reward)} 💰</button>`;
           } else {
-            btnHtml = `<button class="action-pill-btn" disabled>🔒 Тайна</button>`;
+            btnHtml = `<button class="action-pill-btn" disabled>${t.secretLocked}</button>`;
           }
 
           return `
-            <div class="shop-card ${isClaimed ? 'active-item' : ''}">
+            <div class="shop-card ${isClaimed ? 'active-item' : ''}" style="border-color:${isUnlocked || isClaimed ? 'rgba(192,132,252,0.55)' : 'rgba(255,255,255,0.12)'};">
               <div>
-                <div class="shop-info-title">${unlocked || isClaimed ? m.title : '??? Секретное задание'}</div>
-                <div class="shop-info-desc">${unlocked || isClaimed ? m.desc : 'Выполни скрытое условие в этом цикле, чтобы раскрыть'}</div>
+                <div class="shop-info-title" style="color:${isUnlocked || isClaimed ? '#f3e8ff' : '#cbd5e1'};">
+                  ${isUnlocked || isClaimed ? `🕵️ ${secTitle}` : t.secretHiddenTitle}
+                </div>
+                <div class="shop-info-desc">
+                  ${isUnlocked || isClaimed ? `${secDesc} • ` : `${t.secretHiddenDesc} • `}<span style="color:#fde047;">+${fmtNum(m.reward)} 💰</span>
+                </div>
               </div>
               ${btnHtml}
             </div>
           `;
-        }).join('') + `</div>`;
+        }).join('');
+
+        hubContentEl.innerHTML = `
+          <div class="quests-section-title">
+            <span>${t.secretHead}</span>
+            <span class="quest-reset-badge" id="secretResetTimer">⏳ ${secretLeftStr}</span>
+          </div>
+          <div class="secret-hint">${t.secretHint}</div>
+          <div class="item-list">${secretsHtml}</div>
+        `;
 
         hubContentEl.querySelectorAll('[data-claimsecret]').forEach(btn => {
           btn.addEventListener('click', () => {
-            refreshQuestPeriods();
             const m = SECRET_MISSIONS_POOL.find(x => x.id === btn.dataset.claimsecret);
             if (!m || secretCycleStats.claimed.includes(m.id) || !m.check()) return;
             secretCycleStats.claimed.push(m.id);
@@ -4011,40 +5376,201 @@
             saveState();
             updateUI();
             renderHubContent();
-            showToast(`🕵️ Секрет раскрыт: +${m.reward.toLocaleString('ru-RU')} 💰!`);
+            showToast(t.secretToast(fmtNum(m.reward)));
           });
         });
       }
     }
 
-    function updateUI() {
+    function setActiveNav(activeBtnId) {
+      document.querySelectorAll('.nav-dock .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.id === activeBtnId);
+      });
+    }
+
+    document.getElementById('navTapBtn').addEventListener('click', () => {
+      setActiveNav('navTapBtn');
+    });
+
+    document.getElementById('navBoostsBtn').addEventListener('click', () => {
+      setActiveNav('navBoostsBtn');
+      renderBoostsModal();
+      boostsModal.classList.add('open');
+    });
+
+    document.getElementById('navSkinsBtn').addEventListener('click', () => {
+      setActiveNav('navSkinsBtn');
+      renderSkinsModal();
+      skinsModal.classList.add('open');
+    });
+
+    document.getElementById('navPrestigeBtn').addEventListener('click', () => {
+      setActiveNav('navPrestigeBtn');
+      renderPrestigeModal();
+      prestigeModal.classList.add('open');
+    });
+
+    document.getElementById('navHubBtn').addEventListener('click', () => {
+      setActiveNav('navHubBtn');
+      renderHubContent();
+      hubModal.classList.add('open');
+    });
+
+    document.getElementById('navTopBtn').addEventListener('click', async () => {
+      setActiveNav('navTopBtn');
+      leaderboardModal.classList.add('open');
+      await pushProgressToFirebase();
+      await loadLeaderboardFromFirebase();
+    });
+
+    document.querySelectorAll('.skin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentSkinTab = btn.dataset.skintab;
+        document.querySelectorAll('.skin-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderSkinsModal();
+      });
+    });
+
+    document.querySelectorAll('.hub-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentHubTab = btn.dataset.hubtab;
+        document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderHubContent();
+      });
+    });
+
+    document.querySelectorAll('.lb-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLbTab = btn.dataset.lbtab;
+        document.querySelectorAll('.lb-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderLeaderboardContent();
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.close);
+        if (target) target.classList.remove('open');
+        setActiveNav('navTapBtn');
+      });
+    });
+
+    [offlineModal, settingsModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('open');
+          setActiveNav('navTapBtn');
+        }
+      });
+    });
+
+    function checkOfflineEarnings() {
+      const autoSec = getAutoPerSec();
+      if (!lastSeenTs || autoSec <= 0) return;
+
+      const elapsedSec = Math.floor((Date.now() - lastSeenTs) / 1000);
+      if (elapsedSec < 60) return;
+
+      const effectiveSec = Math.min(OFFLINE_MAX_SEC, elapsedSec);
+      const reward = Math.floor(effectiveSec * autoSec * OFFLINE_RATE_FACTOR);
+      if (reward <= 0) return;
+
+      pendingOfflineReward = reward;
+      const t = T();
+      const maxSuffix = elapsedSec > OFFLINE_MAX_SEC ? t.offlineMaxNote : '';
+      document.getElementById('offlineTimeText').textContent = `${t.offlineAway(formatOfflineDuration(effectiveSec))}${maxSuffix}`;
+      document.getElementById('offlineRewardText').textContent = `+${fmtNum(reward)} 💰`;
+
+      const btn2x = document.getElementById('claimOffline2xBtn');
+      if (btn2x) {
+        btn2x.disabled = false;
+        btn2x.textContent = t.offlineClaim2x;
+      }
+
+      offlineModal.classList.add('open');
+    }
+
+    function finishOfflineClaim(multiplier = 1) {
+      if (pendingOfflineReward <= 0) {
+        offlineModal.classList.remove('open');
+        return;
+      }
+      const gained = pendingOfflineReward * multiplier;
+      pendingOfflineReward = 0;
+      addCoins(gained);
+      playRewardSound();
+      saveState();
+      updateUI();
+      offlineModal.classList.remove('open');
+      showToast(T().offlineToast(fmtNum(gained)));
+    }
+
+    document.getElementById('closeOfflineX').addEventListener('click', () => finishOfflineClaim(1));
+    document.getElementById('claimOfflineBtn').addEventListener('click', () => finishOfflineClaim(1));
+
+    document.getElementById('claimOffline2xBtn').addEventListener('click', () => {
+      const btn2x = document.getElementById('claimOffline2xBtn');
+      const t = T();
+      if (pendingOfflineReward <= 0) {
+        offlineModal.classList.remove('open');
+        return;
+      }
+      if (!AdController) {
+        showToast(t.adOpenTg);
+        return;
+      }
+      btn2x.disabled = true;
+      btn2x.textContent = t.adLoading;
+
+      AdController.show().then(() => {
+        btn2x.disabled = false;
+        btn2x.textContent = t.offlineClaim2x;
+        finishOfflineClaim(2);
+      }).catch(() => {
+        btn2x.disabled = false;
+        btn2x.textContent = t.offlineClaim2x;
+        showToast(t.adIncomplete);
+      });
+    });
+
+    function updateAdButton() {
+      const t = T();
       adsUsedToday = getTodayAdsUsed();
-      const adsLeft = Math.max(0, MAX_DAILY_ADS - adsUsedToday);
+      const left = Math.max(0, MAX_DAILY_ADS - adsUsedToday);
+      if (left <= 0) {
+        adBtn.disabled = true;
+        adBtn.textContent = t.adBtnLimit(MAX_DAILY_ADS);
+      } else {
+        adBtn.disabled = false;
+        adBtn.textContent = t.adBtnText(left, MAX_DAILY_ADS);
+      }
+    }
+
+    function updateUI() {
+      const t = T();
       const maxEn = getMaxEnergy();
       const regenSec = getRegenPerSec();
+      const tapPower = getTapPower();
+      const autoPerSec = getAutoPerSec();
+      const mult = getPrestigeMult(prestigeCount);
+
       if (energy > maxEn) energy = maxEn;
 
-      coinsEl.textContent = coins.toLocaleString('ru-RU');
-      tapPowerTextEl.textContent = getTapPower().toLocaleString('ru-RU');
-      autoRateEl.textContent = getAutoPerSec().toLocaleString('ru-RU');
-      prestigePillEl.textContent = `💎x${getPrestigeMult(prestigeCount)}(${prestigeCount})`;
+      coinsEl.textContent = fmtNum(coins);
+      tapPowerTextEl.textContent = fmtNum(tapPower);
+      autoPillEl.innerHTML = `🤖+<span id="autoRate">${fmtNum(autoPerSec)}</span>/${t.sec}`;
+      prestigePillEl.textContent = `💎x${mult}`;
 
+      maxEnergyEl.textContent = INFINITE_ENERGY ? t.infEnergy : fmtNum(maxEn);
       if (INFINITE_ENERGY) {
-        energy = maxEn;
         energyEl.textContent = '∞';
-        maxEnergyEl.textContent = '∞';
+        energyTimerEl.textContent = t.infEnergy;
         energyFillEl.style.width = '100%';
-        energyTimerEl.textContent = '∞ Бесконечно';
       } else {
-        energyEl.textContent = energy;
-        maxEnergyEl.textContent = maxEn;
+        const displayEn = Math.floor(energy);
+        energyEl.textContent = fmtNum(displayEn);
+        energyTimerEl.textContent = displayEn >= maxEn ? t.fullEnergy : `⚡ +${regenSec}/${t.sec}`;
         energyFillEl.style.width = `${Math.min(100, (energy / maxEn) * 100)}%`;
-        if (energy >= maxEn) {
-          energyTimerEl.textContent = `✨ Фулл (+${regenSec}/с)`;
-        } else {
-          const secLeft = Math.ceil((maxEn - energy) / regenSec);
-          energyTimerEl.textContent = `⚡ +${regenSec}/с • ${formatMinutesSeconds(secLeft)}`;
-        }
       }
 
       const tapCost = getTapCost();
@@ -4052,103 +5578,166 @@
       const energyCost = getEnergyCost();
       const regenCost = getRegenCost();
 
-      tapLvlTextEl.textContent = `Ур.${tapLevel} • +1`;
-      upgradeTapBtn.textContent = `${tapCost.toLocaleString('ru-RU')} 💰`;
+      tapLvlTextEl.textContent = `${t.lvl}${tapLevel} • +1`;
+      autoLvlTextEl.textContent = `${t.lvl}${autoLevel} • +1/${t.sec}`;
+      energyLvlTextEl.textContent = `${t.lvl}${energyLevel} • +${ENERGY_PER_LEVEL}`;
+      regenLvlTextEl.textContent = `${t.lvl}${regenLevel} • ${regenSec}→${regenSec + REGEN_PER_LEVEL}/${t.sec}`;
+
+      upgradeTapBtn.textContent = `${fmtNum(tapCost)} 💰`;
+      upgradeAutoBtn.textContent = `${fmtNum(autoCost)} 💰`;
+      upgradeEnergyBtn.textContent = `${fmtNum(energyCost)} 💰`;
+      upgradeRegenBtn.textContent = `${fmtNum(regenCost)} 💰`;
+
       upgradeTapBtn.disabled = coins < tapCost;
-
-      autoLvlTextEl.textContent = `Ур.${autoLevel} • +1/с`;
-      upgradeAutoBtn.textContent = `${autoCost.toLocaleString('ru-RU')} 💰`;
       upgradeAutoBtn.disabled = coins < autoCost;
-
-      energyLvlTextEl.textContent = `Ур.${energyLevel} • +50`;
-      upgradeEnergyBtn.textContent = `${energyCost.toLocaleString('ru-RU')} 💰`;
       upgradeEnergyBtn.disabled = coins < energyCost;
-
-      regenLvlTextEl.textContent = `Ур.${regenLevel} • ${regenSec}→${regenSec + 1}/с`;
-      upgradeRegenBtn.textContent = `${regenCost.toLocaleString('ru-RU')} 💰`;
       upgradeRegenBtn.disabled = coins < regenCost;
 
-      adBtn.textContent = adsLeft > 0
-        ? `📺 Реклама (${adsLeft}/${MAX_DAILY_ADS}): +500 💰 и полный ⚡`
-        : `📺 Лимит на сегодня (0/${MAX_DAILY_ADS})`;
-      adBtn.disabled = adsLeft <= 0;
-
-      renderActiveBoostsChips();
+      updateAdButton();
       updateRankUI();
+      renderActiveBoostsChips();
+      updateWheelControlsUI();
+      updateComboUI();
     }
 
-    function spawnClickAnimation(x, y) {
-      if (gameSettings.quality === '480p') return;
-      const clickStyle = equippedSkins.click || 'classic';
-      if (clickStyle === 'sparks') {
-        const icons = ['✨', '⚡', '💥'];
-        const count = gameSettings.quality === '4k' ? 7 : 4;
-        for (let i = 0; i < count; i++) {
-          const sp = document.createElement('div');
-          sp.className = 'click-spark';
-          sp.textContent = icons[i % icons.length];
-          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-          const dist = 34 + Math.random() * 26;
-          sp.style.left = `${x}px`;
-          sp.style.top = `${y}px`;
-          sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-          sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
-          document.body.appendChild(sp);
-          setTimeout(() => sp.remove(), 550);
-        }
-      } else if (clickStyle === 'classic') {
-        const ripple = document.createElement('div');
-        ripple.className = 'ripple-ring';
-        ripple.style.left = `${x}px`;
-        ripple.style.top = `${y}px`;
-        document.body.appendChild(ripple);
-        setTimeout(() => ripple.remove(), 520);
+    function flashCard(cardEl) {
+      cardEl.classList.remove('flash');
+      void cardEl.offsetWidth;
+      cardEl.classList.add('flash');
+    }
+
+    function createRipple(x, y) {
+      const r = document.createElement('div');
+      r.className = 'ripple-ring';
+      r.style.left = `${x}px`;
+      r.style.top = `${y}px`;
+      document.body.appendChild(r);
+      setTimeout(() => r.remove(), 550);
+    }
+
+    function createClickSparks(x, y) {
+      const emojis = ['✨', '⚡', '💥', '⭐'];
+      for (let i = 0; i < 5; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'click-spark';
+        sp.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.4;
+        const dist = 34 + Math.random() * 26;
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 580);
       }
     }
 
-    function spawnTapEffects(x, y, amount) {
-      const plus = document.createElement('div');
-      plus.className = 'floating-plus';
-      plus.textContent = `+${amount.toLocaleString('ru-RU')}`;
-      plus.style.left = `${x}px`;
-      plus.style.top = `${y - 16}px`;
-      document.body.appendChild(plus);
-      setTimeout(() => plus.remove(), 750);
-
-      spawnClickAnimation(x, y);
+    function spawnFloatingPlus(amount, clientX, clientY, isCrit = false) {
+      const el = document.createElement('div');
+      el.className = isCrit ? 'floating-plus crit' : 'floating-plus';
+      el.textContent = isCrit ? `💥 +${fmtNum(amount)}!` : `+${fmtNum(amount)}`;
+      const rect = tapBtn.getBoundingClientRect();
+      const x = clientX || (rect.left + rect.width / 2);
+      const y = clientY || (rect.top + rect.height / 2);
+      el.style.left = `${x + (Math.random() * 24 - 12)}px`;
+      el.style.top = `${y - 12}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 760);
     }
 
-    tapBtn.addEventListener('pointerdown', (e) => {
-      let actualTap = getTapPower();
-      if (!INFINITE_ENERGY) {
-        if (energy <= 0) {
-          showToast('⚡ Закончилась энергия! Подожди или посмотри рекламу');
-          return;
-        }
-        actualTap = Math.min(actualTap, energy);
-        energy -= actualTap;
-      }
-      recordTapStat(1);
-      addCoins(actualTap);
-      playTapSound();
-
-      balanceBoxEl.classList.add('bump');
-      tapStageEl.classList.add('tapping');
+    function pulseBg() {
+      bgLayerEl.classList.remove('pulse');
+      void bgLayerEl.offsetWidth;
       bgLayerEl.classList.add('pulse');
-      setTimeout(() => {
-        balanceBoxEl.classList.remove('bump');
-        tapStageEl.classList.remove('tapping');
-        bgLayerEl.classList.remove('pulse');
-      }, 95);
+      setTimeout(() => bgLayerEl.classList.remove('pulse'), 140);
+    }
+
+    function pulseAura() {
+      tapStageEl.classList.remove('tapping');
+      void tapStageEl.offsetWidth;
+      tapStageEl.classList.add('tapping');
+      setTimeout(() => tapStageEl.classList.remove('tapping'), 140);
+    }
+
+    function bumpBalance() {
+      balanceBoxEl.classList.remove('bump');
+      void balanceBoxEl.offsetWidth;
+      balanceBoxEl.classList.add('bump');
+      setTimeout(() => balanceBoxEl.classList.remove('bump'), 110);
+    }
+
+    function handleTap(clientX, clientY) {
+      const overdriveNow = isOverdriveActive();
+      const energyCostPerTap = overdriveNow ? 0.5 : 1;
+
+      if (!INFINITE_ENERGY && energy < energyCostPerTap) {
+        showToast(T().noEnergy);
+        return;
+      }
+
+      if (!INFINITE_ENERGY) {
+        energy = Math.max(0, energy - energyCostPerTap);
+      }
+
+      if (!overdriveNow) {
+        comboCharge = Math.min(100, comboCharge + 4.5);
+        if (comboCharge >= 100) {
+          comboCharge = 0;
+          overdriveEndTs = Date.now() + OVERDRIVE_DURATION_MS;
+          playRewardSound();
+          showToast(T().overdriveStartToast);
+        }
+      }
+
+      tapsSinceLastAnomaly += 1;
+      if (tapsSinceLastAnomaly >= nextAnomalyTapTarget) {
+        tapsSinceLastAnomaly = 0;
+        nextAnomalyTapTarget = 28 + Math.floor(Math.random() * 20);
+        spawnAnomalyOrb();
+      }
+
+      const isCrit = overdriveNow || Math.random() < 0.08;
+      const gain = isCrit ? getTapPower() * 2 : getTapPower();
+
+      addCoins(gain);
+      recordTapStat(1);
+
+      playTapSound(isCrit);
+      pulseBg();
+      pulseAura();
+      bumpBalance();
+
+      const rect = tapBtn.getBoundingClientRect();
+      const rx = clientX || (rect.left + rect.width / 2);
+      const ry = clientY || (rect.top + rect.height / 2);
+
+      if (equippedSkins.click === 'sparks') {
+        createClickSparks(rx, ry);
+      } else {
+        createRipple(rx, ry);
+      }
+
+      triggerRankTapFx(rx, ry, isCrit);
+      spawnFloatingPlus(gain, clientX, clientY, isCrit);
 
       if (gameSettings.vibro && tg && tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred('light');
+        tg.HapticFeedback.impactOccurred(isCrit ? 'medium' : 'light');
       }
 
-      triggerRankTapFx(e.clientX, e.clientY);
-      spawnTapEffects(e.clientX, e.clientY, actualTap);
-      saveState();
       updateUI();
+    }
+
+    let skipClickAfterPointer = false;
+
+    tapBtn.addEventListener('pointerdown', (e) => {
+      skipClickAfterPointer = true;
+      handleTap(e.clientX, e.clientY);
+      setTimeout(() => { skipClickAfterPointer = false; }, 220);
+    });
+
+    tapBtn.addEventListener('click', (e) => {
+      if (skipClickAfterPointer) return;
+      handleTap(e.clientX, e.clientY);
     });
 
     upgradeTapBtn.addEventListener('click', () => {
@@ -4157,10 +5746,9 @@
       coins -= cost;
       tapLevel += 1;
       recordUpgradeStat(1);
+      flashCard(tapCardEl);
       playUpgradeSound();
-      tapCardEl.classList.remove('flash');
-      void tapCardEl.offsetWidth;
-      tapCardEl.classList.add('flash');
+      if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveState();
       updateUI();
     });
@@ -4171,10 +5759,9 @@
       coins -= cost;
       autoLevel += 1;
       recordUpgradeStat(1);
+      flashCard(autoCardEl);
       playUpgradeSound();
-      autoCardEl.classList.remove('flash');
-      void autoCardEl.offsetWidth;
-      autoCardEl.classList.add('flash');
+      if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveState();
       updateUI();
     });
@@ -4184,12 +5771,11 @@
       if (coins < cost) return;
       coins -= cost;
       energyLevel += 1;
+      energy = getMaxEnergy();
       recordUpgradeStat(1);
-      energy = Math.min(getMaxEnergy(), energy + ENERGY_PER_LEVEL);
+      flashCard(energyCardEl);
       playUpgradeSound();
-      energyCardEl.classList.remove('flash');
-      void energyCardEl.offsetWidth;
-      energyCardEl.classList.add('flash');
+      if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveState();
       updateUI();
     });
@@ -4200,252 +5786,167 @@
       coins -= cost;
       regenLevel += 1;
       recordUpgradeStat(1);
+      flashCard(regenCardEl);
       playUpgradeSound();
-      regenCardEl.classList.remove('flash');
-      void regenCardEl.offsetWidth;
-      regenCardEl.classList.add('flash');
+      if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveState();
       updateUI();
-      showToast(`⚡ Реген энергии теперь +${getRegenPerSec()}/сек!`);
+      showToast(T().regenToast(getRegenPerSec()));
     });
 
     adBtn.addEventListener('click', () => {
+      const t = T();
       adsUsedToday = getTodayAdsUsed();
-      if (adsUsedToday >= MAX_DAILY_ADS) return;
-      if (!AdController) {
-        alert('Открой игру внутри Telegram, чтобы посмотреть рекламу.');
+      if (adsUsedToday >= MAX_DAILY_ADS) {
+        updateAdButton();
         return;
       }
+
+      if (!AdController) {
+        showToast(t.adOpenTg);
+        return;
+      }
+
       adBtn.disabled = true;
-      adBtn.textContent = '⏳ Загрузка рекламы...';
+      adBtn.textContent = t.adLoading;
+
       AdController.show().then(() => {
         adsUsedToday = getTodayAdsUsed() + 1;
-        localStorage.setItem('agenttap_ad_date', new Date().toDateString());
         localStorage.setItem('agenttap_ad_count', String(adsUsedToday));
-        recordAdStat(1);
         addCoins(500);
         energy = getMaxEnergy();
+        recordAdStat(1);
         playRewardSound();
+        if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         saveState();
         updateUI();
+        showToast('🎉 +500 💰 и ⚡ восстановлена!');
       }).catch(() => {
-        alert('Реклама не была досмотрена до конца.');
-        updateUI();
-      });
-    });
-
-    /* ==================== ОФЛАЙН-ДОХОД ПРИ ВОЗВРАЩЕНИИ ==================== */
-    function checkOfflineEarnings() {
-      if (!lastSeenTs) return;
-      const elapsedSec = Math.floor((Date.now() - lastSeenTs) / 1000);
-      if (elapsedSec < 30) return;
-
-      const baseOfflineAuto = autoLevel * getPrestigeMult(prestigeCount);
-      if (baseOfflineAuto <= 0) return;
-
-      const cappedSec = Math.min(elapsedSec, OFFLINE_MAX_SEC);
-      const reward = Math.floor(cappedSec * baseOfflineAuto * OFFLINE_RATE_FACTOR);
-      if (reward <= 0) return;
-
-      pendingOfflineReward = reward;
-      document.getElementById('offlineTimeText').textContent =
-        `Отсутствовал: ${formatOfflineDuration(cappedSec)}${elapsedSec > OFFLINE_MAX_SEC ? ' (макс. 3 ч)' : ''}`;
-      document.getElementById('offlineRewardText').textContent =
-        `+${reward.toLocaleString('ru-RU')} 💰`;
-      offlineModal.classList.add('open');
-    }
-
-    function claimOfflineReward() {
-      if (pendingOfflineReward <= 0) {
-        offlineModal.classList.remove('open');
-        return;
-      }
-      const amt = pendingOfflineReward;
-      pendingOfflineReward = 0;
-      addCoins(amt);
-      playRewardSound();
-      saveState();
-      updateUI();
-      offlineModal.classList.remove('open');
-      showToast(`🕵️ Офлайн-доход: +${amt.toLocaleString('ru-RU')} 💰!`);
-    }
-
-    document.getElementById('claimOfflineBtn').addEventListener('click', claimOfflineReward);
-    document.getElementById('closeOfflineX').addEventListener('click', claimOfflineReward);
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        saveState();
-      } else {
-        checkOfflineEarnings();
-      }
-    });
-    window.addEventListener('pagehide', saveState);
-    /* ============================================================================ */
-
-    const navButtons = [
-      document.getElementById('navTapBtn'),
-      document.getElementById('navBoostsBtn'),
-      document.getElementById('navSkinsBtn'),
-      document.getElementById('navPrestigeBtn'),
-      document.getElementById('navHubBtn'),
-      document.getElementById('navTopBtn')
-    ];
-
-    function setActiveNav(btnEl) {
-      navButtons.forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
-    }
-
-    document.getElementById('navTapBtn').addEventListener('click', () => {
-      setActiveNav(document.getElementById('navTapBtn'));
-    });
-
-    document.getElementById('navBoostsBtn').addEventListener('click', () => {
-      setActiveNav(document.getElementById('navBoostsBtn'));
-      renderBoostsModal();
-      boostsModal.classList.add('open');
-    });
-
-    document.getElementById('navSkinsBtn').addEventListener('click', () => {
-      setActiveNav(document.getElementById('navSkinsBtn'));
-      renderSkinsModal();
-      skinsModal.classList.add('open');
-    });
-
-    document.getElementById('navPrestigeBtn').addEventListener('click', () => {
-      setActiveNav(document.getElementById('navPrestigeBtn'));
-      renderPrestigeModal();
-      prestigeModal.classList.add('open');
-    });
-
-    document.getElementById('navHubBtn').addEventListener('click', () => {
-      setActiveNav(document.getElementById('navHubBtn'));
-      renderHubContent();
-      hubModal.classList.add('open');
-    });
-
-    document.getElementById('navTopBtn').addEventListener('click', async () => {
-      setActiveNav(document.getElementById('navTopBtn'));
-      leaderboardModal.classList.add('open');
-      await pushProgressToFirebase();
-      await loadLeaderboardFromFirebase();
-    });
-
-    document.querySelectorAll('.lb-tab-btn').forEach(tabBtn => {
-      tabBtn.addEventListener('click', () => {
-        document.querySelectorAll('.lb-tab-btn').forEach(b => b.classList.remove('active'));
-        tabBtn.classList.add('active');
-        currentLbTab = tabBtn.dataset.lbtab;
-        renderLeaderboardContent();
-      });
-    });
-
-    document.querySelectorAll('.hub-tab-btn').forEach(tabBtn => {
-      tabBtn.addEventListener('click', () => {
-        document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.remove('active'));
-        tabBtn.classList.add('active');
-        currentHubTab = tabBtn.dataset.hubtab;
-        renderHubContent();
-      });
-    });
-
-    document.querySelectorAll('[data-close]').forEach(el => {
-      el.addEventListener('click', () => {
-        document.getElementById(el.dataset.close).classList.remove('open');
-        setActiveNav(document.getElementById('navTapBtn'));
-      });
-    });
-
-    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) {
-          if (backdrop.id === 'offlineModal') {
-            claimOfflineReward();
-            return;
-          }
-          backdrop.classList.remove('open');
-          setActiveNav(document.getElementById('navTapBtn'));
-        }
-      });
-    });
-
-    document.querySelectorAll('.skin-tab-btn').forEach(tabBtn => {
-      tabBtn.addEventListener('click', () => {
-        document.querySelectorAll('.skin-tab-btn').forEach(b => b.classList.remove('active'));
-        tabBtn.classList.add('active');
-        currentSkinTab = tabBtn.dataset.skintab;
-        renderSkinsModal();
+        updateAdButton();
+        showToast(t.adIncomplete);
       });
     });
 
     openPromoBtn.addEventListener('click', () => {
-      promoInput.value = '';
-      promoMsg.textContent = 'Введи код из роликов TikTok';
       promoMsg.className = 'promo-msg';
+      promoMsg.textContent = T().promoHint;
+      promoInput.value = '';
       promoModal.classList.add('open');
+      setTimeout(() => promoInput.focus(), 80);
     });
 
     applyPromoBtn.addEventListener('click', () => {
+      const t = T();
       const code = promoInput.value.trim().toUpperCase();
-      if (!code || usedPromos.includes(code) || !PROMO_CODES[code]) {
-        promoMsg.textContent = !code ? 'Введи промокод' : usedPromos.includes(code) ? 'Уже активирован' : 'Неверный код';
+      if (!code) {
         promoMsg.className = 'promo-msg err';
+        promoMsg.textContent = t.promoErrEmpty;
         return;
       }
-      const bonus = PROMO_CODES[code];
+      if (usedPromos.includes(code)) {
+        promoMsg.className = 'promo-msg err';
+        promoMsg.textContent = t.promoErrUsed;
+        return;
+      }
+      const reward = PROMO_CODES[code];
+      if (!reward) {
+        promoMsg.className = 'promo-msg err';
+        promoMsg.textContent = t.promoErrInvalid;
+        return;
+      }
       usedPromos.push(code);
       localStorage.setItem('agenttap_used_promos', JSON.stringify(usedPromos));
+      addCoins(reward);
       recordPromoStat(1);
-      addCoins(bonus);
       playRewardSound();
+      if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveState();
       updateUI();
       promoModal.classList.remove('open');
-      showToast(`🎟 +${bonus.toLocaleString('ru-RU')} 💰!`);
+      showToast(`🎉 +${fmtNum(reward)} 💰!`);
+    });
+
+    promoInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') applyPromoBtn.click();
     });
 
     shareBtn.addEventListener('click', () => {
-      const url = encodeURIComponent('https://t.me/AgentTap_bot/play');
-      const text = encodeURIComponent('Зацени новую тапалку AgentTap в Telegram!');
-      const shareUrl = `https://t.me/share/url?url=${url}&text=${text}`;
-      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
-      else window.open(shareUrl, '_blank');
+      const shareText = T().shareText;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(TG_CHANNEL_URL)}&text=${encodeURIComponent(shareText)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank');
+      }
     });
 
+    let lastTickMs = Date.now();
+    let autosaveCounter = 0;
+
     setInterval(() => {
-      let changed = false;
+      const nowMs = Date.now();
+      const dtSec = Math.min(10, Math.max(0.1, (nowMs - lastTickMs) / 1000));
+      lastTickMs = nowMs;
+
+      if (!isOverdriveActive() && comboCharge > 0) {
+        comboCharge = Math.max(0, comboCharge - 14 * dtSec);
+      }
+
       const autoPerSec = getAutoPerSec();
       if (autoPerSec > 0) {
-        addCoins(autoPerSec);
-        changed = true;
+        addCoins(autoPerSec * dtSec);
       }
-      if (!INFINITE_ENERGY && energy < getMaxEnergy()) {
-        energy = Math.min(getMaxEnergy(), energy + getRegenPerSec());
-        changed = true;
+
+      const maxEn = getMaxEnergy();
+      if (!INFINITE_ENERGY && energy < maxEn) {
+        energy = Math.min(maxEn, energy + getRegenPerSec() * dtSec);
       }
-      for (const id of Object.keys(activeBoosts)) {
-        if (getBoostRemainingSec(id) <= 0) {
-          delete activeBoosts[id];
-          changed = true;
-        }
-      }
-      if (changed) {
+
+      autosaveCounter += 1;
+      if (autosaveCounter >= 10) {
+        autosaveCounter = 0;
         saveState();
       }
-      updateUI();
-      if (boostsModal.classList.contains('open')) renderBoostsModal();
-      if (prestigeModal.classList.contains('open')) renderPrestigeModal();
+
       if (hubModal.classList.contains('open')) {
-        if (currentHubTab === 'wheel') updateWheelControlsUI();
-        if (currentHubTab === 'quests' || currentHubTab === 'secret') renderHubContent();
+        if (currentHubTab === 'wheel') {
+          updateWheelControlsUI();
+        } else if (currentHubTab === 'quests') {
+          const dEl = document.getElementById('dailyResetTimer');
+          const wEl = document.getElementById('weeklyResetTimer');
+          if (dEl) dEl.textContent = `⏳ ${formatQuestCountdown(getMsUntilNextMidnight(), false)}`;
+          if (wEl) wEl.textContent = `⏳ ${formatQuestCountdown(getMsUntilNextMondayMidnight(), true)}`;
+        } else if (currentHubTab === 'secret') {
+          const sEl = document.getElementById('secretResetTimer');
+          if (sEl) sEl.textContent = `⏳ ${formatQuestCountdown(getMsUntilNextSecretCycle(), true)}`;
+        }
       }
+
+      if (boostsModal.classList.contains('open')) {
+        renderBoostsModal();
+      }
+
+      updateUI();
     }, 1000);
 
+    window.addEventListener('beforeunload', () => {
+      saveState();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        saveState();
+      }
+    });
+
+    window.addEventListener('resize', resizeFxCanvas);
+
     applySkinsVisuals();
-    updateUI();
+    applyGameSettings();
     checkOfflineEarnings();
-    saveState();
+    updateUI();
+    pushProgressToFirebase();
+    requestAnimationFrame(renderRankAnimations);
   </script>
 </body>
 </html>
