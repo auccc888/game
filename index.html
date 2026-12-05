@@ -1760,6 +1760,23 @@
   <script>
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
 
+    // Профили, которые не должны отправляться в рейтинг и показываться в топе
+    const HIDDEN_LEADERBOARD_PLAYERS = [
+      "Владелец (Acode)",
+      "@Agentikss",
+      "Агент_OEQT"
+    ];
+
+    function isHiddenPlayer(player) {
+      if (!player) return false;
+      const id = String(player.id || "").trim().toLowerCase();
+      const name = String(player.name || "").trim().toLowerCase();
+      return HIDDEN_LEADERBOARD_PLAYERS.some(item => {
+        const target = String(item).trim().toLowerCase();
+        return target && (id === target || name === target);
+      });
+    }
+
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) {
       tg.ready();
@@ -2277,6 +2294,8 @@
       if (!baseUrl) return;
 
       playerIdentity = getOrCreatePlayerIdentity();
+      if (isHiddenPlayer(playerIdentity)) return;
+
       const rank = getRankByEarned(totalEarned);
       const payload = {
         id: playerIdentity.id,
@@ -2323,7 +2342,7 @@
         if (data && typeof data === 'object') {
           for (const [key, val] of Object.entries(data)) {
             if (!val || typeof val !== 'object') continue;
-            list.push({
+            const entry = {
               id: val.id || key,
               name: val.name || `Агент_${key.slice(-4)}`,
               coins: Number(val.coins) || 0,
@@ -2332,7 +2351,10 @@
               mult: Number(val.mult) || 1,
               rankName: val.rankName || getRankByEarned(Number(val.totalEarned) || 0).name,
               updatedAt: Number(val.updatedAt) || 0
-            });
+            };
+            if (!isHiddenPlayer(entry)) {
+              list.push(entry);
+            }
           }
         }
 
@@ -2349,7 +2371,7 @@
     function renderLeaderboardContent() {
       playerIdentity = getOrCreatePlayerIdentity();
       const baseUrl = getNormalizedFirebaseUrl();
-      const sortedList = [...cachedPlayersList];
+      const sortedList = cachedPlayersList.filter(p => !isHiddenPlayer(p));
 
       if (currentLbTab === 'coins') {
         sortedList.sort((a, b) => (b.totalEarned - a.totalEarned) || (b.coins - a.coins));
@@ -2381,7 +2403,7 @@
           const place = idx + 1;
           const placeBadge = place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : `#${place}`;
           const topClass = place <= 3 ? `top${place}` : '';
-          const isMe = p.id === playerIdentity.id;
+          const isMe = !isHiddenPlayer(playerIdentity) && p.id === playerIdentity.id;
           const rightStat = currentLbTab === 'coins'
             ? `${p.totalEarned.toLocaleString('ru-RU')} 💰`
             : `💎 ${p.prestige} • x${p.mult}`;
