@@ -1271,18 +1271,18 @@
 
     .hub-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 3px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
       margin-bottom: 12px;
     }
 
     .hub-tab-btn {
-      padding: 7px 2px;
+      padding: 7px 4px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.05);
       color: #cbd5e1;
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -1292,6 +1292,55 @@
       border-color: var(--accent);
       color: var(--accent);
       background: rgba(255, 255, 255, 0.12);
+    }
+
+    .ref-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(34, 197, 94, 0.10));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .ref-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ref-stat-box {
+      background: rgba(6, 9, 19, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .ref-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .ref-stat-lbl {
+      font-size: 10px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .ref-link-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #7dd3fc;
+      background: rgba(6, 9, 19, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 9px;
+      padding: 8px;
+      word-break: break-all;
+      margin-bottom: 8px;
+      user-select: text;
     }
 
     .quests-section-title {
@@ -1930,7 +1979,7 @@
     </div>
   </div>
 
-  <!-- Модалка Шага 2: Бонус, Задания, Колесо, Ачивки, Секреты -->
+  <!-- Модалка Шага 2: Бонус, Задания, Колесо, Ачивки, Секреты, Друзья -->
   <div class="modal-backdrop" id="hubModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -1943,6 +1992,7 @@
         <button class="hub-tab-btn" data-hubtab="wheel" id="hubTabWheel">🎡 Колесо</button>
         <button class="hub-tab-btn" data-hubtab="ach" id="hubTabAch">🏆 Ачивки</button>
         <button class="hub-tab-btn" data-hubtab="secret" id="hubTabSecret">🕵️ Секреты</button>
+        <button class="hub-tab-btn" data-hubtab="friends" id="hubTabFriends">👥 Друзья</button>
       </div>
       <div id="hubContent"></div>
     </div>
@@ -1982,8 +2032,14 @@
   <script>
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
     const STARS_API_URL = "https://super-fire-a4b8.maryan000274.workers.dev/create-star-invoice";
+    const BOT_PLAY_URL = "https://t.me/AgentTap_bot/play";
     const TG_CHANNEL_URL = "https://t.me/AgentTap_bot";
     const TG_SUPPORT_URL = "https://t.me/AgentTap_bot";
+
+    const REF_INVITEE_BONUS = 5000;
+    const REF_INVITER_BONUS = 10000;
+    const REF_BONUS_PCT_PER_FRIEND = 5;
+    const REF_MAX_BONUS_FRIENDS = 20;
 
     const HIDDEN_LEADERBOARD_PLAYERS = [
       "Владелец (Acode)",
@@ -2181,11 +2237,27 @@
         hubWheelTitle: '🎡 Колесо удачи',
         hubAchTitle: '🏆 Достижения',
         hubSecretTitle: '🕵️ Секретные миссии',
+        hubFriendsTitle: '👥 Друзья и рефералы',
         hubTabDaily: '📅 Бонус',
         hubTabQuests: '📋 Задания',
         hubTabWheel: '🎡 Колесо',
         hubTabAch: '🏆 Ачивки',
         hubTabSecret: '🕵️ Секреты',
+        hubTabFriends: '👥 Друзья',
+        refWelcomeToast: (c) => `🎁 Бонус за вход по ссылке друга: +${c} 💰!`,
+        refNewFriendsToast: (cnt, c) => `👥 Новые друзья (${cnt}): +${c} 💰!`,
+        refNoNewRewards: 'Новых приглашённых друзей пока нет.',
+        refInvitedCount: 'Приглашено друзей',
+        refIncomeBonus: 'Бонус к доходу',
+        refRulesDesc: (inv, fr, pct, maxPct) => `Другу: +${inv} 💰 на старт. Тебе: +${fr} 💰 и +${pct}% к доходу навсегда за каждого (до +${maxPct}%).`,
+        refLinkLabel: 'Твоя реферальная ссылка:',
+        refCopyLink: '📋 Копировать',
+        refCopiedToast: '📋 Реферальная ссылка скопирована!',
+        refShareInviteBtn: '📤 Пригласить друга',
+        refCheckBtn: '🔄 Проверить награды',
+        refChecking: '⏳ Проверка...',
+        refEmptyList: 'Ты ещё никого не пригласил. Отправь ссылку друзьям!',
+        refFriendRewarded: 'Награда получена',
         dayLbl: (d) => `День ${d}`,
         claimedLbl: '✅ Забрано',
         todayLbl: '🎁 Сегодня',
@@ -2243,7 +2315,7 @@
         offlineClaim: '💰 Забрать',
         offlineClaim2x: '⭐ Забрать x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-доход: +${c} 💰!`,
-        shareText: 'Зацени новую тапалку AgentTap в Telegram!',
+        shareText: 'Залетай в AgentTap по моей ссылке и забирай +5 000 💰 на старт!',
         ranks: ['🕵️ Новичок', '🔍 Сыщик', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
         boosters: {
           x2_income: { title: 'x2 к доходу', desc: 'Удваивает доход на 5 минут' },
@@ -2382,11 +2454,27 @@
         hubWheelTitle: '🎡 Колесо удачі',
         hubAchTitle: '🏆 Досягнення',
         hubSecretTitle: '🕵️ Секретні місії',
+        hubFriendsTitle: '👥 Друзі та реферали',
         hubTabDaily: '📅 Бонус',
         hubTabQuests: '📋 Завдання',
         hubTabWheel: '🎡 Колесо',
         hubTabAch: '🏆 Ачівки',
         hubTabSecret: '🕵️ Секрети',
+        hubTabFriends: '👥 Друзі',
+        refWelcomeToast: (c) => `🎁 Бонус за вхід за посиланням друга: +${c} 💰!`,
+        refNewFriendsToast: (cnt, c) => `👥 Нові друзі (${cnt}): +${c} 💰!`,
+        refNoNewRewards: 'Нових запрошених друзів поки немає.',
+        refInvitedCount: 'Запрошено друзів',
+        refIncomeBonus: 'Бонус до доходу',
+        refRulesDesc: (inv, fr, pct, maxPct) => `Другу: +${inv} 💰 на старт. Тобі: +${fr} 💰 і +${pct}% до доходу назавжди за кожного (до +${maxPct}%).`,
+        refLinkLabel: 'Твоє реферальне посилання:',
+        refCopyLink: '📋 Копіювати',
+        refCopiedToast: '📋 Реферальне посилання скопійовано!',
+        refShareInviteBtn: '📤 Запросити друга',
+        refCheckBtn: '🔄 Перевірити нагороди',
+        refChecking: '⏳ Перевірка...',
+        refEmptyList: 'Ти ще нікого не запросив. Надішли посилання друзям!',
+        refFriendRewarded: 'Нагороду отримано',
         dayLbl: (d) => `День ${d}`,
         claimedLbl: '✅ Забрано',
         todayLbl: '🎁 Сьогодні',
@@ -2441,10 +2529,10 @@
         offlineAway: (t) => `Відсутній: ${t}`,
         offlineMaxNote: ' (макс. 3 год)',
         offlineSub: 'Нараховується за автоклік до 3 годин офлайну (ставка 60% від автодоходу/сек).',
-        offlineClaim: '💰 Забрати',
+        offlineClaim: '💰 Забрать',
         offlineClaim2x: '⭐ Забрати x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-дохід: +${c} 💰!`,
-        shareText: 'Заціни нову тапалку AgentTap в Telegram!',
+        shareText: 'Залітай у AgentTap за моїм посиланням та забирай +5 000 💰 на старт!',
         ranks: ['🕵️ Новачок', '🔍 Детектив', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
         boosters: {
           x2_income: { title: 'x2 до доходу', desc: 'Подвоює дохід на 5 хвилин' },
@@ -2583,11 +2671,27 @@
         hubWheelTitle: '🎡 Lucky Wheel',
         hubAchTitle: '🏆 Achievements',
         hubSecretTitle: '🕵️ Secret Missions',
+        hubFriendsTitle: '👥 Friends & Referrals',
         hubTabDaily: '📅 Bonus',
         hubTabQuests: '📋 Quests',
         hubTabWheel: '🎡 Wheel',
         hubTabAch: '🏆 Achiev.',
         hubTabSecret: '🕵️ Secrets',
+        hubTabFriends: '👥 Friends',
+        refWelcomeToast: (c) => `🎁 Friend invite bonus: +${c} 💰!`,
+        refNewFriendsToast: (cnt, c) => `👥 New friends (${cnt}): +${c} 💰!`,
+        refNoNewRewards: 'No new invited friends yet.',
+        refInvitedCount: 'Friends Invited',
+        refIncomeBonus: 'Income Bonus',
+        refRulesDesc: (inv, fr, pct, maxPct) => `Friend gets +${inv} 💰 to start. You get +${fr} 💰 and +${pct}% permanent income per friend (up to +${maxPct}%).`,
+        refLinkLabel: 'Your referral link:',
+        refCopyLink: '📋 Copy',
+        refCopiedToast: '📋 Referral link copied!',
+        refShareInviteBtn: '📤 Invite a Friend',
+        refCheckBtn: '🔄 Check Rewards',
+        refChecking: '⏳ Checking...',
+        refEmptyList: 'No friends invited yet. Share your link!',
+        refFriendRewarded: 'Reward claimed',
         dayLbl: (d) => `Day ${d}`,
         claimedLbl: '✅ Claimed',
         todayLbl: '🎁 Today',
@@ -2645,7 +2749,7 @@
         offlineClaim: '💰 Claim',
         offlineClaim2x: '⭐ Claim x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Offline Income: +${c} 💰!`,
-        shareText: 'Check out the new AgentTap clicker in Telegram!',
+        shareText: 'Join AgentTap via my link and get +5,000 💰 to start!',
         ranks: ['🕵️ Rookie', '🔍 Sleuth', '🕶️ Operative', '⚡ Special Agent', '👑 TG Legend'],
         boosters: {
           x2_income: { title: 'x2 Income', desc: 'Doubles all income for 5 minutes' },
@@ -3171,6 +3275,151 @@
     let wheelSpinAnim = null;
     let currentHubTab = 'daily';
 
+    /* ==================== РЕФЕРАЛЬНАЯ СИСТЕМА ==================== */
+    let invitedFriendsList = safeJsonParse(localStorage.getItem('agenttap_invited_friends'), []);
+    if (!Array.isArray(invitedFriendsList)) invitedFriendsList = [];
+    let rewardedReferralIds = safeJsonParse(localStorage.getItem('agenttap_rewarded_refs'), []);
+    if (!Array.isArray(rewardedReferralIds)) rewardedReferralIds = [];
+    let referredByPlayerId = localStorage.getItem('agenttap_referred_by') || '';
+    let refCheckInFlight = false;
+
+    function getMyReferralLink() {
+      playerIdentity = getOrCreatePlayerIdentity();
+      return `${BOT_PLAY_URL}?startapp=ref_${encodeURIComponent(playerIdentity.id)}`;
+    }
+
+    function getRefBonusPct() {
+      const cnt = Math.min(REF_MAX_BONUS_FRIENDS, invitedFriendsList.length);
+      return cnt * REF_BONUS_PCT_PER_FRIEND;
+    }
+
+    function shareReferralLink() {
+      const refUrl = getMyReferralLink();
+      const shareText = T().shareText;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(refUrl)}&text=${encodeURIComponent(shareText)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank');
+      }
+    }
+
+    async function processIncomingReferral() {
+      let startParam = '';
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+        startParam = String(tg.initDataUnsafe.start_param);
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        startParam = params.get('startapp') || params.get('tgWebAppStartParam') || '';
+      }
+      if (!startParam || !startParam.startsWith('ref_')) return;
+
+      let inviterId = '';
+      try {
+        inviterId = decodeURIComponent(startParam.slice(4)).trim();
+      } catch (e) {
+        inviterId = startParam.slice(4).trim();
+      }
+
+      playerIdentity = getOrCreatePlayerIdentity();
+      if (!inviterId || inviterId === playerIdentity.id || referredByPlayerId) return;
+
+      referredByPlayerId = inviterId;
+      localStorage.setItem('agenttap_referred_by', inviterId);
+      addCoins(REF_INVITEE_BONUS);
+      playRewardSound();
+      saveState();
+      updateUI();
+      showToast(T().refWelcomeToast(fmtNum(REF_INVITEE_BONUS)));
+
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) return;
+      try {
+        await fetch(`${baseUrl}/referrals/${encodeURIComponent(inviterId)}/${encodeURIComponent(playerIdentity.id)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: playerIdentity.id,
+            name: playerIdentity.name,
+            joinedAt: Date.now()
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function checkReferralRewards(showNoNewToast = false) {
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl || refCheckInFlight) return;
+
+      refCheckInFlight = true;
+      if (hubModal.classList.contains('open') && currentHubTab === 'friends') {
+        const checkBtn = document.getElementById('refCheckBtn');
+        if (checkBtn) {
+          checkBtn.disabled = true;
+          checkBtn.textContent = T().refChecking;
+        }
+      }
+
+      try {
+        playerIdentity = getOrCreatePlayerIdentity();
+        const resp = await fetch(`${baseUrl}/referrals/${encodeURIComponent(playerIdentity.id)}.json`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+
+        const loadedList = [];
+        let newCount = 0;
+
+        if (data && typeof data === 'object') {
+          for (const [key, val] of Object.entries(data)) {
+            if (!val || typeof val !== 'object') continue;
+            const fid = String(val.id || key);
+            if (!fid || fid === playerIdentity.id) continue;
+            loadedList.push({
+              id: fid,
+              name: String(val.name || `Agent_${fid.slice(-4)}`),
+              joinedAt: Number(val.joinedAt) || 0
+            });
+            if (!rewardedReferralIds.includes(fid)) {
+              rewardedReferralIds.push(fid);
+              newCount += 1;
+            }
+          }
+        }
+
+        loadedList.sort((a, b) => b.joinedAt - a.joinedAt);
+        invitedFriendsList = loadedList;
+
+        if (newCount > 0) {
+          const totalBonus = newCount * REF_INVITER_BONUS;
+          addCoins(totalBonus);
+          playRewardSound();
+          if (gameSettings.vibro && tg && tg.HapticFeedback) {
+            tg.HapticFeedback.notificationOccurred('success');
+          }
+          showToast(T().refNewFriendsToast(newCount, fmtNum(totalBonus)));
+        } else if (showNoNewToast) {
+          showToast(T().refNoNewRewards);
+        }
+
+        saveState();
+        updateUI();
+        if (hubModal.classList.contains('open') && currentHubTab === 'friends') {
+          renderHubContent();
+        }
+      } catch (e) {
+        if (showNoNewToast) showToast('⚠️ Firebase error');
+      } finally {
+        refCheckInFlight = false;
+        if (hubModal.classList.contains('open') && currentHubTab === 'friends') {
+          const checkBtn = document.getElementById('refCheckBtn');
+          if (checkBtn) {
+            checkBtn.disabled = false;
+            checkBtn.textContent = T().refCheckBtn;
+          }
+        }
+      }
+    }
+
     /* ==================== СОСТОЯНИЕ КОМБО И АНОМАЛИЙ ==================== */
     let comboCharge = 0;
     let overdriveEndTs = 0;
@@ -3651,7 +3900,7 @@
     }
 
     function getIncomeMultiplier() {
-      let mult = getPrestigeMult(prestigeCount);
+      let mult = getPrestigeMult(prestigeCount) * (1 + getRefBonusPct() / 100);
       if (getBoostRemainingSec('x2_income') > 0) mult *= 2;
       if (getBoostRemainingSec('super_1m') > 0) mult *= 2.5;
       return mult;
@@ -3844,6 +4093,7 @@
       setText('hubTabWheel', t.hubTabWheel);
       setText('hubTabAch', t.hubTabAch);
       setText('hubTabSecret', t.hubTabSecret);
+      setText('hubTabFriends', t.hubTabFriends);
 
       setText('lbModalTitle', t.lbTitle);
       setText('lbTabCoins', t.lbTabCoins);
@@ -4569,7 +4819,8 @@
         'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
         'agenttap_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
         'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
-        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count'
+        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count',
+        'agenttap_invited_friends', 'agenttap_rewarded_refs'
       ];
       keysToRemove.forEach(k => localStorage.removeItem(k));
 
@@ -4603,6 +4854,8 @@
       wheelSpinsCount = 0;
       wheelRotation = 0;
       lastWheelSpinTs = 0;
+      invitedFriendsList = [];
+      rewardedReferralIds = [];
       dailyQuestStats = { date: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, claimed: [] };
       weeklyQuestStats = { week: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, ads: 0, claimed: [] };
       secretCycleStats = { cycleStart: 0, activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, promos: 0, skinsBought: 0, prestiges: 0, claimed: [] };
@@ -4766,6 +5019,8 @@
       localStorage.setItem('agenttap_daily_quests', JSON.stringify(dailyQuestStats));
       localStorage.setItem('agenttap_weekly_quests', JSON.stringify(weeklyQuestStats));
       localStorage.setItem('agenttap_secret_cycle', JSON.stringify(secretCycleStats));
+      localStorage.setItem('agenttap_invited_friends', JSON.stringify(invitedFriendsList));
+      localStorage.setItem('agenttap_rewarded_refs', JSON.stringify(rewardedReferralIds));
 
       syncTelegramCloudBackup();
       pushProgressToFirebase();
@@ -5563,6 +5818,81 @@
             showToast(t.secretToast(fmtNum(m.reward)));
           });
         });
+        return;
+      }
+
+      if (currentHubTab === 'friends') {
+        hubModalTitleEl.textContent = t.hubFriendsTitle;
+        const myLink = getMyReferralLink();
+        const bonusPct = getRefBonusPct();
+        const maxPct = REF_MAX_BONUS_FRIENDS * REF_BONUS_PCT_PER_FRIEND;
+
+        const friendsRows = invitedFriendsList.length === 0
+          ? `<div class="shop-info-desc" style="text-align:center;padding:12px 0;">${t.refEmptyList}</div>`
+          : invitedFriendsList.map((f, idx) => `
+              <div class="shop-card active-item">
+                <div>
+                  <div class="shop-info-title">🕵️ ${escapeHtml(f.name)}</div>
+                  <div class="shop-info-desc">#${idx + 1} • +${fmtNum(REF_INVITER_BONUS)} 💰 • +${REF_BONUS_PCT_PER_FRIEND}%</div>
+                </div>
+                <button class="action-pill-btn equipped" disabled>${t.refFriendRewarded}</button>
+              </div>
+            `).join('');
+
+        hubContentEl.innerHTML = `
+          <div class="ref-card">
+            <div class="ref-stats-grid">
+              <div class="ref-stat-box">
+                <div class="ref-stat-val">${invitedFriendsList.length}</div>
+                <div class="ref-stat-lbl">${t.refInvitedCount}</div>
+              </div>
+              <div class="ref-stat-box">
+                <div class="ref-stat-val">+${bonusPct}%</div>
+                <div class="ref-stat-lbl">${t.refIncomeBonus}</div>
+              </div>
+            </div>
+            <div class="shop-info-desc" style="margin-bottom:8px;color:#e2e8f0;line-height:1.4;">
+              ${t.refRulesDesc(fmtNum(REF_INVITEE_BONUS), fmtNum(REF_INVITER_BONUS), REF_BONUS_PCT_PER_FRIEND, maxPct)}
+            </div>
+            <div class="shop-info-desc" style="margin-bottom:4px;">${t.refLinkLabel}</div>
+            <div class="ref-link-box" id="refLinkText">${escapeHtml(myLink)}</div>
+            <div class="modal-actions" style="margin-bottom:6px;">
+              <button class="modal-btn modal-cancel" id="refCopyBtn">${t.refCopyLink}</button>
+              <button class="modal-btn modal-submit" id="refShareBtn">${t.refShareInviteBtn}</button>
+            </div>
+            <button class="btn-secondary" id="refCheckBtn">${refCheckInFlight ? t.refChecking : t.refCheckBtn}</button>
+          </div>
+          <div class="item-list">${friendsRows}</div>
+        `;
+
+        const copyBtn = document.getElementById('refCopyBtn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(myLink);
+              showToast(t.refCopiedToast);
+            } catch (e) {
+              const ta = document.createElement('textarea');
+              ta.value = myLink;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+              showToast(t.refCopiedToast);
+            }
+          });
+        }
+
+        const refShareBtn = document.getElementById('refShareBtn');
+        if (refShareBtn) {
+          refShareBtn.addEventListener('click', shareReferralLink);
+        }
+
+        const checkBtn = document.getElementById('refCheckBtn');
+        if (checkBtn) {
+          checkBtn.disabled = refCheckInFlight;
+          checkBtn.addEventListener('click', () => checkReferralRewards(true));
+        }
       }
     }
 
@@ -5598,6 +5928,9 @@
       setActiveNav('navHubBtn');
       renderHubContent();
       hubModal.classList.add('open');
+      if (currentHubTab === 'friends') {
+        checkReferralRewards(false);
+      }
     });
 
     document.getElementById('navTopBtn').addEventListener('click', async () => {
@@ -5620,6 +5953,9 @@
         currentHubTab = btn.dataset.hubtab;
         document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
         renderHubContent();
+        if (currentHubTab === 'friends') {
+          checkReferralRewards(false);
+        }
       });
     });
 
@@ -5850,7 +6186,8 @@
 
     function handleTap(clientX, clientY) {
       const overdriveNow = isOverdriveActive();
-      const energyCostPerTap = overdriveNow ? 0.5 : 1;
+      const baseTapGain = getTapPower();
+      const energyCostPerTap = overdriveNow ? Math.max(1, Math.floor(baseTapGain * 0.5)) : baseTapGain;
 
       if (!INFINITE_ENERGY && energy < energyCostPerTap) {
         showToast(T().noEnergy);
@@ -5879,7 +6216,7 @@
       }
 
       const isCrit = overdriveNow || Math.random() < 0.08;
-      const gain = isCrit ? getTapPower() * 2 : getTapPower();
+      const gain = isCrit ? baseTapGain * 2 : baseTapGain;
 
       addCoins(gain);
       recordTapStat(1);
@@ -6058,15 +6395,7 @@
       if (e.key === 'Enter') applyPromoBtn.click();
     });
 
-    shareBtn.addEventListener('click', () => {
-      const shareText = T().shareText;
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(TG_CHANNEL_URL)}&text=${encodeURIComponent(shareText)}`;
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(shareUrl);
-      } else {
-        window.open(shareUrl, '_blank');
-      }
-    });
+    shareBtn.addEventListener('click', shareReferralLink);
 
     let lastTickMs = Date.now();
     let autosaveCounter = 0;
@@ -6140,6 +6469,8 @@
     applySkinsVisuals();
     applyGameSettings();
     restoreTelegramCloudBackup();
+    processIncomingReferral();
+    checkReferralRewards(false);
     checkOfflineEarnings();
     updateUI();
     pushProgressToFirebase(true);
