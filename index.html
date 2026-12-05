@@ -1676,6 +1676,8 @@
 
   <script>
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
+    const FIREBASE_PLAYER_ID = "guest_hc0eqt";
+    const FIREBASE_PLAYER_NAME = "Агент_OEQT";
 
     const MAX_DAILY_ADS = 3;
     const ADSGRAM_BLOCK_ID = "63569";
@@ -1863,7 +1865,6 @@
       if (!ac) return;
       const now = ac.currentTime;
 
-      // 1. Длинный мягкий раскат грома (1.35 сек)
       const rumbleDur = 1.35;
       const rumbleLen = Math.floor(ac.sampleRate * rumbleDur);
       const rumbleBuf = ac.createBuffer(1, rumbleLen, ac.sampleRate);
@@ -1897,7 +1898,6 @@
       rumbleGain.connect(ac.destination);
       rumbleSrc.start(now);
 
-      // 2. Мягкий удар разряда в самом начале (0.14 сек)
       const crackDur = 0.14;
       const crackLen = Math.floor(ac.sampleRate * crackDur);
       const crackBuf = ac.createBuffer(1, crackLen, ac.sampleRate);
@@ -1990,6 +1990,34 @@
 
     function getNormalizedFirebaseUrl() {
       return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
+    }
+
+    // Отправка прогресса игрока в Firebase Realtime Database
+    async function pushProgressToFirebase() {
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) return;
+
+      const rank = getRankByEarned(totalEarned);
+      const payload = {
+        id: FIREBASE_PLAYER_ID,
+        name: FIREBASE_PLAYER_NAME,
+        coins: Math.floor(Number(coins) || 0),
+        totalEarned: Math.floor(Number(totalEarned) || 0),
+        prestige: Math.floor(Number(prestigeCount) || 0),
+        mult: Number(getPrestigeMult(prestigeCount)),
+        rankName: rank ? rank.name : RANKS[0].name,
+        updatedAt: Date.now()
+      };
+
+      try {
+        await fetch(`${baseUrl}/players/${encodeURIComponent(FIREBASE_PLAYER_ID)}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch (err) {
+        console.warn('Firebase sync error:', err);
+      }
     }
 
     async function loadLeaderboardFromFirebase() {
@@ -2103,7 +2131,10 @@
 
       const refBtn = document.getElementById('refreshLbBtn');
       if (refBtn) {
-        refBtn.addEventListener('click', () => loadLeaderboardFromFirebase());
+        refBtn.addEventListener('click', async () => {
+          await pushProgressToFirebase();
+          await loadLeaderboardFromFirebase();
+        });
       }
     }
 
@@ -2900,6 +2931,8 @@
       localStorage.setItem('agenttap_wheel_spins', wheelSpinsCount);
       localStorage.setItem('agenttap_wheel_rot', wheelRotation);
       localStorage.setItem('agenttap_last_wheel_ts', lastWheelSpinTs);
+
+      pushProgressToFirebase();
     }
 
     function applySkinsVisuals() {
@@ -3739,10 +3772,11 @@
       hubModal.classList.add('open');
     });
 
-    document.getElementById('navTopBtn').addEventListener('click', () => {
+    document.getElementById('navTopBtn').addEventListener('click', async () => {
       setActiveNav(document.getElementById('navTopBtn'));
       leaderboardModal.classList.add('open');
-      loadLeaderboardFromFirebase();
+      await pushProgressToFirebase();
+      await loadLeaderboardFromFirebase();
     });
 
     document.querySelectorAll('.lb-tab-btn').forEach(tabBtn => {
