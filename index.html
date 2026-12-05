@@ -38,7 +38,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px 12px;
+      padding: 6px 10px 8px;
       overflow: hidden;
       position: relative;
       transition: background-color 0.4s ease;
@@ -74,7 +74,7 @@
       -webkit-backdrop-filter: none !important;
       background: #0b101d;
       box-shadow: none !important;
-      border-radius: 10px;
+      border-radius: 9px;
     }
     body.q-480p .agent-aura {
       opacity: 0.25;
@@ -116,14 +116,14 @@
       box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5), 0 0 14px rgba(56, 189, 248, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
     body.q-4k .agent-aura {
-      width: 214px;
-      height: 214px;
+      width: 194px;
+      height: 194px;
       opacity: 0.92;
       box-shadow: 0 0 55px var(--accent-glow), 0 0 95px var(--accent-glow);
     }
     body.q-4k .orbit-ring {
-      width: 216px;
-      height: 216px;
+      width: 198px;
+      height: 198px;
       border-width: 2px;
       opacity: 0.85;
       filter: drop-shadow(0 0 8px var(--accent));
@@ -187,21 +187,21 @@
       justify-content: space-between;
       position: relative;
       z-index: 2;
-      gap: 6px;
+      gap: 4px;
     }
 
     .toast {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 50%;
       transform: translate(-50%, -95px);
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid var(--accent);
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65), 0 0 15px var(--accent-glow);
       color: #f8fafc;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       z-index: 130;
       white-space: nowrap;
@@ -218,10 +218,10 @@
       backdrop-filter: blur(var(--ui-blur));
       -webkit-backdrop-filter: blur(var(--ui-blur));
       border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 9px 12px;
+      border-radius: 15px;
+      padding: 6px 10px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       transition: background-color 0.4s ease, border-color 0.4s ease;
     }
 
@@ -230,18 +230,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 4px;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
     }
 
     .rank-badge {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--accent);
       color: var(--accent);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.2px;
       cursor: pointer;
       white-space: nowrap;
       transition: color 0.3s ease, border-color 0.3s ease, transform 0.1s ease;
@@ -254,7 +254,7 @@
     .top-right-group {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .stats-pills {
@@ -265,9 +265,9 @@
 
     .stat-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
-      padding: 2.5px 5.5px;
+      padding: 2px 5px;
       border-radius: 999px;
       white-space: nowrap;
     }
@@ -291,13 +291,13 @@
     }
 
     .settings-icon-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
       border: 1px solid rgba(255, 255, 255, 0.18);
       background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
-      font-size: 13px;
+      font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -311,12 +311,13 @@
 
     .balance-box {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 32px;
+      font-size: 26px;
       font-weight: 800;
+      line-height: 1.1;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       background: linear-gradient(180deg, #ffffff 25%, #e2e8f0 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -329,21 +330,21 @@
 
     .coin-icon {
       -webkit-text-fill-color: initial;
-      font-size: 26px;
+      font-size: 21px;
       filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.5));
     }
 
     .rank-progress-wrap {
-      margin-top: 5px;
+      margin-top: 3px;
     }
 
     .rank-progress-info {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 3px;
+      margin-bottom: 2px;
     }
 
     .rank-progress-info span:last-child {
@@ -352,7 +353,7 @@
 
     .rank-bar-bg {
       width: 100%;
-      height: 5px;
+      height: 4px;
       background: rgba(15, 23, 42, 0.9);
       border-radius: 999px;
       overflow: hidden;
@@ -368,7 +369,7 @@
 
     .active-boosts-bar {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       flex-wrap: wrap;
       justify-content: center;
       min-height: 0;
@@ -376,9 +377,9 @@
 
     .boost-chip {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid #f59e0b;
@@ -392,13 +393,13 @@
       justify-content: center;
       margin: 0;
       flex: 1;
-      min-height: 155px;
+      min-height: 140px;
     }
 
     .agent-aura {
       position: absolute;
-      width: 184px;
-      height: 184px;
+      width: 168px;
+      height: 168px;
       border-radius: 50%;
       background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
       opacity: 0.65;
@@ -414,16 +415,16 @@
     }
 
     .tap-stage.aura-gold .agent-aura {
-      width: 198px;
-      height: 198px;
+      width: 180px;
+      height: 180px;
       background: radial-gradient(circle, rgba(254, 240, 138, 0.95) 0%, rgba(245, 158, 11, 0.65) 48%, transparent 75%);
       box-shadow: 0 0 38px rgba(251, 191, 36, 0.8);
       opacity: 0.9;
     }
 
     .tap-stage.aura-neon .agent-aura {
-      width: 204px;
-      height: 204px;
+      width: 186px;
+      height: 186px;
       background: conic-gradient(from 0deg, #22d3ee, #a855f7, #ec4899, #22d3ee);
       -webkit-mask-image: radial-gradient(circle, transparent 42%, #000 62%, transparent 78%);
       mask-image: radial-gradient(circle, transparent 42%, #000 62%, transparent 78%);
@@ -444,8 +445,8 @@
 
     .orbit-ring {
       position: absolute;
-      width: 196px;
-      height: 196px;
+      width: 178px;
+      height: 178px;
       border-radius: 50%;
       border: 1.5px dashed var(--accent);
       opacity: 0.5;
@@ -456,8 +457,8 @@
     }
 
     .tap-btn {
-      width: 176px;
-      height: 176px;
+      width: 156px;
+      height: 156px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -493,15 +494,15 @@
 
     .agent-avatar-emoji {
       display: none;
-      width: 164px;
-      height: 164px;
+      width: 148px;
+      height: 148px;
       border-radius: 50%;
       border: 3px solid var(--accent);
       background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.18), rgba(15, 23, 42, 0.94));
       box-shadow: 0 0 28px var(--accent-glow);
       align-items: center;
       justify-content: center;
-      font-size: 76px;
+      font-size: 68px;
       pointer-events: none;
     }
 
@@ -541,7 +542,7 @@
     .floating-plus {
       position: fixed;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 21px;
+      font-size: 20px;
       font-weight: 800;
       color: #ffffff;
       text-shadow: 0 2px 12px var(--accent);
@@ -559,7 +560,7 @@
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .energy-card {
@@ -567,33 +568,35 @@
       backdrop-filter: blur(var(--ui-blur));
       -webkit-backdrop-filter: blur(var(--ui-blur));
       border: 1px solid var(--card-border);
-      padding: 7px 11px;
-      border-radius: 14px;
+      padding: 5px 9px;
+      border-radius: 11px;
     }
 
     .energy-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+      gap: 4px;
     }
 
     .energy-count { font-family: 'JetBrains Mono', monospace; }
 
     .energy-timer {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 9.5px;
       color: #4ade80;
       background: rgba(34, 197, 94, 0.14);
-      padding: 2px 7px;
-      border-radius: 8px;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     .energy-bar-bg {
       width: 100%;
-      height: 7px;
+      height: 5px;
       background: rgba(15, 23, 42, 0.9);
       border-radius: 999px;
       overflow: hidden;
@@ -615,8 +618,8 @@
 
     .upgrades-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
     }
 
     .upgrade-card {
@@ -624,13 +627,12 @@
       backdrop-filter: blur(var(--ui-blur));
       -webkit-backdrop-filter: blur(var(--ui-blur));
       border: 1px solid var(--card-border);
-      border-radius: 13px;
-      padding: 6px 5px;
+      border-radius: 10px;
+      padding: 4px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 5px;
-      text-align: center;
+      gap: 3px;
     }
 
     .upgrade-card.flash { animation: upgradePulse 0.45s ease; }
@@ -640,17 +642,31 @@
       100% { border-color: var(--card-border); box-shadow: none; }
     }
 
-    .upg-icon { font-size: 16px; line-height: 1.1; }
-    .upg-title { font-size: 10.5px; font-weight: 800; color: #f1f5f9; margin-top: 2px; }
-    .upg-meta { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #cbd5e1; margin-top: 1px; }
+    .upg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .upg-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .upg-icon { font-size: 13px; line-height: 1; flex-shrink: 0; }
+    .upg-title { font-size: 10px; font-weight: 800; color: #f1f5f9; white-space: nowrap; }
+    .upg-meta { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: #cbd5e1; white-space: nowrap; }
 
     .upg-btn {
       width: 100%;
-      padding: 6px 4px;
+      padding: 4px 4px;
       border: none;
-      border-radius: 8px;
+      border-radius: 7px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 800;
       color: #ffffff;
       background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -661,15 +677,15 @@
 
     .btn-ad {
       width: 100%;
-      padding: 9px 12px;
+      padding: 6.5px 10px;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       font-family: 'Rubik', sans-serif;
-      font-size: 12.5px;
+      font-size: 11px;
       font-weight: 800;
       color: #ffffff;
       background: linear-gradient(135deg, #f97316, #ea580c);
-      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.35);
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);
       cursor: pointer;
     }
 
@@ -678,15 +694,15 @@
     .bottom-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      gap: 4px;
     }
 
     .btn-secondary {
       width: 100%;
-      padding: 8px 8px;
-      border-radius: 11px;
+      padding: 6px 6px;
+      border-radius: 9px;
       font-family: 'Rubik', sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       color: #f1f5f9;
       background: rgba(15, 23, 42, 0.82);
@@ -700,29 +716,29 @@
     .nav-dock {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
+      gap: 4px;
       background: rgba(8, 13, 26, 0.90);
       backdrop-filter: blur(var(--ui-blur));
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 15px;
-      padding: 6px;
+      border-radius: 12px;
+      padding: 4px;
     }
 
     .nav-btn {
-      padding: 8px 6px;
+      padding: 5.5px 4px;
       border: none;
-      border-radius: 10px;
+      border-radius: 8px;
       background: rgba(255, 255, 255, 0.04);
       color: #cbd5e1;
       font-family: 'Rubik', sans-serif;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 3px;
     }
 
     .nav-btn.active {
@@ -1103,26 +1119,49 @@
 
     .hub-tabs {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
       margin-bottom: 12px;
     }
 
     .hub-tab-btn {
-      padding: 7px 3px;
+      padding: 7px 2px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.05);
       color: #cbd5e1;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .hub-tab-btn.active {
       border-color: var(--accent);
       color: var(--accent);
       background: rgba(255, 255, 255, 0.12);
+    }
+
+    .quests-section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 4px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quest-reset-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     .ach-bar-bg {
@@ -1432,30 +1471,47 @@
 
       <div class="upgrades-grid">
         <div class="upgrade-card" id="tapCard">
-          <div>
-            <div class="upg-icon">👆</div>
-            <div class="upg-title">Мультитап</div>
-            <div class="upg-meta" id="tapLvlText">Ур. 0 • +1</div>
+          <div class="upg-top">
+            <div class="upg-left">
+              <span class="upg-icon">👆</span>
+              <span class="upg-title">Мультитап</span>
+            </div>
+            <span class="upg-meta" id="tapLvlText">Ур.0 • +1</span>
           </div>
-          <button class="upg-btn" id="upgradeTapBtn">100 💰</button>
+          <button class="upg-btn" id="upgradeTapBtn">80 💰</button>
         </div>
 
         <div class="upgrade-card" id="autoCard">
-          <div>
-            <div class="upg-icon">🤖</div>
-            <div class="upg-title">Автоклик</div>
-            <div class="upg-meta" id="autoLvlText">Ур. 0 • +1/с</div>
+          <div class="upg-top">
+            <div class="upg-left">
+              <span class="upg-icon">🤖</span>
+              <span class="upg-title">Автоклик</span>
+            </div>
+            <span class="upg-meta" id="autoLvlText">Ур.0 • +1/с</span>
           </div>
-          <button class="upg-btn" id="upgradeAutoBtn">150 💰</button>
+          <button class="upg-btn" id="upgradeAutoBtn">120 💰</button>
         </div>
 
         <div class="upgrade-card" id="energyCard">
-          <div>
-            <div class="upg-icon">🔋</div>
-            <div class="upg-title">Батарея</div>
-            <div class="upg-meta" id="energyLvlText">Ур. 0 • +50</div>
+          <div class="upg-top">
+            <div class="upg-left">
+              <span class="upg-icon">🔋</span>
+              <span class="upg-title">Батарея</span>
+            </div>
+            <span class="upg-meta" id="energyLvlText">Ур.0 • +50</span>
           </div>
-          <button class="upg-btn" id="upgradeEnergyBtn">200 💰</button>
+          <button class="upg-btn" id="upgradeEnergyBtn">140 💰</button>
+        </div>
+
+        <div class="upgrade-card" id="regenCard">
+          <div class="upg-top">
+            <div class="upg-left">
+              <span class="upg-icon">⚡</span>
+              <span class="upg-title">Реген/с</span>
+            </div>
+            <span class="upg-meta" id="regenLvlText">Ур.0 • 2→3/с</span>
+          </div>
+          <button class="upg-btn" id="upgradeRegenBtn">160 💰</button>
         </div>
       </div>
 
@@ -1626,7 +1682,7 @@
     </div>
   </div>
 
-  <!-- Модалка Шага 2: Бонус, Колесо, Ачивки, Секреты -->
+  <!-- Модалка Шага 2: Бонус, Задания, Колесо, Ачивки, Секреты -->
   <div class="modal-backdrop" id="hubModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -1635,6 +1691,7 @@
       </div>
       <div class="hub-tabs">
         <button class="hub-tab-btn active" data-hubtab="daily">📅 Бонус</button>
+        <button class="hub-tab-btn" data-hubtab="quests">📋 Задания</button>
         <button class="hub-tab-btn" data-hubtab="wheel">🎡 Колесо</button>
         <button class="hub-tab-btn" data-hubtab="ach">🏆 Ачивки</button>
         <button class="hub-tab-btn" data-hubtab="secret">🕵️ Секреты</button>
@@ -1683,12 +1740,14 @@
     const ADSGRAM_BLOCK_ID = "63569";
     const BASE_ENERGY = 500;
     const ENERGY_PER_LEVEL = 50;
-    const REGEN_PER_SEC = 2;
+    const BASE_REGEN_PER_SEC = 2;
+    const REGEN_PER_LEVEL = 1;
     const INFINITE_ENERGY = false;
     const LIGHTNING_EVERY_TAPS = 10;
     const WHEEL_COOLDOWN_MS = 3 * 60 * 60 * 1000;
     const OFFLINE_MAX_SEC = 3 * 60 * 60;
     const OFFLINE_RATE_FACTOR = 0.6;
+    const SECRET_CYCLE_MS = 3 * 24 * 60 * 60 * 1000;
 
     let gameSettings = Object.assign(
       { fps: 60, quality: '1080p', fx: true, sound: true, vibro: true, turboBackup: null },
@@ -1760,6 +1819,31 @@
       { day: 7, coins: 50000 }
     ];
 
+    const DAILY_QUEST_POOL = [
+      { id: "dq_taps_80", title: "Быстрая разминка", desc: "Сделать 80 тапов за сегодня", target: 80, reward: 2200, stat: "taps" },
+      { id: "dq_taps_180", title: "Ритм агента", desc: "Сделать 180 тапов за сегодня", target: 180, reward: 4000, stat: "taps" },
+      { id: "dq_taps_320", title: "Шквал нажатий", desc: "Сделать 320 тапов за сегодня", target: 320, reward: 6500, stat: "taps" },
+      { id: "dq_earn_8k", title: "Бюджет смены", desc: "Заработать 8 000 монет за сегодня", target: 8000, reward: 3500, stat: "earned" },
+      { id: "dq_earn_25k", title: "Золотой улов", desc: "Заработать 25 000 монет за сегодня", target: 25000, reward: 7500, stat: "earned" },
+      { id: "dq_earn_60k", title: "Крупная выручка", desc: "Заработать 60 000 монет за сегодня", target: 60000, reward: 14000, stat: "earned" },
+      { id: "dq_upg_3", title: "Тюнинг штаба", desc: "Купить 3 уровня прокачки за сегодня", target: 3, reward: 3200, stat: "upgrades" },
+      { id: "dq_upg_6", title: "Инженер дня", desc: "Купить 6 уровней прокачки за сегодня", target: 6, reward: 6000, stat: "upgrades" },
+      { id: "dq_boost_1", title: "Форсаж", desc: "Активировать 1 бустер за сегодня", target: 1, reward: 5500, stat: "boosts" },
+      { id: "dq_spin_1", title: "Испытать фортуну", desc: "Крутануть колесо удачи 1 раз за сегодня", target: 1, reward: 4500, stat: "spins" }
+    ];
+
+    const WEEKLY_QUEST_POOL = [
+      { id: "wq_taps_750", title: "Марафон кликов", desc: "Сделать 750 тапов за неделю", target: 750, reward: 14000, stat: "taps" },
+      { id: "wq_taps_1800", title: "Стальной палец", desc: "Сделать 1 800 тапов за неделю", target: 1800, reward: 28000, stat: "taps" },
+      { id: "wq_earn_80k", title: "Казначей недели", desc: "Заработать 80 000 монет за неделю", target: 80000, reward: 24000, stat: "earned" },
+      { id: "wq_earn_250k", title: "Олигарх штаба", desc: "Заработать 250 000 монет за неделю", target: 250000, reward: 55000, stat: "earned" },
+      { id: "wq_upg_18", title: "Главный механик", desc: "Купить 18 уровней прокачки за неделю", target: 18, reward: 19000, stat: "upgrades" },
+      { id: "wq_upg_35", title: "Полная модернизация", desc: "Купить 35 уровней прокачки за неделю", target: 35, reward: 38000, stat: "upgrades" },
+      { id: "wq_spin_4", title: "Охотник за удачей", desc: "Крутануть колесо удачи 4 раза за неделю", target: 4, reward: 22000, stat: "spins" },
+      { id: "wq_boost_4", title: "На максималках", desc: "Активировать 4 бустера за неделю", target: 4, reward: 26000, stat: "boosts" },
+      { id: "wq_ads_3", title: "Спонд-поддержка", desc: "Посмотреть 3 рекламы за неделю", target: 3, reward: 16000, stat: "ads" }
+    ];
+
     const WHEEL_SPIN_COST = 5000;
     const WHEEL_PRIZES = [
       { label: "+2 000 💰", color: "#1d4ed8", type: "coins", amount: 2000 },
@@ -1778,11 +1862,16 @@
       { id: "prestige_1", title: "Перерождённый", desc: "Совершить 1 перерождение", target: 1, reward: 25000, stat: "prestige" }
     ];
 
-    const SECRET_MISSIONS = [
-      { id: "sec_promo", title: "Шифр из эфира", desc: "Активировать хотя бы 1 промокод", reward: 7500, check: () => usedPromos.length > 0 },
-      { id: "sec_spin", title: "Испытатель удачи", desc: "Крутануть колесо удачи 3 раза", reward: 15000, check: () => wheelSpinsCount >= 3 },
-      { id: "sec_skin", title: "Мастер маскировки", desc: "Купить любой скин в магазине скинов", reward: 20000, check: () => ownedSkins.length > 4 },
-      { id: "sec_rich_taps", title: "Ночной рейд", desc: "Сделать 250 тапов и накопить 20 000 монет", reward: 18000, check: () => totalTaps >= 250 && coins >= 20000 }
+    const SECRET_MISSIONS_POOL = [
+      { id: "sec_promo", title: "Шифр из эфира", desc: "Активировать 1 промокод за цикл", reward: 7500, check: () => secretCycleStats.promos >= 1 },
+      { id: "sec_spin_2", title: "Испытатель удачи", desc: "Крутануть колесо удачи 2 раза за цикл", reward: 15000, check: () => secretCycleStats.spins >= 2 },
+      { id: "sec_skin_buy", title: "Мастер маскировки", desc: "Купить 1 новый скин за цикл", reward: 20000, check: () => secretCycleStats.skinsBought >= 1 },
+      { id: "sec_raid", title: "Ночной рейд", desc: "Сделать 250 тапов и заработать 25 000 💰 за цикл", reward: 18000, check: () => secretCycleStats.taps >= 250 && secretCycleStats.earned >= 25000 },
+      { id: "sec_taps_450", title: "Скрытый импульс", desc: "Сделать 450 тапов за цикл", reward: 16000, check: () => secretCycleStats.taps >= 450 },
+      { id: "sec_earned_70k", title: "Тайный счёт", desc: "Заработать 70 000 💰 за цикл", reward: 24000, check: () => secretCycleStats.earned >= 70000 },
+      { id: "sec_upg_10", title: "Конспиративный апгрейд", desc: "Купить 10 уровней прокачки за цикл", reward: 14000, check: () => secretCycleStats.upgrades >= 10 },
+      { id: "sec_boost_2", title: "Двойной форсаж", desc: "Активировать 2 бустера за цикл", reward: 17000, check: () => secretCycleStats.boosts >= 2 },
+      { id: "sec_prestige", title: "Новая личность", desc: "Совершить 1 перерождение за цикл", reward: 30000, check: () => secretCycleStats.prestiges >= 1 }
     ];
 
     /* ==================== ЗВУКОВОЙ ДВИЖОК (Web Audio API) ==================== */
@@ -1935,6 +2024,74 @@
 
     const AdController = window.Adsgram ? window.Adsgram.init({ blockId: ADSGRAM_BLOCK_ID }) : null;
 
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function getYesterdayKey() {
+      const d = new Date(Date.now() - 86400000);
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+
+    function getMondayWeekKey() {
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayOfWeek);
+      return `mon-${monday.getFullYear()}-${monday.getMonth() + 1}-${monday.getDate()}`;
+    }
+
+    function getSecretCycleStartMs() {
+      const now = new Date();
+      const dayStartMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+      const epochDay = Math.floor(dayStartMs / 86400000);
+      const cycleStartDay = epochDay - (epochDay % 3);
+      return cycleStartDay * 86400000;
+    }
+
+    function getMsUntilNextSecretCycle() {
+      return Math.max(0, (getSecretCycleStartMs() + SECRET_CYCLE_MS) - Date.now());
+    }
+
+    function getMsUntilNextMidnight() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+      return Math.max(0, nextMidnight.getTime() - now.getTime());
+    }
+
+    function getMsUntilNextMondayMidnight() {
+      const now = new Date();
+      const dayOfWeek = (now.getDay() + 6) % 7;
+      const daysToAdd = 7 - dayOfWeek;
+      const nextMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysToAdd, 0, 0, 0, 0);
+      return Math.max(0, nextMonday.getTime() - now.getTime());
+    }
+
+    function formatQuestCountdown(ms, includeDays = false) {
+      const totalSec = Math.ceil(ms / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const h = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      if (includeDays && days > 0) {
+        return `${days}д ${h}:${m}:${s}`;
+      }
+      const totalHours = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      return `${totalHours}:${m}:${s}`;
+    }
+
+    function pickRandomQuestIds(pool, count, excludeIds = []) {
+      let candidates = pool.filter(q => !excludeIds.includes(q.id));
+      if (candidates.length < count) {
+        candidates = [...pool];
+      }
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+      return candidates.slice(0, count).map(q => q.id);
+    }
+
     let coins = parseInt(localStorage.getItem('agenttap_coins')) || 0;
     let totalEarned = Math.max(coins, parseInt(localStorage.getItem('agenttap_total_earned')) || 0);
     let totalTaps = parseInt(localStorage.getItem('agenttap_total_taps')) || 0;
@@ -1942,6 +2099,7 @@
     let tapLevel = parseInt(localStorage.getItem('agenttap_tap_lvl')) || 0;
     let autoLevel = parseInt(localStorage.getItem('agenttap_auto')) || 0;
     let energyLevel = parseInt(localStorage.getItem('agenttap_energy_lvl')) || 0;
+    let regenLevel = parseInt(localStorage.getItem('agenttap_regen_lvl')) || 0;
     let prestigeCount = parseInt(localStorage.getItem('agenttap_prestige')) || 0;
     let usedPromos = JSON.parse(localStorage.getItem('agenttap_used_promos') || '[]');
     let lastSeenTs = parseInt(localStorage.getItem('agenttap_last_seen_ts')) || 0;
@@ -1954,7 +2112,6 @@
     let currentSkinTab = 'avatar';
 
     let claimedAchievements = JSON.parse(localStorage.getItem('agenttap_claimed_ach') || '[]');
-    let claimedSecrets = JSON.parse(localStorage.getItem('agenttap_claimed_secrets') || '[]');
     let dailyStreak = parseInt(localStorage.getItem('agenttap_daily_streak')) || 0;
     let lastDailyDate = localStorage.getItem('agenttap_last_daily_date') || '';
     let wheelSpinsCount = parseInt(localStorage.getItem('agenttap_wheel_spins')) || 0;
@@ -1963,6 +2120,70 @@
     let isSpinningWheel = false;
     let wheelSpinAnim = null;
     let currentHubTab = 'daily';
+
+    let dailyQuestStats = Object.assign(
+      { date: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, claimed: [] },
+      JSON.parse(localStorage.getItem('agenttap_daily_quests') || '{}')
+    );
+    let weeklyQuestStats = Object.assign(
+      { week: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, ads: 0, claimed: [] },
+      JSON.parse(localStorage.getItem('agenttap_weekly_quests') || '{}')
+    );
+    let secretCycleStats = Object.assign(
+      { cycleStart: 0, activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, promos: 0, skinsBought: 0, prestiges: 0, claimed: [] },
+      JSON.parse(localStorage.getItem('agenttap_secret_cycle') || '{}')
+    );
+
+    function refreshQuestPeriods() {
+      const todayKey = getTodayKey();
+      if (dailyQuestStats.date !== todayKey || !Array.isArray(dailyQuestStats.activeIds) || dailyQuestStats.activeIds.length === 0) {
+        const prevIds = Array.isArray(dailyQuestStats.activeIds) ? dailyQuestStats.activeIds : [];
+        dailyQuestStats = {
+          date: todayKey,
+          activeIds: pickRandomQuestIds(DAILY_QUEST_POOL, 3, prevIds),
+          taps: 0,
+          earned: 0,
+          upgrades: 0,
+          boosts: 0,
+          spins: 0,
+          claimed: []
+        };
+      }
+      const weekKey = getMondayWeekKey();
+      if (weeklyQuestStats.week !== weekKey || !Array.isArray(weeklyQuestStats.activeIds) || weeklyQuestStats.activeIds.length === 0) {
+        const prevWeekIds = Array.isArray(weeklyQuestStats.activeIds) ? weeklyQuestStats.activeIds : [];
+        weeklyQuestStats = {
+          week: weekKey,
+          activeIds: pickRandomQuestIds(WEEKLY_QUEST_POOL, 3, prevWeekIds),
+          taps: 0,
+          earned: 0,
+          upgrades: 0,
+          boosts: 0,
+          spins: 0,
+          ads: 0,
+          claimed: []
+        };
+      }
+      const cycleStart = getSecretCycleStartMs();
+      if (secretCycleStats.cycleStart !== cycleStart || !Array.isArray(secretCycleStats.activeIds) || secretCycleStats.activeIds.length === 0) {
+        const prevSecretIds = Array.isArray(secretCycleStats.activeIds) ? secretCycleStats.activeIds : [];
+        secretCycleStats = {
+          cycleStart,
+          activeIds: pickRandomQuestIds(SECRET_MISSIONS_POOL, 3, prevSecretIds),
+          taps: 0,
+          earned: 0,
+          upgrades: 0,
+          boosts: 0,
+          spins: 0,
+          promos: 0,
+          skinsBought: 0,
+          prestiges: 0,
+          claimed: []
+        };
+      }
+    }
+
+    refreshQuestPeriods();
 
     let currentLbTab = 'coins';
     let cachedPlayersList = [];
@@ -1992,7 +2213,6 @@
       return (FIREBASE_DB_URL || '').trim().replace(/\/+$/, '');
     }
 
-    // Отправка прогресса игрока в Firebase Realtime Database
     async function pushProgressToFirebase() {
       const baseUrl = getNormalizedFirebaseUrl();
       if (!baseUrl) return;
@@ -2151,22 +2371,20 @@
       return `${h}:${m}:${s}`;
     }
 
+    function formatMinutesSeconds(totalSec) {
+      const sec = Math.max(0, Math.ceil(totalSec));
+      const h = Math.floor(sec / 3600);
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+    }
+
     function formatOfflineDuration(sec) {
       const mins = Math.floor(sec / 60);
       if (mins < 60) return `${mins} мин`;
       const hrs = Math.floor(mins / 60);
       const remMins = mins % 60;
       return remMins > 0 ? `${hrs} ч ${remMins} мин` : `${hrs} ч`;
-    }
-
-    function getTodayKey() {
-      const d = new Date();
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-    }
-
-    function getYesterdayKey() {
-      const d = new Date(Date.now() - 86400000);
-      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
     }
 
     function canClaimDailyToday() {
@@ -2185,6 +2403,10 @@
 
     function getMaxEnergy() {
       return BASE_ENERGY + energyLevel * ENERGY_PER_LEVEL;
+    }
+
+    function getRegenPerSec() {
+      return BASE_REGEN_PER_SEC + regenLevel * REGEN_PER_LEVEL;
     }
 
     let energy = localStorage.getItem('agenttap_energy') !== null
@@ -2255,14 +2477,17 @@
     const tapLvlTextEl = document.getElementById('tapLvlText');
     const autoLvlTextEl = document.getElementById('autoLvlText');
     const energyLvlTextEl = document.getElementById('energyLvlText');
+    const regenLvlTextEl = document.getElementById('regenLvlText');
 
     const upgradeTapBtn = document.getElementById('upgradeTapBtn');
     const upgradeAutoBtn = document.getElementById('upgradeAutoBtn');
     const upgradeEnergyBtn = document.getElementById('upgradeEnergyBtn');
+    const upgradeRegenBtn = document.getElementById('upgradeRegenBtn');
 
     const tapCardEl = document.getElementById('tapCard');
     const autoCardEl = document.getElementById('autoCard');
     const energyCardEl = document.getElementById('energyCard');
+    const regenCardEl = document.getElementById('regenCard');
 
     const tapStageEl = document.getElementById('tapStage');
     const adBtn = document.getElementById('adBtn');
@@ -2899,15 +3124,73 @@
     }
 
     function addCoins(amount) {
+      if (amount <= 0) return;
+      refreshQuestPeriods();
       coins += amount;
       totalEarned += amount;
+      dailyQuestStats.earned += amount;
+      weeklyQuestStats.earned += amount;
+      secretCycleStats.earned += amount;
     }
 
-    function getTapCost() { return Math.floor(100 * Math.pow(1.7, tapLevel)); }
-    function getAutoCost() { return Math.floor(150 * Math.pow(1.6, autoLevel)); }
-    function getEnergyCost() { return Math.floor(200 * Math.pow(1.75, energyLevel)); }
+    function recordTapStat(count = 1) {
+      refreshQuestPeriods();
+      totalTaps += count;
+      dailyQuestStats.taps += count;
+      weeklyQuestStats.taps += count;
+      secretCycleStats.taps += count;
+    }
+
+    function recordUpgradeStat(count = 1) {
+      refreshQuestPeriods();
+      upgradesBought += count;
+      dailyQuestStats.upgrades += count;
+      weeklyQuestStats.upgrades += count;
+      secretCycleStats.upgrades += count;
+    }
+
+    function recordBoostStat(count = 1) {
+      refreshQuestPeriods();
+      dailyQuestStats.boosts += count;
+      weeklyQuestStats.boosts += count;
+      secretCycleStats.boosts += count;
+    }
+
+    function recordSpinStat(count = 1) {
+      refreshQuestPeriods();
+      wheelSpinsCount += count;
+      dailyQuestStats.spins += count;
+      weeklyQuestStats.spins += count;
+      secretCycleStats.spins += count;
+    }
+
+    function recordAdStat(count = 1) {
+      refreshQuestPeriods();
+      weeklyQuestStats.ads += count;
+    }
+
+    function recordPromoStat(count = 1) {
+      refreshQuestPeriods();
+      secretCycleStats.promos += count;
+    }
+
+    function recordSkinBuyStat(count = 1) {
+      refreshQuestPeriods();
+      secretCycleStats.skinsBought += count;
+    }
+
+    function recordPrestigeStat(count = 1) {
+      refreshQuestPeriods();
+      secretCycleStats.prestiges += count;
+    }
+
+    function getTapCost() { return Math.max(10, Math.round((80 * Math.pow(1.32, tapLevel) + tapLevel * 25) / 5) * 5); }
+    function getAutoCost() { return Math.max(10, Math.round((120 * Math.pow(1.30, autoLevel) + autoLevel * 35) / 5) * 5); }
+    function getEnergyCost() { return Math.max(10, Math.round((140 * Math.pow(1.28, energyLevel) + energyLevel * 30) / 5) * 5); }
+    function getRegenCost() { return Math.max(10, Math.round((160 * Math.pow(1.27, regenLevel) + regenLevel * 40) / 5) * 5); }
 
     function saveState() {
+      refreshQuestPeriods();
       const nowTs = Date.now();
       localStorage.setItem('agenttap_last_seen_ts', String(nowTs));
       localStorage.setItem('agenttap_coins', coins);
@@ -2918,6 +3201,7 @@
       localStorage.setItem('agenttap_tap_lvl', tapLevel);
       localStorage.setItem('agenttap_auto', autoLevel);
       localStorage.setItem('agenttap_energy_lvl', energyLevel);
+      localStorage.setItem('agenttap_regen_lvl', regenLevel);
       localStorage.setItem('agenttap_prestige', prestigeCount);
       localStorage.setItem('agenttap_boosts', JSON.stringify(activeBoosts));
       localStorage.setItem('agenttap_boost_buys', JSON.stringify(boosterBuyCounts));
@@ -2925,12 +3209,14 @@
       localStorage.setItem('agenttap_equipped_skins', JSON.stringify(equippedSkins));
 
       localStorage.setItem('agenttap_claimed_ach', JSON.stringify(claimedAchievements));
-      localStorage.setItem('agenttap_claimed_secrets', JSON.stringify(claimedSecrets));
       localStorage.setItem('agenttap_daily_streak', dailyStreak);
       localStorage.setItem('agenttap_last_daily_date', lastDailyDate);
       localStorage.setItem('agenttap_wheel_spins', wheelSpinsCount);
       localStorage.setItem('agenttap_wheel_rot', wheelRotation);
       localStorage.setItem('agenttap_last_wheel_ts', lastWheelSpinTs);
+      localStorage.setItem('agenttap_daily_quests', JSON.stringify(dailyQuestStats));
+      localStorage.setItem('agenttap_weekly_quests', JSON.stringify(weeklyQuestStats));
+      localStorage.setItem('agenttap_secret_cycle', JSON.stringify(secretCycleStats));
 
       pushProgressToFirebase();
     }
@@ -3073,6 +3359,7 @@
           boosterBuyCounts[b.id] = (boosterBuyCounts[b.id] || 0) + 1;
           const prevEnd = Math.max(Date.now(), activeBoosts[b.id] || 0);
           activeBoosts[b.id] = prevEnd + b.durationSec * 1000;
+          recordBoostStat(1);
           playUpgradeSound();
           saveState();
           updateUI();
@@ -3124,6 +3411,7 @@
           coins -= item.cost;
           if (!ownedSkins.includes(item.id)) ownedSkins.push(item.id);
           equippedSkins[currentSkinTab] = item.id;
+          recordSkinBuyStat(1);
           applySkinsVisuals();
           playUpgradeSound();
           saveState();
@@ -3172,8 +3460,10 @@
       tapLevel = 0;
       autoLevel = 0;
       energyLevel = 0;
+      regenLevel = 0;
       energy = BASE_ENERGY;
       clearAllBoosts();
+      recordPrestigeStat(1);
       playRewardSound();
       saveState();
       updateUI();
@@ -3189,6 +3479,7 @@
       tapLevel = 0;
       autoLevel = 0;
       energyLevel = 0;
+      regenLevel = 0;
       prestigeCount = 0;
       lastWheelSpinTs = 0;
       pendingOfflineReward = 0;
@@ -3209,6 +3500,66 @@
       if (ach.stat === 'upgradesBought') return upgradesBought;
       if (ach.stat === 'prestige') return prestigeCount;
       return 0;
+    }
+
+    function getActiveDailyQuests() {
+      refreshQuestPeriods();
+      return dailyQuestStats.activeIds
+        .map(id => DAILY_QUEST_POOL.find(q => q.id === id))
+        .filter(Boolean);
+    }
+
+    function getActiveWeeklyQuests() {
+      refreshQuestPeriods();
+      return weeklyQuestStats.activeIds
+        .map(id => WEEKLY_QUEST_POOL.find(q => q.id === id))
+        .filter(Boolean);
+    }
+
+    function getActiveSecretMissions() {
+      refreshQuestPeriods();
+      return secretCycleStats.activeIds
+        .map(id => SECRET_MISSIONS_POOL.find(m => m.id === id))
+        .filter(Boolean);
+    }
+
+    function getDailyQuestProgress(q) {
+      refreshQuestPeriods();
+      return dailyQuestStats[q.stat] || 0;
+    }
+
+    function getWeeklyQuestProgress(q) {
+      refreshQuestPeriods();
+      return weeklyQuestStats[q.stat] || 0;
+    }
+
+    function renderQuestCard(q, cur, isClaimed, attrName) {
+      const pct = Math.min(100, Math.floor((cur / q.target) * 100));
+      const canClaim = !isClaimed && cur >= q.target;
+
+      let btnHtml = '';
+      if (isClaimed) {
+        btnHtml = `<button class="action-pill-btn equipped" disabled>Забрано</button>`;
+      } else if (canClaim) {
+        btnHtml = `<button class="action-pill-btn" ${attrName}="${q.id}">+${q.reward.toLocaleString('ru-RU')} 💰</button>`;
+      } else {
+        btnHtml = `<button class="action-pill-btn" disabled>${cur.toLocaleString('ru-RU')}/${q.target.toLocaleString('ru-RU')}</button>`;
+      }
+
+      return `
+        <div class="shop-card ${isClaimed ? 'active-item' : ''}" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div class="shop-info-title">${q.title}</div>
+              <div class="shop-info-desc">${q.desc} • <span style="color:#fde047;">+${q.reward.toLocaleString('ru-RU')} 💰</span></div>
+            </div>
+            ${btnHtml}
+          </div>
+          <div class="ach-bar-bg">
+            <div class="ach-bar-fill" style="width:${pct}%;"></div>
+          </div>
+        </div>
+      `;
     }
 
     function updateWheelControlsUI() {
@@ -3276,8 +3627,10 @@
     }
 
     function renderHubContent() {
+      refreshQuestPeriods();
       const titles = {
         daily: '📅 Ежедневный бонус',
+        quests: '📋 Ежедневные и еженедельные задания',
         wheel: '🎡 Колесо удачи',
         ach: '🏆 Достижения',
         secret: '🕵️ Секретные миссии'
@@ -3332,6 +3685,66 @@
             showToast(`📅 День ${dailyStreak}: +${rewardObj.coins.toLocaleString('ru-RU')} 💰!`);
           });
         }
+      } else if (currentHubTab === 'quests') {
+        const activeDaily = getActiveDailyQuests();
+        const activeWeekly = getActiveWeeklyQuests();
+
+        const dailyResetStr = formatQuestCountdown(getMsUntilNextMidnight(), false);
+        const weeklyResetStr = formatQuestCountdown(getMsUntilNextMondayMidnight(), true);
+
+        const dailyHtml = activeDaily.map(q =>
+          renderQuestCard(q, getDailyQuestProgress(q), dailyQuestStats.claimed.includes(q.id), 'data-claimdailyq')
+        ).join('');
+
+        const weeklyHtml = activeWeekly.map(q =>
+          renderQuestCard(q, getWeeklyQuestProgress(q), weeklyQuestStats.claimed.includes(q.id), 'data-claimweeklyq')
+        ).join('');
+
+        hubContentEl.innerHTML = `
+          <div class="quests-section-title">
+            <span>☀️ Ежедневные (00:00)</span>
+            <span class="quest-reset-badge">⏳ ${dailyResetStr}</span>
+          </div>
+          <div class="item-list" style="margin-bottom:12px;">${dailyHtml}</div>
+
+          <div class="quests-section-title">
+            <span>📆 Еженедельные (Пн 00:00)</span>
+            <span class="quest-reset-badge">⏳ ${weeklyResetStr}</span>
+          </div>
+          <div class="item-list">${weeklyHtml}</div>
+        `;
+
+        hubContentEl.querySelectorAll('[data-claimdailyq]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            refreshQuestPeriods();
+            const q = DAILY_QUEST_POOL.find(x => x.id === btn.dataset.claimdailyq);
+            if (!q || dailyQuestStats.claimed.includes(q.id)) return;
+            if (getDailyQuestProgress(q) < q.target) return;
+            dailyQuestStats.claimed.push(q.id);
+            addCoins(q.reward);
+            playRewardSound();
+            saveState();
+            updateUI();
+            renderHubContent();
+            showToast(`☀️ Задание выполнено: +${q.reward.toLocaleString('ru-RU')} 💰!`);
+          });
+        });
+
+        hubContentEl.querySelectorAll('[data-claimweeklyq]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            refreshQuestPeriods();
+            const q = WEEKLY_QUEST_POOL.find(x => x.id === btn.dataset.claimweeklyq);
+            if (!q || weeklyQuestStats.claimed.includes(q.id)) return;
+            if (getWeeklyQuestProgress(q) < q.target) return;
+            weeklyQuestStats.claimed.push(q.id);
+            addCoins(q.reward);
+            playRewardSound();
+            saveState();
+            updateUI();
+            renderHubContent();
+            showToast(`📆 Недельное задание: +${q.reward.toLocaleString('ru-RU')} 💰!`);
+          });
+        });
       } else if (currentHubTab === 'wheel') {
         hubContentEl.innerHTML = `
           <div class="wheel-wrap ${isSpinningWheel ? 'spinning' : ''}" id="wheelWrap">
@@ -3360,7 +3773,7 @@
             if (coins < WHEEL_SPIN_COST) return;
 
             coins -= WHEEL_SPIN_COST;
-            wheelSpinsCount += 1;
+            recordSpinStat(1);
             lastWheelSpinTs = Date.now();
             isSpinningWheel = true;
             saveState();
@@ -3446,13 +3859,20 @@
           });
         });
       } else if (currentHubTab === 'secret') {
+        const activeSecrets = getActiveSecretMissions();
+        const secretResetStr = formatQuestCountdown(getMsUntilNextSecretCycle(), true);
+
         hubContentEl.innerHTML = `
+          <div class="quests-section-title">
+            <span>🕵️ Секретные миссии (раз в 3 дня)</span>
+            <span class="quest-reset-badge">⏳ ${secretResetStr}</span>
+          </div>
           <div class="secret-hint">
-            🕵️ Секретные миссии открываются за нестандартные действия и скрытые условия в игре.
+            Секреты обновляются каждые 3 дня в 00:00 — выпадают 3 новые задачи за текущий цикл.
           </div>
           <div class="item-list">
-        ` + SECRET_MISSIONS.map(m => {
-          const isClaimed = claimedSecrets.includes(m.id);
+        ` + activeSecrets.map(m => {
+          const isClaimed = secretCycleStats.claimed.includes(m.id);
           const unlocked = m.check();
           let btnHtml = '';
 
@@ -3468,7 +3888,7 @@
             <div class="shop-card ${isClaimed ? 'active-item' : ''}">
               <div>
                 <div class="shop-info-title">${unlocked || isClaimed ? m.title : '??? Секретное задание'}</div>
-                <div class="shop-info-desc">${unlocked || isClaimed ? m.desc : 'Выполни скрытое условие, чтобы раскрыть'}</div>
+                <div class="shop-info-desc">${unlocked || isClaimed ? m.desc : 'Выполни скрытое условие в этом цикле, чтобы раскрыть'}</div>
               </div>
               ${btnHtml}
             </div>
@@ -3477,9 +3897,10 @@
 
         hubContentEl.querySelectorAll('[data-claimsecret]').forEach(btn => {
           btn.addEventListener('click', () => {
-            const m = SECRET_MISSIONS.find(x => x.id === btn.dataset.claimsecret);
-            if (!m || claimedSecrets.includes(m.id) || !m.check()) return;
-            claimedSecrets.push(m.id);
+            refreshQuestPeriods();
+            const m = SECRET_MISSIONS_POOL.find(x => x.id === btn.dataset.claimsecret);
+            if (!m || secretCycleStats.claimed.includes(m.id) || !m.check()) return;
+            secretCycleStats.claimed.push(m.id);
             addCoins(m.reward);
             playRewardSound();
             saveState();
@@ -3495,6 +3916,7 @@
       adsUsedToday = getTodayAdsUsed();
       const adsLeft = Math.max(0, MAX_DAILY_ADS - adsUsedToday);
       const maxEn = getMaxEnergy();
+      const regenSec = getRegenPerSec();
       if (energy > maxEn) energy = maxEn;
 
       coinsEl.textContent = coins.toLocaleString('ru-RU');
@@ -3512,24 +3934,34 @@
         energyEl.textContent = energy;
         maxEnergyEl.textContent = maxEn;
         energyFillEl.style.width = `${Math.min(100, (energy / maxEn) * 100)}%`;
-        energyTimerEl.textContent = energy >= maxEn ? '✨ Максимум' : `⚡ +${REGEN_PER_SEC}/с`;
+        if (energy >= maxEn) {
+          energyTimerEl.textContent = `✨ Фулл (+${regenSec}/с)`;
+        } else {
+          const secLeft = Math.ceil((maxEn - energy) / regenSec);
+          energyTimerEl.textContent = `⚡ +${regenSec}/с • ${formatMinutesSeconds(secLeft)}`;
+        }
       }
 
       const tapCost = getTapCost();
       const autoCost = getAutoCost();
       const energyCost = getEnergyCost();
+      const regenCost = getRegenCost();
 
-      tapLvlTextEl.textContent = `Ур. ${tapLevel} • +1`;
+      tapLvlTextEl.textContent = `Ур.${tapLevel} • +1`;
       upgradeTapBtn.textContent = `${tapCost.toLocaleString('ru-RU')} 💰`;
       upgradeTapBtn.disabled = coins < tapCost;
 
-      autoLvlTextEl.textContent = `Ур. ${autoLevel} • +1/с`;
+      autoLvlTextEl.textContent = `Ур.${autoLevel} • +1/с`;
       upgradeAutoBtn.textContent = `${autoCost.toLocaleString('ru-RU')} 💰`;
       upgradeAutoBtn.disabled = coins < autoCost;
 
-      energyLvlTextEl.textContent = `Ур. ${energyLevel} • +50`;
+      energyLvlTextEl.textContent = `Ур.${energyLevel} • +50`;
       upgradeEnergyBtn.textContent = `${energyCost.toLocaleString('ru-RU')} 💰`;
       upgradeEnergyBtn.disabled = coins < energyCost;
+
+      regenLvlTextEl.textContent = `Ур.${regenLevel} • ${regenSec}→${regenSec + 1}/с`;
+      upgradeRegenBtn.textContent = `${regenCost.toLocaleString('ru-RU')} 💰`;
+      upgradeRegenBtn.disabled = coins < regenCost;
 
       adBtn.textContent = adsLeft > 0
         ? `📺 Реклама (${adsLeft}/${MAX_DAILY_ADS}): +500 💰 и полный ⚡`
@@ -3591,7 +4023,7 @@
         actualTap = Math.min(actualTap, energy);
         energy -= actualTap;
       }
-      totalTaps += 1;
+      recordTapStat(1);
       addCoins(actualTap);
       playTapSound();
 
@@ -3619,7 +4051,7 @@
       if (coins < cost) return;
       coins -= cost;
       tapLevel += 1;
-      upgradesBought += 1;
+      recordUpgradeStat(1);
       playUpgradeSound();
       tapCardEl.classList.remove('flash');
       void tapCardEl.offsetWidth;
@@ -3633,7 +4065,7 @@
       if (coins < cost) return;
       coins -= cost;
       autoLevel += 1;
-      upgradesBought += 1;
+      recordUpgradeStat(1);
       playUpgradeSound();
       autoCardEl.classList.remove('flash');
       void autoCardEl.offsetWidth;
@@ -3647,7 +4079,7 @@
       if (coins < cost) return;
       coins -= cost;
       energyLevel += 1;
-      upgradesBought += 1;
+      recordUpgradeStat(1);
       energy = Math.min(getMaxEnergy(), energy + ENERGY_PER_LEVEL);
       playUpgradeSound();
       energyCardEl.classList.remove('flash');
@@ -3655,6 +4087,21 @@
       energyCardEl.classList.add('flash');
       saveState();
       updateUI();
+    });
+
+    upgradeRegenBtn.addEventListener('click', () => {
+      const cost = getRegenCost();
+      if (coins < cost) return;
+      coins -= cost;
+      regenLevel += 1;
+      recordUpgradeStat(1);
+      playUpgradeSound();
+      regenCardEl.classList.remove('flash');
+      void regenCardEl.offsetWidth;
+      regenCardEl.classList.add('flash');
+      saveState();
+      updateUI();
+      showToast(`⚡ Реген энергии теперь +${getRegenPerSec()}/сек!`);
     });
 
     adBtn.addEventListener('click', () => {
@@ -3670,6 +4117,7 @@
         adsUsedToday = getTodayAdsUsed() + 1;
         localStorage.setItem('agenttap_ad_date', new Date().toDateString());
         localStorage.setItem('agenttap_ad_count', String(adsUsedToday));
+        recordAdStat(1);
         addCoins(500);
         energy = getMaxEnergy();
         playRewardSound();
@@ -3843,6 +4291,7 @@
       const bonus = PROMO_CODES[code];
       usedPromos.push(code);
       localStorage.setItem('agenttap_used_promos', JSON.stringify(usedPromos));
+      recordPromoStat(1);
       addCoins(bonus);
       playRewardSound();
       saveState();
@@ -3867,7 +4316,7 @@
         changed = true;
       }
       if (!INFINITE_ENERGY && energy < getMaxEnergy()) {
-        energy = Math.min(getMaxEnergy(), energy + REGEN_PER_SEC);
+        energy = Math.min(getMaxEnergy(), energy + getRegenPerSec());
         changed = true;
       }
       for (const id of Object.keys(activeBoosts)) {
@@ -3882,8 +4331,9 @@
       updateUI();
       if (boostsModal.classList.contains('open')) renderBoostsModal();
       if (prestigeModal.classList.contains('open')) renderPrestigeModal();
-      if (hubModal.classList.contains('open') && currentHubTab === 'wheel') {
-        updateWheelControlsUI();
+      if (hubModal.classList.contains('open')) {
+        if (currentHubTab === 'wheel') updateWheelControlsUI();
+        if (currentHubTab === 'quests' || currentHubTab === 'secret') renderHubContent();
       }
     }, 1000);
 
