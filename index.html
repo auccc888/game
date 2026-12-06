@@ -6688,7 +6688,27 @@
       } else {
         const displayEn = Math.floor(energy);
         energyEl.textContent = fmtNum(displayEn);
-        energyTimerEl.textContent = displayEn >= maxEn ? t.fullEnergy : `⚡ +${regenSec}/${t.sec}`;
+        if (displayEn >= maxEn) {
+          energyTimerEl.textContent = t.fullEnergy;
+        } else {
+          const secLeft = Math.max(1, Math.ceil((maxEn - energy) / Math.max(1, regenSec)));
+          let etaStr = '';
+          if (secLeft < 60) {
+            etaStr = `${secLeft}${t.sec}`;
+          } else if (secLeft < 3600) {
+            const m = Math.floor(secLeft / 60);
+            const s = secLeft % 60;
+            const mUnit = gameSettings.lang === 'en' ? 'm' : gameSettings.lang === 'ua' ? 'хв' : 'м';
+            etaStr = s > 0 ? `${m}${mUnit} ${s}${t.sec}` : `${m}${mUnit}`;
+          } else {
+            const h = Math.floor(secLeft / 3600);
+            const m = Math.floor((secLeft % 3600) / 60);
+            const hUnit = gameSettings.lang === 'en' ? 'h' : gameSettings.lang === 'ua' ? 'год' : 'ч';
+            const mUnit = gameSettings.lang === 'en' ? 'm' : gameSettings.lang === 'ua' ? 'хв' : 'м';
+            etaStr = m > 0 ? `${h}${hUnit} ${m}${mUnit}` : `${h}${hUnit}`;
+          }
+          energyTimerEl.textContent = `⚡ +${regenSec}/${t.sec} • ⏳ ~${etaStr}`;
+        }
         energyFillEl.style.width = `${Math.min(100, (energy / maxEn) * 100)}%`;
       }
 
@@ -6897,7 +6917,6 @@
       if (coins < cost) return;
       coins -= cost;
       energyLevel += 1;
-      energy = getMaxEnergy();
       recordUpgradeStat(1);
       flashCard(energyCardEl);
       playUpgradeSound();
