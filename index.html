@@ -41,7 +41,7 @@
       padding: 6px 10px 8px;
       overflow: hidden;
       position: relative;
-      transition: background-color 0.4s ease;
+      transition: background-color 0.45s ease;
     }
 
     body.compact-hints .setting-desc,
@@ -143,6 +143,20 @@
 
     /* ============================================================================ */
 
+    button {
+      transition:
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        background 0.22s ease,
+        border-color 0.22s ease,
+        color 0.22s ease,
+        box-shadow 0.22s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
     .bg-layer {
       position: fixed;
       inset: 0;
@@ -158,7 +172,7 @@
       object-position: center;
       filter: hue-rotate(var(--agent-hue)) brightness(0.74) contrast(1.08);
       transform: scale(1.02);
-      transition: filter 0.35s ease, transform 0.12s ease;
+      transition: filter 0.35s ease, transform 0.14s ease;
     }
 
     .bg-layer.pulse .bg-photo {
@@ -203,7 +217,8 @@
       position: fixed;
       top: 12px;
       left: 50%;
-      transform: translate(-50%, -95px);
+      transform: translate(-50%, -95px) scale(0.95);
+      opacity: 0;
       background: rgba(15, 23, 42, 0.96);
       border: 1px solid var(--accent);
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65), 0 0 15px var(--accent-glow);
@@ -214,12 +229,13 @@
       font-weight: 800;
       z-index: 130;
       white-space: nowrap;
-      transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       pointer-events: none;
     }
 
     .toast.show {
-      transform: translate(-50%, 0);
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
     }
 
     .header-card {
@@ -231,7 +247,7 @@
       padding: 6px 10px;
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: background-color 0.4s ease, border-color 0.4s ease;
+      transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
     }
 
     .top-row {
@@ -253,7 +269,7 @@
       letter-spacing: 0.2px;
       cursor: pointer;
       white-space: nowrap;
-      transition: color 0.3s ease, border-color 0.3s ease, transform 0.1s ease;
+      transition: color 0.3s ease, border-color 0.3s ease, transform 0.14s ease;
     }
 
     .rank-badge:active {
@@ -279,6 +295,7 @@
       padding: 2px 5px;
       border-radius: 999px;
       white-space: nowrap;
+      transition: transform 0.2s ease;
     }
 
     .pill-tap {
@@ -315,7 +332,7 @@
     }
 
     .settings-icon-btn:active {
-      transform: scale(0.9);
+      transform: scale(0.9) rotate(25deg);
     }
 
     .balance-box {
@@ -330,7 +347,7 @@
       background: linear-gradient(180deg, #ffffff 25%, #e2e8f0 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      transition: transform 0.1s ease;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
     }
 
     .balance-box.boosted {
@@ -379,7 +396,7 @@
       width: 0%;
       background: var(--accent);
       border-radius: 999px;
-      transition: width 0.3s ease, background-color 0.4s ease;
+      transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.4s ease;
     }
 
     .active-boosts-bar {
@@ -399,6 +416,7 @@
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid #f59e0b;
       color: #fde68a;
+      animation: panelFadeIn 0.25s ease;
     }
 
     /* ==================== КОМБО-ШКАЛА + OVERDRIVE ==================== */
@@ -410,7 +428,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
     }
 
     .combo-hud.overdrive {
@@ -426,6 +444,7 @@
       color: #7dd3fc;
       white-space: nowrap;
       min-width: 92px;
+      transition: color 0.25s ease;
     }
 
     .combo-hud.overdrive .combo-label {
@@ -451,7 +470,7 @@
       width: 0%;
       background: linear-gradient(90deg, #38bdf8, #facc15);
       border-radius: 999px;
-      transition: width 0.12s linear;
+      transition: width 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .combo-pct {
@@ -487,7 +506,12 @@
       cursor: pointer;
       z-index: 65;
       transform: translate(-50%, -50%);
-      animation: anomalyPulse 0.65s ease-in-out infinite alternate;
+      animation: anomalyAppear 0.25s ease-out, anomalyPulse 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes anomalyAppear {
+      from { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+      to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
     }
 
     @keyframes anomalyPulse {
@@ -523,7 +547,7 @@
       pointer-events: none;
       z-index: 1;
       animation: auraPulse 2.4s ease-in-out infinite alternate;
-      transition: background 0.35s ease, transform 0.12s ease, opacity 0.12s ease, box-shadow 0.35s ease;
+      transition: background 0.35s ease, transform 0.14s ease, opacity 0.14s ease, box-shadow 0.35s ease, width 0.35s ease, height 0.35s ease;
     }
 
     .tap-stage.tapping .agent-aura {
@@ -586,7 +610,7 @@
       position: relative;
       z-index: 3;
       padding: 0;
-      transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1);
+      transition: transform 0.09s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     .tap-btn:active {
@@ -687,6 +711,7 @@
       border: 1px solid var(--card-border);
       padding: 5px 9px;
       border-radius: 11px;
+      transition: background-color 0.4s ease, border-color 0.4s ease;
     }
 
     .energy-header {
@@ -709,6 +734,7 @@
       padding: 1.5px 6px;
       border-radius: 6px;
       white-space: nowrap;
+      transition: color 0.25s ease, background 0.25s ease;
     }
 
     .energy-bar-bg {
@@ -725,6 +751,7 @@
       background: linear-gradient(90deg, #0ea5e9, #38bdf8, #22c55e);
       background-size: 200% 100%;
       border-radius: 999px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       animation: barGlow 3s linear infinite;
     }
 
@@ -750,13 +777,14 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 3px;
+      transition: background-color 0.4s ease, border-color 0.3s ease, box-shadow 0.3s ease;
     }
 
     .upgrade-card.flash { animation: upgradePulse 0.45s ease; }
 
     @keyframes upgradePulse {
-      0% { border-color: #4ade80; box-shadow: 0 0 18px rgba(74, 222, 128, 0.5); }
-      100% { border-color: var(--card-border); box-shadow: none; }
+      0% { border-color: #4ade80; box-shadow: 0 0 18px rgba(74, 222, 128, 0.5); transform: scale(1.02); }
+      100% { border-color: var(--card-border); box-shadow: none; transform: scale(1); }
     }
 
     .upg-top {
@@ -872,6 +900,7 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       padding: 4px;
+      transition: background-color 0.4s ease, border-color 0.4s ease;
     }
 
     .nav-btn {
@@ -897,19 +926,28 @@
       border: 1px solid var(--card-border);
     }
 
+    /* ==================== ПЛАВНЫЕ МОДАЛКИ И ВКЛАДКИ ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(3, 6, 15, 0.86);
       backdrop-filter: blur(8px);
-      display: none;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 14px;
       z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
 
     .modal-box {
       width: 100%;
@@ -921,6 +959,23 @@
       border-radius: 20px;
       padding: 16px;
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, border-color 0.3s ease;
+    }
+
+    .modal-backdrop.open .modal-box {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-animate {
+      animation: panelFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .modal-head {
@@ -1127,6 +1182,11 @@
       text-transform: uppercase;
       outline: none;
       margin-bottom: 8px;
+      transition: border-color 0.2s ease;
+    }
+
+    .promo-input:focus {
+      border-color: var(--accent);
     }
 
     .promo-msg {
@@ -1169,6 +1229,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      transition: border-color 0.25s ease, background 0.25s ease;
     }
 
     .shop-card.active-item { border-color: #4ade80; }
@@ -1288,18 +1349,18 @@
 
     .hub-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 3px;
       margin-bottom: 12px;
     }
 
     .hub-tab-btn {
-      padding: 7px 4px;
+      padding: 7px 2px;
       border-radius: 9px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.05);
       color: #cbd5e1;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -1395,7 +1456,7 @@
       height: 100%;
       background: linear-gradient(90deg, #38bdf8, #4ade80);
       border-radius: 999px;
-      transition: width 0.25s ease;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .daily-grid {
@@ -1411,6 +1472,7 @@
       border-radius: 12px;
       padding: 9px;
       text-align: center;
+      transition: border-color 0.25s ease, opacity 0.25s ease, box-shadow 0.25s ease;
     }
 
     .daily-day-card.claimed {
@@ -1466,6 +1528,7 @@
       border: 3px solid var(--accent);
       box-shadow: 0 0 26px var(--accent-glow);
       will-change: transform;
+      transition: box-shadow 0.3s ease;
     }
 
     .wheel-wrap.spinning #wheelCanvas {
@@ -1548,6 +1611,11 @@
       font-size: 11.5px;
       font-weight: 700;
       outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .lb-nick-input:focus {
+      border-color: var(--accent);
     }
 
     .lb-status-bar {
@@ -1581,6 +1649,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      transition: border-color 0.25s ease, background 0.25s ease;
     }
 
     .lb-row.me-row {
@@ -1774,7 +1843,7 @@
 
       <div class="bottom-row">
         <button class="btn-secondary btn-promo" id="openPromoBtn">🎟 Промокод</button>
-        <button class="btn-secondary" id="shareBtn">📤 Поделиться</button>
+        <button class="btn-secondary" id="openFriendsBtn">👥 Друзья</button>
       </div>
 
       <div class="nav-dock">
@@ -1804,6 +1873,17 @@
         <button class="modal-btn modal-cancel" id="claimOfflineBtn">💰 Забрать</button>
         <button class="modal-btn modal-submit" id="claimOffline2xBtn" style="background:linear-gradient(135deg,#fde047,#f59e0b);color:#060913;">⭐ Забрать x2 (1 ⭐)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Модалка друзей и реферальной программы -->
+  <div class="modal-backdrop" id="friendsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="friendsModalTitle">👥 Друзья и рефералы</div>
+        <button class="modal-close-x" data-close="friendsModal">✕</button>
+      </div>
+      <div id="friendsContent"></div>
     </div>
   </div>
 
@@ -1996,7 +2076,7 @@
     </div>
   </div>
 
-  <!-- Модалка Шага 2: Бонус, Задания, Колесо, Ачивки, Секреты, Друзья -->
+  <!-- Модалка Шага 2: Бонус, Задания, Колесо, Ачивки, Секреты -->
   <div class="modal-backdrop" id="hubModal">
     <div class="modal-box">
       <div class="modal-head">
@@ -2009,7 +2089,6 @@
         <button class="hub-tab-btn" data-hubtab="wheel" id="hubTabWheel">🎡 Колесо</button>
         <button class="hub-tab-btn" data-hubtab="ach" id="hubTabAch">🏆 Ачивки</button>
         <button class="hub-tab-btn" data-hubtab="secret" id="hubTabSecret">🕵️ Секреты</button>
-        <button class="hub-tab-btn" data-hubtab="friends" id="hubTabFriends">👥 Друзья</button>
       </div>
       <div id="hubContent"></div>
     </div>
@@ -2224,7 +2303,7 @@
         on: 'ВКЛ',
         off: 'ВЫКЛ',
         promoBtn: '🎟 Промокод',
-        shareBtn: '📤 Поделиться',
+        friendsBtn: '👥 Друзья',
         navTap: '👆 Тап',
         navBoosts: '⚡ Буст',
         navSkins: '🎨 Скины',
@@ -2262,13 +2341,12 @@
         hubWheelTitle: '🎡 Колесо удачи',
         hubAchTitle: '🏆 Достижения',
         hubSecretTitle: '🕵️ Секретные миссии',
-        hubFriendsTitle: '👥 Друзья и рефералы',
+        friendsModalTitle: '👥 Друзья и рефералы',
         hubTabDaily: '📅 Бонус',
         hubTabQuests: '📋 Задания',
         hubTabWheel: '🎡 Колесо',
         hubTabAch: '🏆 Ачивки',
         hubTabSecret: '🕵️ Секреты',
-        hubTabFriends: '👥 Друзья',
         refWelcomeToast: (c) => `🎁 Бонус за вход по ссылке друга: +${c} 💰!`,
         refNewFriendsToast: (cnt, c) => `👥 Новые друзья (${cnt}): +${c} 💰!`,
         refNoNewRewards: 'Новых приглашённых друзей пока нет.',
@@ -2278,7 +2356,7 @@
         refLinkLabel: 'Твоя реферальная ссылка:',
         refCopyLink: '📋 Копировать',
         refCopiedToast: '📋 Реферальная ссылка скопирована!',
-        refShareInviteBtn: '📤 Пригласить друга',
+        refShareInviteBtn: '📤 Поделиться в Telegram',
         refCheckBtn: '🔄 Проверить награды',
         refChecking: '⏳ Проверка...',
         refEmptyList: 'Ты ещё никого не пригласил. Отправь ссылку друзьям!',
@@ -2455,7 +2533,7 @@
         on: 'УВІМК',
         off: 'ВИМК',
         promoBtn: '🎟 Промокод',
-        shareBtn: '📤 Поділитися',
+        friendsBtn: '👥 Друзі',
         navTap: '👆 Тап',
         navBoosts: '⚡ Буст',
         navSkins: '🎨 Скіни',
@@ -2493,13 +2571,12 @@
         hubWheelTitle: '🎡 Колесо удачі',
         hubAchTitle: '🏆 Досягнення',
         hubSecretTitle: '🕵️ Секретні місії',
-        hubFriendsTitle: '👥 Друзі та реферали',
+        friendsModalTitle: '👥 Друзі та реферали',
         hubTabDaily: '📅 Бонус',
         hubTabQuests: '📋 Завдання',
         hubTabWheel: '🎡 Колесо',
         hubTabAch: '🏆 Ачівки',
         hubTabSecret: '🕵️ Секрети',
-        hubTabFriends: '👥 Друзі',
         refWelcomeToast: (c) => `🎁 Бонус за вхід за посиланням друга: +${c} 💰!`,
         refNewFriendsToast: (cnt, c) => `👥 Нові друзі (${cnt}): +${c} 💰!`,
         refNoNewRewards: 'Нових запрошених друзів поки немає.',
@@ -2509,7 +2586,7 @@
         refLinkLabel: 'Твоє реферальне посилання:',
         refCopyLink: '📋 Копіювати',
         refCopiedToast: '📋 Реферальне посилання скопійовано!',
-        refShareInviteBtn: '📤 Запросити друга',
+        refShareInviteBtn: '📤 Поділитися в Telegram',
         refCheckBtn: '🔄 Перевірити нагороди',
         refChecking: '⏳ Перевірка...',
         refEmptyList: 'Ти ще нікого не запросив. Надішли посилання друзям!',
@@ -2583,7 +2660,7 @@
         offlineMaxNote: ' (макс. 3 год)',
         offlineSub: 'Нараховується за автоклік до 3 годин офлайну (ставка 60% від автодоходу/сек).',
         offlineClaim: '💰 Забрати',
-        offlineClaim2x: '⭐ Забрати x2 (1 ⭐)',
+        offlineClaim2x: '⭐ Забрать x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-дохід: +${c} 💰!`,
         shareText: 'Залітай у AgentTap за моїм посиланням та забирай +5 000 💰 на старт!',
         ranks: ['🕵️ Новачок', '🔍 Детектив', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
@@ -2686,7 +2763,7 @@
         on: 'ON',
         off: 'OFF',
         promoBtn: '🎟 Promo Code',
-        shareBtn: '📤 Share',
+        friendsBtn: '👥 Friends',
         navTap: '👆 Tap',
         navBoosts: '⚡ Boost',
         navSkins: '🎨 Skins',
@@ -2724,13 +2801,12 @@
         hubWheelTitle: '🎡 Lucky Wheel',
         hubAchTitle: '🏆 Achievements',
         hubSecretTitle: '🕵️ Secret Missions',
-        hubFriendsTitle: '👥 Friends & Referrals',
+        friendsModalTitle: '👥 Friends & Referrals',
         hubTabDaily: '📅 Bonus',
         hubTabQuests: '📋 Quests',
         hubTabWheel: '🎡 Wheel',
         hubTabAch: '🏆 Achiev.',
         hubTabSecret: '🕵️ Secrets',
-        hubTabFriends: '👥 Friends',
         refWelcomeToast: (c) => `🎁 Friend invite bonus: +${c} 💰!`,
         refNewFriendsToast: (cnt, c) => `👥 New friends (${cnt}): +${c} 💰!`,
         refNoNewRewards: 'No new invited friends yet.',
@@ -2740,7 +2816,7 @@
         refLinkLabel: 'Your referral link:',
         refCopyLink: '📋 Copy',
         refCopiedToast: '📋 Referral link copied!',
-        refShareInviteBtn: '📤 Invite a Friend',
+        refShareInviteBtn: '📤 Share in Telegram',
         refCheckBtn: '🔄 Check Rewards',
         refChecking: '⏳ Checking...',
         refEmptyList: 'No friends invited yet. Share your link!',
@@ -3521,6 +3597,85 @@
       }
     }
 
+    function renderFriendsModal() {
+      const t = T();
+      const friendsContentEl = document.getElementById('friendsContent');
+      if (!friendsContentEl) return;
+
+      const myLink = getMyReferralLink();
+      const bonusPct = getRefBonusPct();
+      const maxPct = REF_MAX_BONUS_FRIENDS * REF_BONUS_PCT_PER_FRIEND;
+
+      const friendsRows = invitedFriendsList.length === 0
+        ? `<div class="shop-info-desc" style="text-align:center;padding:12px 0;">${t.refEmptyList}</div>`
+        : invitedFriendsList.map((f, idx) => `
+            <div class="shop-card active-item">
+              <div>
+                <div class="shop-info-title">🕵️ ${escapeHtml(f.name)}</div>
+                <div class="shop-info-desc">#${idx + 1} • +${fmtNum(REF_INVITER_BONUS)} 💰 • +${REF_BONUS_PCT_PER_FRIEND}%</div>
+              </div>
+              <button class="action-pill-btn equipped" disabled>${t.refFriendRewarded}</button>
+            </div>
+          `).join('');
+
+      friendsContentEl.innerHTML = `
+        <div class="panel-animate">
+          <div class="ref-card">
+            <div class="ref-stats-grid">
+              <div class="ref-stat-box">
+                <div class="ref-stat-val">${invitedFriendsList.length}</div>
+                <div class="ref-stat-lbl">${t.refInvitedCount}</div>
+              </div>
+              <div class="ref-stat-box">
+                <div class="ref-stat-val">+${bonusPct}%</div>
+                <div class="ref-stat-lbl">${t.refIncomeBonus}</div>
+              </div>
+            </div>
+            <div class="shop-info-desc" style="margin-bottom:8px;color:#e2e8f0;line-height:1.4;">
+              ${t.refRulesDesc(fmtNum(REF_INVITEE_BONUS), fmtNum(REF_INVITER_BONUS), REF_BONUS_PCT_PER_FRIEND, maxPct)}
+            </div>
+            <div class="shop-info-desc" style="margin-bottom:4px;">${t.refLinkLabel}</div>
+            <div class="ref-link-box" id="refLinkText">${escapeHtml(myLink)}</div>
+            <div class="modal-actions" style="margin-bottom:6px;">
+              <button class="modal-btn modal-cancel" id="refCopyBtn">${t.refCopyLink}</button>
+              <button class="modal-btn modal-submit" id="refShareBtn">${t.refShareInviteBtn}</button>
+            </div>
+            <button class="btn-secondary" id="refCheckBtn">${refCheckInFlight ? t.refChecking : t.refCheckBtn}</button>
+          </div>
+          <div class="item-list">${friendsRows}</div>
+        </div>
+      `;
+
+      const copyBtn = document.getElementById('refCopyBtn');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(myLink);
+            showToast(t.refCopiedToast);
+          } catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = myLink;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(t.refCopiedToast);
+          }
+        });
+      }
+
+      const refShareBtn = document.getElementById('refShareBtn');
+      if (refShareBtn) {
+        refShareBtn.addEventListener('click', shareReferralLink);
+      }
+
+      const checkBtn = document.getElementById('refCheckBtn');
+      if (checkBtn) {
+        checkBtn.disabled = refCheckInFlight;
+        checkBtn.addEventListener('click', () => checkReferralRewards(true));
+      }
+    }
+
     async function processIncomingReferral() {
       let startParam = '';
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
@@ -3569,7 +3724,7 @@
       if (!baseUrl || refCheckInFlight) return;
 
       refCheckInFlight = true;
-      if (hubModal.classList.contains('open') && currentHubTab === 'friends') {
+      if (friendsModal.classList.contains('open')) {
         const checkBtn = document.getElementById('refCheckBtn');
         if (checkBtn) {
           checkBtn.disabled = true;
@@ -3620,14 +3775,14 @@
 
         saveState();
         updateUI();
-        if (hubModal.classList.contains('open') && currentHubTab === 'friends') {
-          renderHubContent();
+        if (friendsModal.classList.contains('open')) {
+          renderFriendsModal();
         }
       } catch (e) {
         if (showNoNewToast) showToast('⚠️ Firebase error');
       } finally {
         refCheckInFlight = false;
-        if (hubModal.classList.contains('open') && currentHubTab === 'friends') {
+        if (friendsModal.classList.contains('open')) {
           const checkBtn = document.getElementById('refCheckBtn');
           if (checkBtn) {
             checkBtn.disabled = false;
@@ -3970,16 +4125,18 @@
       }
 
       leaderboardContent.innerHTML = `
-        ${setupNoticeHtml}
-        <div class="lb-nick-box">
-          <input type="text" class="lb-nick-input" id="lbNickInput" value="${escapeHtml(playerIdentity.name)}" maxlength="20" placeholder="${escapeHtml(t.lbNickPlaceholder)}">
-          <button class="lb-refresh-btn" id="saveNickBtn">${t.lbSaveNick}</button>
+        <div class="panel-animate">
+          ${setupNoticeHtml}
+          <div class="lb-nick-box">
+            <input type="text" class="lb-nick-input" id="lbNickInput" value="${escapeHtml(playerIdentity.name)}" maxlength="20" placeholder="${escapeHtml(t.lbNickPlaceholder)}">
+            <button class="lb-refresh-btn" id="saveNickBtn">${t.lbSaveNick}</button>
+          </div>
+          <div class="lb-status-bar">
+            <span>${t.lbCount(sortedList.length)}</span>
+            <button class="lb-refresh-btn" id="refreshLbBtn">${t.lbRefresh}</button>
+          </div>
+          <div class="item-list">${rowsHtml}</div>
         </div>
-        <div class="lb-status-bar">
-          <span>${t.lbCount(sortedList.length)}</span>
-          <button class="lb-refresh-btn" id="refreshLbBtn">${t.lbRefresh}</button>
-        </div>
-        <div class="item-list">${rowsHtml}</div>
       `;
 
       const saveNickBtn = document.getElementById('saveNickBtn');
@@ -4176,9 +4333,10 @@
     const tapStageEl = document.getElementById('tapStage');
     const adBtn = document.getElementById('adBtn');
     const tapBtn = document.getElementById('tapBtn');
-    const shareBtn = document.getElementById('shareBtn');
+    const openFriendsBtn = document.getElementById('openFriendsBtn');
 
     const offlineModal = document.getElementById('offlineModal');
+    const friendsModal = document.getElementById('friendsModal');
     const settingsModal = document.getElementById('settingsModal');
     const promoModal = document.getElementById('promoModal');
     const boostsModal = document.getElementById('boostsModal');
@@ -4242,6 +4400,7 @@
       };
 
       setText('settingsModalTitle', t.settingsTitle);
+      setText('friendsModalTitle', t.friendsModalTitle);
       setText('turboTitle', t.turboTitle);
       setText('turboDesc', t.turboDesc);
       setText('langSettingTitle', t.langTitle);
@@ -4283,7 +4442,7 @@
       }
 
       setText('openPromoBtn', t.promoBtn);
-      setText('shareBtn', t.shareBtn);
+      setText('openFriendsBtn', t.friendsBtn);
       setText('navTapBtn', t.navTap);
       setText('navBoostsBtn', t.navBoosts);
       setText('navSkinsBtn', t.navSkins);
@@ -4310,7 +4469,6 @@
       setText('hubTabWheel', t.hubTabWheel);
       setText('hubTabAch', t.hubTabAch);
       setText('hubTabSecret', t.hubTabSecret);
-      setText('hubTabFriends', t.hubTabFriends);
 
       setText('lbModalTitle', t.lbTitle);
       setText('lbTabCoins', t.lbTabCoins);
@@ -4351,6 +4509,7 @@
       if (skinsModal.classList.contains('open')) renderSkinsModal();
       if (prestigeModal.classList.contains('open')) renderPrestigeModal();
       if (hubModal.classList.contains('open')) renderHubContent();
+      if (friendsModal.classList.contains('open')) renderFriendsModal();
       if (leaderboardModal.classList.contains('open')) renderLeaderboardContent();
     }
 
@@ -5389,7 +5548,7 @@
         const buys = boosterBuyCounts[b.id] || 0;
         const bInfo = t.boosters[b.id];
         return `
-          <div class="shop-card ${rem > 0 ? 'active-item' : ''}" data-boostcard="${b.id}">
+          <div class="shop-card panel-animate ${rem > 0 ? 'active-item' : ''}" data-boostcard="${b.id}">
             <div>
               <div class="shop-info-title">${bInfo.title} <span style="font-size:10px;color:#94a3b8;">(${t.boughtLbl} ${buys})</span></div>
               <div class="shop-info-desc">${bInfo.desc}</div>
@@ -5445,7 +5604,7 @@
           : '';
 
         return `
-          <div class="shop-card ${isEquipped ? 'active-item' : ''}">
+          <div class="shop-card panel-animate ${isEquipped ? 'active-item' : ''}">
             <div class="shop-left">
               ${thumbHtml}
               <div>
@@ -5796,13 +5955,15 @@
         }).join('');
 
         hubContentEl.innerHTML = `
-          <div class="shop-info-desc" style="margin-bottom:8px;text-align:center;">
-            ${t.streakLbl(effectiveStreak, streakShieldAvailable)}
+          <div class="panel-animate">
+            <div class="shop-info-desc" style="margin-bottom:8px;text-align:center;">
+              ${t.streakLbl(effectiveStreak, streakShieldAvailable)}
+            </div>
+            <div class="daily-grid">${cardsHtml}</div>
+            <button class="btn-prestige-do" id="claimDailyBtn" ${canClaim ? '' : 'disabled'}>
+              ${canClaim ? t.claimDailyBtn(activeDay) : t.dailyClaimedBtn}
+            </button>
           </div>
-          <div class="daily-grid">${cardsHtml}</div>
-          <button class="btn-prestige-do" id="claimDailyBtn" ${canClaim ? '' : 'disabled'}>
-            ${canClaim ? t.claimDailyBtn(activeDay) : t.dailyClaimedBtn}
-          </button>
         `;
 
         const claimDailyBtn = document.getElementById('claimDailyBtn');
@@ -5876,21 +6037,23 @@
         }).join('');
 
         hubContentEl.innerHTML = `
-          <div class="quests-section-title">
-            <span>${t.permQuestsHead}</span>
-            <span class="quest-reset-badge" style="color:#86efac;border-color:rgba(74,222,128,0.45);background:rgba(34,197,94,0.14);">♾️ ${t.permQuestsBadge}</span>
+          <div class="panel-animate">
+            <div class="quests-section-title">
+              <span>${t.permQuestsHead}</span>
+              <span class="quest-reset-badge" style="color:#86efac;border-color:rgba(74,222,128,0.45);background:rgba(34,197,94,0.14);">♾️ ${t.permQuestsBadge}</span>
+            </div>
+            <div class="item-list" style="margin-bottom:10px;">${permQuestHtml}</div>
+            <div class="quests-section-title">
+              <span>${t.dailyQuestsHead}</span>
+              <span class="quest-reset-badge" id="dailyResetTimer">⏳ ${dailyLeftStr}</span>
+            </div>
+            <div class="item-list" style="margin-bottom:10px;">${dailyHtml}</div>
+            <div class="quests-section-title">
+              <span>${t.weeklyQuestsHead}</span>
+              <span class="quest-reset-badge" id="weeklyResetTimer">⏳ ${weeklyLeftStr}</span>
+            </div>
+            <div class="item-list">${weeklyHtml}</div>
           </div>
-          <div class="item-list" style="margin-bottom:10px;">${permQuestHtml}</div>
-          <div class="quests-section-title">
-            <span>${t.dailyQuestsHead}</span>
-            <span class="quest-reset-badge" id="dailyResetTimer">⏳ ${dailyLeftStr}</span>
-          </div>
-          <div class="item-list" style="margin-bottom:10px;">${dailyHtml}</div>
-          <div class="quests-section-title">
-            <span>${t.weeklyQuestsHead}</span>
-            <span class="quest-reset-badge" id="weeklyResetTimer">⏳ ${weeklyLeftStr}</span>
-          </div>
-          <div class="item-list">${weeklyHtml}</div>
         `;
 
         const openSubBtn = document.getElementById('openSubChannelBtn');
@@ -5939,7 +6102,7 @@
         hubModalTitleEl.textContent = t.hubWheelTitle;
         const remMs = getWheelCooldownRemainingMs();
         hubContentEl.innerHTML = `
-          <div class="wheel-wrap ${isSpinningWheel ? 'spinning' : ''}" id="wheelWrap">
+          <div class="wheel-wrap panel-animate ${isSpinningWheel ? 'spinning' : ''}" id="wheelWrap">
             <div class="wheel-pointer">▼</div>
             <div class="wheel-stage">
               <canvas id="wheelCanvas" width="214" height="214"></canvas>
@@ -5998,7 +6161,7 @@
 
       if (currentHubTab === 'ach') {
         hubModalTitleEl.textContent = t.hubAchTitle;
-        hubContentEl.innerHTML = `<div class="item-list">` + ACHIEVEMENTS.map(ach => {
+        hubContentEl.innerHTML = `<div class="item-list panel-animate">` + ACHIEVEMENTS.map(ach => {
           const cur = getAchievementProgress(ach);
           const isClaimed = claimedAchievements.includes(ach.id);
           const canClaim = !isClaimed && cur >= ach.target;
@@ -6083,12 +6246,14 @@
         }).join('');
 
         hubContentEl.innerHTML = `
-          <div class="quests-section-title">
-            <span>${t.secretHead}</span>
-            <span class="quest-reset-badge" id="secretResetTimer">⏳ ${secretLeftStr}</span>
+          <div class="panel-animate">
+            <div class="quests-section-title">
+              <span>${t.secretHead}</span>
+              <span class="quest-reset-badge" id="secretResetTimer">⏳ ${secretLeftStr}</span>
+            </div>
+            <div class="secret-hint">${t.secretHint}</div>
+            <div class="item-list">${secretsHtml}</div>
           </div>
-          <div class="secret-hint">${t.secretHint}</div>
-          <div class="item-list">${secretsHtml}</div>
         `;
 
         hubContentEl.querySelectorAll('[data-claimsecret]').forEach(btn => {
@@ -6104,81 +6269,6 @@
             showToast(t.secretToast(fmtNum(m.reward)));
           });
         });
-        return;
-      }
-
-      if (currentHubTab === 'friends') {
-        hubModalTitleEl.textContent = t.hubFriendsTitle;
-        const myLink = getMyReferralLink();
-        const bonusPct = getRefBonusPct();
-        const maxPct = REF_MAX_BONUS_FRIENDS * REF_BONUS_PCT_PER_FRIEND;
-
-        const friendsRows = invitedFriendsList.length === 0
-          ? `<div class="shop-info-desc" style="text-align:center;padding:12px 0;">${t.refEmptyList}</div>`
-          : invitedFriendsList.map((f, idx) => `
-              <div class="shop-card active-item">
-                <div>
-                  <div class="shop-info-title">🕵️ ${escapeHtml(f.name)}</div>
-                  <div class="shop-info-desc">#${idx + 1} • +${fmtNum(REF_INVITER_BONUS)} 💰 • +${REF_BONUS_PCT_PER_FRIEND}%</div>
-                </div>
-                <button class="action-pill-btn equipped" disabled>${t.refFriendRewarded}</button>
-              </div>
-            `).join('');
-
-        hubContentEl.innerHTML = `
-          <div class="ref-card">
-            <div class="ref-stats-grid">
-              <div class="ref-stat-box">
-                <div class="ref-stat-val">${invitedFriendsList.length}</div>
-                <div class="ref-stat-lbl">${t.refInvitedCount}</div>
-              </div>
-              <div class="ref-stat-box">
-                <div class="ref-stat-val">+${bonusPct}%</div>
-                <div class="ref-stat-lbl">${t.refIncomeBonus}</div>
-              </div>
-            </div>
-            <div class="shop-info-desc" style="margin-bottom:8px;color:#e2e8f0;line-height:1.4;">
-              ${t.refRulesDesc(fmtNum(REF_INVITEE_BONUS), fmtNum(REF_INVITER_BONUS), REF_BONUS_PCT_PER_FRIEND, maxPct)}
-            </div>
-            <div class="shop-info-desc" style="margin-bottom:4px;">${t.refLinkLabel}</div>
-            <div class="ref-link-box" id="refLinkText">${escapeHtml(myLink)}</div>
-            <div class="modal-actions" style="margin-bottom:6px;">
-              <button class="modal-btn modal-cancel" id="refCopyBtn">${t.refCopyLink}</button>
-              <button class="modal-btn modal-submit" id="refShareBtn">${t.refShareInviteBtn}</button>
-            </div>
-            <button class="btn-secondary" id="refCheckBtn">${refCheckInFlight ? t.refChecking : t.refCheckBtn}</button>
-          </div>
-          <div class="item-list">${friendsRows}</div>
-        `;
-
-        const copyBtn = document.getElementById('refCopyBtn');
-        if (copyBtn) {
-          copyBtn.addEventListener('click', async () => {
-            try {
-              await navigator.clipboard.writeText(myLink);
-              showToast(t.refCopiedToast);
-            } catch (e) {
-              const ta = document.createElement('textarea');
-              ta.value = myLink;
-              document.body.appendChild(ta);
-              ta.select();
-              document.execCommand('copy');
-              ta.remove();
-              showToast(t.refCopiedToast);
-            }
-          });
-        }
-
-        const refShareBtn = document.getElementById('refShareBtn');
-        if (refShareBtn) {
-          refShareBtn.addEventListener('click', shareReferralLink);
-        }
-
-        const checkBtn = document.getElementById('refCheckBtn');
-        if (checkBtn) {
-          checkBtn.disabled = refCheckInFlight;
-          checkBtn.addEventListener('click', () => checkReferralRewards(true));
-        }
       }
     }
 
@@ -6214,9 +6304,7 @@
       setActiveNav('navHubBtn');
       renderHubContent();
       hubModal.classList.add('open');
-      if (currentHubTab === 'friends') {
-        checkReferralRewards(false);
-      } else if (currentHubTab === 'quests') {
+      if (currentHubTab === 'quests') {
         verifyChannelSubscriptionWatch();
       }
     });
@@ -6226,6 +6314,12 @@
       leaderboardModal.classList.add('open');
       await pushProgressToFirebase(true);
       await loadLeaderboardFromFirebase();
+    });
+
+    openFriendsBtn.addEventListener('click', () => {
+      renderFriendsModal();
+      friendsModal.classList.add('open');
+      checkReferralRewards(false);
     });
 
     document.querySelectorAll('.skin-tab-btn').forEach(btn => {
@@ -6241,9 +6335,7 @@
         currentHubTab = btn.dataset.hubtab;
         document.querySelectorAll('.hub-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
         renderHubContent();
-        if (currentHubTab === 'friends') {
-          checkReferralRewards(false);
-        } else if (currentHubTab === 'quests') {
+        if (currentHubTab === 'quests') {
           verifyChannelSubscriptionWatch();
         }
       });
@@ -6265,7 +6357,7 @@
       });
     });
 
-    [offlineModal, settingsModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, settingsModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
@@ -6684,8 +6776,6 @@
     promoInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') applyPromoBtn.click();
     });
-
-    shareBtn.addEventListener('click', shareReferralLink);
 
     let lastTickMs = Date.now();
     let autosaveCounter = 0;
