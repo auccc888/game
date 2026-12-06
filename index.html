@@ -3572,8 +3572,7 @@
     let currentHubTab = 'daily';
 
     /* ==================== ПОСТОЯННОЕ ЗАДАНИЕ ПОДПИСКИ НА КАНАЛ ==================== */
-   if (playerIdentity.name === '@Agentikss') localStorage.removeItem('agenttap_channel_sub_quest');
- let channelSubQuest = Object.assign(
+    let channelSubQuest = Object.assign(
       { claimed: false, claimedAt: 0, rolledBack: false, freeSpinUsed: false, freeSpinPrize: null },
       safeJsonParse(localStorage.getItem('agenttap_channel_sub_quest'), {})
     );
