@@ -2539,6 +2539,10 @@
         promoErrEmpty: 'Введи промокод',
         promoErrUsed: 'Уже активировано',
         promoErrInvalid: 'Неверный код',
+        promoX3Toast: '🎉 x3 к монетам на 3 часа!',
+        promoErrLimit: 'Лимит активаций исчерпан (20/20)',
+        promoChecking: '⏳ Проверка...',
+        promoNetErr: 'Ошибка сети, попробуй позже',
         offlineTitle: '🕵️ Агент работал в штабе',
         offlineAway: (t) => `Отсутствовал: ${t}`,
         offlineMaxNote: ' (макс. 3 ч)',
@@ -2781,6 +2785,10 @@
         promoErrEmpty: 'Введи промокод',
         promoErrUsed: 'Вже активовано',
         promoErrInvalid: 'Невірний код',
+        promoX3Toast: '🎉 x3 до монет на 3 години!',
+        promoErrLimit: 'Ліміт активацій вичерпано (20/20)',
+        promoChecking: '⏳ Перевірка...',
+        promoNetErr: 'Помилка мережі, спробуй пізніше',
         offlineTitle: '🕵️ Агент працював у штабі',
         offlineAway: (t) => `Відсутній: ${t}`,
         offlineMaxNote: ' (макс. 3 год)',
@@ -3023,6 +3031,10 @@
         promoErrEmpty: 'Enter a promo code',
         promoErrUsed: 'Already redeemed',
         promoErrInvalid: 'Invalid code',
+        promoX3Toast: '🎉 x3 coins for 3 hours!',
+        promoErrLimit: 'Promo limit reached (20/20)',
+        promoChecking: '⏳ Checking...',
+        promoNetErr: 'Network error, try again later',
         offlineTitle: '🕵️ Agent Worked at HQ',
         offlineAway: (t) => `Away for: ${t}`,
         offlineMaxNote: ' (max 3h)',
@@ -3093,7 +3105,8 @@
     const PROMO_CODES = {
       "AGENT2026": 500,
       "TIKTOK": 1000,
-      "SECRET777": 1500
+      "SECRET777": 1500,
+      "20PLAYERS": { boostId: "x3_income", sec: 3 * 3600, maxUses: 20 }
     };
 
     const RANKS = [
@@ -4411,12 +4424,13 @@
     }
 
     function hasAnyActiveBoost() {
-      return BOOSTERS.some(b => getBoostRemainingSec(b.id) > 0) || isOverdriveActive();
+      return BOOSTERS.some(b => getBoostRemainingSec(b.id) > 0) || getBoostRemainingSec('x3_income') > 0 || isOverdriveActive();
     }
 
     function getIncomeMultiplier() {
       let mult = getPrestigeMult(prestigeCount) * (1 + getRefBonusPct() / 100);
       if (getBoostRemainingSec('x2_income') > 0) mult *= 2;
+      if (getBoostRemainingSec('x3_income') > 0) mult *= 3;
       if (getBoostRemainingSec('super_1m') > 0) mult *= 2.5;
       return mult;
     }
@@ -5731,6 +5745,10 @@
           chips.push(`<span class="boost-chip">${bTitle}: ${rem}${t.sec}</span>`);
         }
       }
+      const x3IncRem = getBoostRemainingSec('x3_income');
+      if (x3IncRem > 0) {
+        chips.push(`<span class="boost-chip">🔥 x3 💰: ${formatDurationHHMMSS(x3IncRem * 1000)}</span>`);
+      }
       activeBoostsBarEl.innerHTML = chips.join('');
       balanceBoxEl.classList.toggle('boosted', hasAnyActiveBoost());
     }
@@ -6980,7 +6998,10 @@
       setTimeout(() => promoInput.focus(), 80);
     });
 
-    applyPromoBtn.addEventListener('click', () => {
+    let promoClaimInFlight = false;
+
+    applyPromoBtn.addEventListener('click', async () => {
+      if (promoClaimInFlight) return;
       const t = T();
       const code = promoInput.value.trim().toUpperCase();
       if (!code) {
@@ -6999,16 +7020,95 @@
         promoMsg.textContent = t.promoErrInvalid;
         return;
       }
+
+      if (typeof reward === 'object' && reward.maxUses) {
+        const baseUrl = getNormalizedFirebaseUrl();
+        if (!baseUrl) {
+          promoMsg.className = 'promo-msg err';
+          promoMsg.textContent = t.promoNetErr;
+          return;
+        }
+        promoClaimInFlight = true;
+        applyPromoBtn.disabled = true;
+        applyPromoBtn.textContent = t.promoChecking;
+
+        try {
+          playerIdentity = getOrCreatePlayerIdentity();
+          const listUrl = `${baseUrl}/promo_claims/${encodeURIComponent(code)}.json`;
+          const checkResp = await fetch(listUrl);
+          if (!checkResp.ok) throw new Error('HTTP ' + checkResp.status);
+          const existing = (await checkResp.json()) || {};
+
+          if (existing[playerIdentity.id]) {
+            if (!usedPromos.includes(code)) {
+              usedPromos.push(code);
+              localStorage.setItem('agenttap_used_promos', JSON.stringify(usedPromos));
+            }
+            promoMsg.className = 'promo-msg err';
+            promoMsg.textContent = t.promoErrUsed;
+            return;
+          }
+
+          if (Object.keys(existing).length >= reward.maxUses) {
+            promoMsg.className = 'promo-msg err';
+            promoMsg.textContent = t.promoErrLimit;
+            return;
+          }
+
+          const claimUrl = `${baseUrl}/promo_claims/${encodeURIComponent(code)}/${encodeURIComponent(playerIdentity.id)}.json`;
+          const putResp = await fetch(claimUrl, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: playerIdentity.id,
+              name: playerIdentity.name,
+              claimedAt: Date.now()
+            })
+          });
+          if (!putResp.ok) throw new Error('HTTP ' + putResp.status);
+
+          const verifyResp = await fetch(listUrl);
+          if (verifyResp.ok) {
+            const allClaims = (await verifyResp.json()) || {};
+            const sorted = Object.entries(allClaims)
+              .sort((a, b) => (Number(a[1]?.claimedAt) || 0) - (Number(b[1]?.claimedAt) || 0));
+            const myRank = sorted.findIndex(([k]) => k === playerIdentity.id);
+            if (myRank === -1 || myRank >= reward.maxUses) {
+              await fetch(claimUrl, { method: 'DELETE' }).catch(() => {});
+              promoMsg.className = 'promo-msg err';
+              promoMsg.textContent = t.promoErrLimit;
+              return;
+            }
+          }
+        } catch (err) {
+          promoMsg.className = 'promo-msg err';
+          promoMsg.textContent = t.promoNetErr;
+          return;
+        } finally {
+          promoClaimInFlight = false;
+          applyPromoBtn.disabled = false;
+          applyPromoBtn.textContent = T().promoClaim;
+        }
+      }
+
       usedPromos.push(code);
       localStorage.setItem('agenttap_used_promos', JSON.stringify(usedPromos));
-      addCoins(reward);
+      let toastMsg = '';
+      if (typeof reward === 'object' && reward.boostId) {
+        const prevEnd = Math.max(Date.now(), activeBoosts[reward.boostId] || 0);
+        activeBoosts[reward.boostId] = prevEnd + reward.sec * 1000;
+        toastMsg = t.promoX3Toast;
+      } else {
+        addCoins(reward);
+        toastMsg = `🎉 +${fmtNum(reward)} 💰!`;
+      }
       recordPromoStat(1);
       playRewardSound();
       if (gameSettings.vibro && tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       saveState();
       updateUI();
       promoModal.classList.remove('open');
-      showToast(`🎉 +${fmtNum(reward)} 💰!`);
+      showToast(toastMsg);
     });
 
     promoInput.addEventListener('keydown', (e) => {
