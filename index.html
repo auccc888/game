@@ -2315,6 +2315,7 @@
     let playerIdentity = getOrCreatePlayerIdentity();
 
     const MAX_DAILY_ADS = 3;
+    const AD_COOLDOWN_MS = 5 * 60 * 1000;
     const ADSGRAM_BLOCK_ID = "63569";
     const BASE_ENERGY = 500;
     const ENERGY_PER_LEVEL = 50;
@@ -2344,6 +2345,7 @@
         anomalyBoostToast: '🔥 Аномалия: x2 доход на 20 сек!',
         adBtnText: (left, max) => `📺 Реклама (${left}/${max}): +500 💰 и полный ⚡`,
         adBtnLimit: (max) => `📺 Лимит на сегодня (0/${max})`,
+        adBtnCooldown: (left, max, time) => `📺 Реклама (${left}/${max}) • ⏳ ${time}`,
         adLoading: '⏳ Загрузка рекламы...',
         adOpenTg: 'Открой игру внутри Telegram, чтобы посмотреть рекламу.',
         adIncomplete: 'Реклама не была досмотрена до конца.',
@@ -2590,6 +2592,7 @@
         anomalyBoostToast: '🔥 Аномалія: x2 дохід на 20 сек!',
         adBtnText: (left, max) => `📺 Реклама (${left}/${max}): +500 💰 і повний ⚡`,
         adBtnLimit: (max) => `📺 Ліміт на сьогодні (0/${max})`,
+        adBtnCooldown: (left, max, time) => `📺 Реклама (${left}/${max}) • ⏳ ${time}`,
         adLoading: '⏳ Завантаження реклами...',
         adOpenTg: 'Відкрий гру всередині Telegram, щоб переглянути рекламу.',
         adIncomplete: 'Реклама не була доглянута до кінця.',
@@ -2836,6 +2839,7 @@
         anomalyBoostToast: '🔥 Anomaly: x2 income for 20s!',
         adBtnText: (left, max) => `📺 Watch Ad (${left}/${max}): +500 💰 & Full ⚡`,
         adBtnLimit: (max) => `📺 Daily Limit Reached (0/${max})`,
+        adBtnCooldown: (left, max, time) => `📺 Ad (${left}/${max}) • ⏳ ${time}`,
         adLoading: '⏳ Loading ad...',
         adOpenTg: 'Open the game inside Telegram to watch ads.',
         adIncomplete: 'Ad was not watched completely.',
@@ -4415,6 +4419,10 @@
     }
 
     let adsUsedToday = getTodayAdsUsed();
+    let lastAdWatchTs = parseInt(localStorage.getItem('agenttap_last_ad_ts'), 10) || 0;
+    function getAdCooldownRemainingMs() {
+      return Math.max(0, AD_COOLDOWN_MS - (Date.now() - lastAdWatchTs));
+    }
     let currentRankIndex = -1;
     let previewRankOverride = -1;
 
@@ -5429,7 +5437,7 @@
         'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
         'agenttap_wheel_spins', 'agenttap_free_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
         'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
-        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count',
+        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts',
         'agenttap_invited_friends', 'agenttap_rewarded_refs', 'agenttap_channel_sub_quest'
       ];
       keysToRemove.forEach(k => localStorage.removeItem(k));
@@ -5449,6 +5457,7 @@
       autoIncomeCarry = 0;
       energy = BASE_ENERGY;
       adsUsedToday = 0;
+      lastAdWatchTs = 0;
       currentRankIndex = -1;
       previewRankOverride = -1;
       lightningTapCounter = 0;
@@ -6671,12 +6680,20 @@
     });
 
     function updateAdButton() {
+      if (adBtn.dataset.loading === '1') return;
       const t = T();
       adsUsedToday = getTodayAdsUsed();
       const left = Math.max(0, MAX_DAILY_ADS - adsUsedToday);
+      const remMs = getAdCooldownRemainingMs();
       if (left <= 0) {
         adBtn.disabled = true;
         adBtn.textContent = t.adBtnLimit(MAX_DAILY_ADS);
+      } else if (remMs > 0) {
+        const totalSec = Math.ceil(remMs / 1000);
+        const mm = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const ss = String(totalSec % 60).padStart(2, '0');
+        adBtn.disabled = true;
+        adBtn.textContent = t.adBtnCooldown(left, MAX_DAILY_ADS, `${mm}:${ss}`);
       } else {
         adBtn.disabled = false;
         adBtn.textContent = t.adBtnText(left, MAX_DAILY_ADS);
@@ -6960,7 +6977,7 @@
     adBtn.addEventListener('click', () => {
       const t = T();
       adsUsedToday = getTodayAdsUsed();
-      if (adsUsedToday >= MAX_DAILY_ADS) {
+      if (adsUsedToday >= MAX_DAILY_ADS || getAdCooldownRemainingMs() > 0) {
         updateAdButton();
         return;
       }
@@ -6970,12 +6987,16 @@
         return;
       }
 
+      adBtn.dataset.loading = '1';
       adBtn.disabled = true;
       adBtn.textContent = t.adLoading;
 
       AdController.show().then(() => {
+        delete adBtn.dataset.loading;
         adsUsedToday = getTodayAdsUsed() + 1;
         localStorage.setItem('agenttap_ad_count', String(adsUsedToday));
+        lastAdWatchTs = Date.now();
+        localStorage.setItem('agenttap_last_ad_ts', String(lastAdWatchTs));
         addCoins(500);
         energy = getMaxEnergy();
         recordAdStat(1);
@@ -6985,6 +7006,7 @@
         updateUI();
         showToast(T().adRewardToast);
       }).catch(() => {
+        delete adBtn.dataset.loading;
         updateAdButton();
         showToast(t.adIncomplete);
       });
