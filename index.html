@@ -824,6 +824,23 @@
 
     .btn-stars:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
 
+    .btn-free-spin {
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Rubik', sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      color: #052e16;
+      background: linear-gradient(135deg, #4ade80, #fde047);
+      box-shadow: 0 4px 16px rgba(74, 222, 128, 0.42);
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+
+    .btn-free-spin:disabled { opacity: 0.45; box-shadow: none; cursor: not-allowed; }
+
     .bottom-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2031,8 +2048,11 @@
 
   <script>
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
-    const STARS_API_URL = "https://super-fire-a4b8.maryan000274.workers.dev/create-star-invoice";
+    const WORKER_BASE_URL = "https://super-fire-a4b8.maryan000274.workers.dev";
+    const STARS_API_URL = `${WORKER_BASE_URL}/create-star-invoice`;
+    const CHECK_SUB_API_URL = `${WORKER_BASE_URL}/check-channel-sub`;
     const BOT_PLAY_URL = "https://t.me/AgentTap_bot/play";
+    const TG_CHANNEL_USERNAME = "@AgentTapChannel";
     const TG_CHANNEL_URL = "https://t.me/AgentTapChannel";
     const TG_SUPPORT_URL_RU = "https://t.me/AgentTapSupporBot";
     const TG_SUPPORT_URL_EN = "https://t.me/AgentTapSupportENbot";
@@ -2041,6 +2061,10 @@
     const REF_INVITER_BONUS = 10000;
     const REF_BONUS_PCT_PER_FRIEND = 5;
     const REF_MAX_BONUS_FRIENDS = 20;
+
+    const CHANNEL_SUB_REWARD_COINS = 10000;
+    const CHANNEL_SUB_BOOST_SEC = 120;
+    const CHANNEL_SUB_WATCH_MS = 30 * 24 * 60 * 60 * 1000;
 
     const HIDDEN_LEADERBOARD_PLAYERS = [
       "Владелец (Acode)",
@@ -2259,6 +2283,20 @@
         refChecking: '⏳ Проверка...',
         refEmptyList: 'Ты ещё никого не пригласил. Отправь ссылку друзьям!',
         refFriendRewarded: 'Награда получена',
+        permQuestsHead: '📌 Постоянные задания',
+        permQuestsBadge: 'Навсегда',
+        subQuestTitle: 'Подпишись на наш канал',
+        subQuestDesc: 'Награда: +10 000 💰 + x3 клик (2 мин) + 1 🎡 рулетка. При отписке в течение 30 дней награды откатываются!',
+        subQuestGoBtn: '📢 Канал',
+        subQuestCheckBtn: '✅ Проверить',
+        subQuestChecking: '⏳ Проверка...',
+        subQuestDoneBtn: '✅ Выполнено',
+        subQuestOpenTg: 'Открой игру внутри Telegram для проверки подписки.',
+        subQuestNotSub: '❌ Подписка на @AgentTapChannel не найдена!',
+        subQuestApiErr: '⚠️ Не удалось проверить подписку. Попробуй чуть позже.',
+        subQuestRewardToast: '🎉 +10 000 💰, x3 клик (2 мин) и +1 бесплатная рулетка!',
+        subQuestRollbackToast: '⚠️ Ты отписался от канала — все 3 награды откачены!',
+        wheelFreeSpinBtn: (n) => `🎁 Крутить БЕСПЛАТНО (${n})`,
         dayLbl: (d) => `День ${d}`,
         claimedLbl: '✅ Забрано',
         todayLbl: '🎁 Сегодня',
@@ -2476,6 +2514,20 @@
         refChecking: '⏳ Перевірка...',
         refEmptyList: 'Ти ще нікого не запросив. Надішли посилання друзям!',
         refFriendRewarded: 'Нагороду отримано',
+        permQuestsHead: '📌 Постійні завдання',
+        permQuestsBadge: 'Назавжди',
+        subQuestTitle: 'Підпишись на наш канал',
+        subQuestDesc: 'Нагорода: +10 000 💰 + x3 клік (2 хв) + 1 🎡 рулетка. При відписці протягом 30 днів нагороди відкочуються!',
+        subQuestGoBtn: '📢 Канал',
+        subQuestCheckBtn: '✅ Перевірити',
+        subQuestChecking: '⏳ Перевірка...',
+        subQuestDoneBtn: '✅ Виконано',
+        subQuestOpenTg: 'Відкрий гру всередині Telegram для перевірки підписки.',
+        subQuestNotSub: '❌ Підписка на @AgentTapChannel не знайдена!',
+        subQuestApiErr: '⚠️ Не вдалося перевірити підписку. Спробуй пізніше.',
+        subQuestRewardToast: '🎉 +10 000 💰, x3 клік (2 хв) і +1 безкоштовна рулетка!',
+        subQuestRollbackToast: '⚠️ Ти відписався від каналу — всі 3 нагороди відкочені!',
+        wheelFreeSpinBtn: (n) => `🎁 Крутити БЕЗКОШТОВНО (${n})`,
         dayLbl: (d) => `День ${d}`,
         claimedLbl: '✅ Забрано',
         todayLbl: '🎁 Сьогодні',
@@ -2693,6 +2745,20 @@
         refChecking: '⏳ Checking...',
         refEmptyList: 'No friends invited yet. Share your link!',
         refFriendRewarded: 'Reward claimed',
+        permQuestsHead: '📌 Permanent Quests',
+        permQuestsBadge: 'Forever',
+        subQuestTitle: 'Subscribe to our channel',
+        subQuestDesc: 'Reward: +10,000 💰 + x3 Tap (2m) + 1 🎡 Free Spin. Unsubscribing within 30 days rolls back all 3 rewards!',
+        subQuestGoBtn: '📢 Channel',
+        subQuestCheckBtn: '✅ Check',
+        subQuestChecking: '⏳ Checking...',
+        subQuestDoneBtn: '✅ Completed',
+        subQuestOpenTg: 'Open the game inside Telegram to verify subscription.',
+        subQuestNotSub: '❌ Subscription to @AgentTapChannel not found!',
+        subQuestApiErr: '⚠️ Could not verify subscription. Try again later.',
+        subQuestRewardToast: '🎉 +10,000 💰, x3 Tap (2m) & +1 Free Wheel Spin!',
+        subQuestRollbackToast: '⚠️ You left the channel — all 3 rewards were rolled back!',
+        wheelFreeSpinBtn: (n) => `🎁 Spin for FREE (${n})`,
         dayLbl: (d) => `Day ${d}`,
         claimedLbl: '✅ Claimed',
         todayLbl: '🎁 Today',
@@ -3270,11 +3336,161 @@
     let lastDailyDate = localStorage.getItem('agenttap_last_daily_date') || '';
     let streakShieldAvailable = localStorage.getItem('agenttap_streak_shield') !== '0';
     let wheelSpinsCount = parseInt(localStorage.getItem('agenttap_wheel_spins'), 10) || 0;
+    let freeWheelSpins = parseInt(localStorage.getItem('agenttap_free_wheel_spins'), 10) || 0;
     let wheelRotation = parseInt(localStorage.getItem('agenttap_wheel_rot'), 10) || 0;
     let lastWheelSpinTs = parseInt(localStorage.getItem('agenttap_last_wheel_ts'), 10) || 0;
     let isSpinningWheel = false;
     let wheelSpinAnim = null;
     let currentHubTab = 'daily';
+
+    /* ==================== ПОСТОЯННОЕ ЗАДАНИЕ ПОДПИСКИ НА КАНАЛ ==================== */
+    let channelSubQuest = Object.assign(
+      { claimed: false, claimedAt: 0, rolledBack: false, freeSpinUsed: false, freeSpinPrize: null },
+      safeJsonParse(localStorage.getItem('agenttap_channel_sub_quest'), {})
+    );
+    let subCheckInFlight = false;
+
+    async function fetchChannelSubscriptionStatus() {
+      playerIdentity = getOrCreatePlayerIdentity();
+      if (!playerIdentity.isTelegram || !String(playerIdentity.id).startsWith('tg_')) {
+        return { ok: false, notTelegram: true, subscribed: false };
+      }
+      try {
+        const resp = await fetch(CHECK_SUB_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: playerIdentity.id,
+            channel: TG_CHANNEL_USERNAME
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        return await resp.json();
+      } catch (e) {
+        return { ok: false, subscribed: false, error: 'Network error' };
+      }
+    }
+
+    function applyChannelSubRollback() {
+      coins = Math.max(0, coins - CHANNEL_SUB_REWARD_COINS);
+      totalEarned = Math.max(0, totalEarned - CHANNEL_SUB_REWARD_COINS);
+
+      const x3End = activeBoosts['x3_tap'] || 0;
+      if (x3End > Date.now()) {
+        const reduced = x3End - CHANNEL_SUB_BOOST_SEC * 1000;
+        if (reduced <= Date.now()) {
+          delete activeBoosts['x3_tap'];
+        } else {
+          activeBoosts['x3_tap'] = reduced;
+        }
+      }
+
+      if (freeWheelSpins > 0) {
+        freeWheelSpins = Math.max(0, freeWheelSpins - 1);
+      } else if (channelSubQuest.freeSpinUsed && channelSubQuest.freeSpinPrize) {
+        const p = channelSubQuest.freeSpinPrize;
+        if (p.type === 'coins' && p.amount > 0) {
+          coins = Math.max(0, coins - p.amount);
+          totalEarned = Math.max(0, totalEarned - p.amount);
+        } else if (p.type === 'boost' && p.boostId) {
+          const bEnd = activeBoosts[p.boostId] || 0;
+          if (bEnd > Date.now()) {
+            const bReduced = bEnd - (p.sec || 0) * 1000;
+            if (bReduced <= Date.now()) {
+              delete activeBoosts[p.boostId];
+            } else {
+              activeBoosts[p.boostId] = bReduced;
+            }
+          }
+        }
+      }
+
+      channelSubQuest.claimed = false;
+      channelSubQuest.claimedAt = 0;
+      channelSubQuest.rolledBack = true;
+      channelSubQuest.freeSpinUsed = false;
+      channelSubQuest.freeSpinPrize = null;
+
+      saveState();
+      updateUI();
+      if (hubModal.classList.contains('open') && currentHubTab === 'quests') {
+        renderHubContent();
+      }
+      showToast(T().subQuestRollbackToast);
+    }
+
+    async function verifyChannelSubscriptionWatch() {
+      if (!channelSubQuest.claimed || channelSubQuest.rolledBack) return;
+      if (Date.now() - channelSubQuest.claimedAt > CHANNEL_SUB_WATCH_MS) return;
+
+      const res = await fetchChannelSubscriptionStatus();
+      if (res && res.ok && res.subscribed === false) {
+        applyChannelSubRollback();
+      }
+    }
+
+    async function handleClaimChannelSubQuest() {
+      const t = T();
+      if (subCheckInFlight || channelSubQuest.claimed) return;
+      subCheckInFlight = true;
+      const btn = document.getElementById('checkChannelSubBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = t.subQuestChecking;
+      }
+
+      const res = await fetchChannelSubscriptionStatus();
+      subCheckInFlight = false;
+
+      if (res && res.notTelegram) {
+        showToast(t.subQuestOpenTg);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t.subQuestCheckBtn;
+        }
+        return;
+      }
+
+      if (!res || !res.ok) {
+        showToast(t.subQuestApiErr);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t.subQuestCheckBtn;
+        }
+        return;
+      }
+
+      if (!res.subscribed) {
+        showToast(t.subQuestNotSub);
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = t.subQuestCheckBtn;
+        }
+        return;
+      }
+
+      addCoins(CHANNEL_SUB_REWARD_COINS);
+      const prevX3End = Math.max(Date.now(), activeBoosts['x3_tap'] || 0);
+      activeBoosts['x3_tap'] = prevX3End + CHANNEL_SUB_BOOST_SEC * 1000;
+      freeWheelSpins += 1;
+
+      channelSubQuest = {
+        claimed: true,
+        claimedAt: Date.now(),
+        rolledBack: false,
+        freeSpinUsed: false,
+        freeSpinPrize: null
+      };
+
+      playRewardSound();
+      if (gameSettings.vibro && tg && tg.HapticFeedback) {
+        tg.HapticFeedback.notificationOccurred('success');
+      }
+      saveState();
+      updateUI();
+      renderHubContent();
+      showToast(t.subQuestRewardToast);
+    }
 
     /* ==================== РЕФЕРАЛЬНАЯ СИСТЕМА ==================== */
     let invitedFriendsList = safeJsonParse(localStorage.getItem('agenttap_invited_friends'), []);
@@ -4819,10 +5035,10 @@
         'agenttap_prestige', 'agenttap_boosts', 'agenttap_boost_buys',
         'agenttap_owned_skins', 'agenttap_equipped_skins', 'agenttap_claimed_ach',
         'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
-        'agenttap_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
+        'agenttap_wheel_spins', 'agenttap_free_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
         'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
         'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count',
-        'agenttap_invited_friends', 'agenttap_rewarded_refs'
+        'agenttap_invited_friends', 'agenttap_rewarded_refs', 'agenttap_channel_sub_quest'
       ];
       keysToRemove.forEach(k => localStorage.removeItem(k));
 
@@ -4854,10 +5070,12 @@
       lastDailyDate = '';
       streakShieldAvailable = true;
       wheelSpinsCount = 0;
+      freeWheelSpins = 0;
       wheelRotation = 0;
       lastWheelSpinTs = 0;
       invitedFriendsList = [];
       rewardedReferralIds = [];
+      channelSubQuest = { claimed: false, claimedAt: 0, rolledBack: false, freeSpinUsed: false, freeSpinPrize: null };
       dailyQuestStats = { date: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, claimed: [] };
       weeklyQuestStats = { week: '', activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, ads: 0, claimed: [] };
       secretCycleStats = { cycleStart: 0, activeIds: [], taps: 0, earned: 0, upgrades: 0, boosts: 0, spins: 0, promos: 0, skinsBought: 0, prestiges: 0, claimed: [] };
@@ -5016,6 +5234,7 @@
       localStorage.setItem('agenttap_last_daily_date', lastDailyDate);
       localStorage.setItem('agenttap_streak_shield', streakShieldAvailable ? '1' : '0');
       localStorage.setItem('agenttap_wheel_spins', String(wheelSpinsCount));
+      localStorage.setItem('agenttap_free_wheel_spins', String(freeWheelSpins));
       localStorage.setItem('agenttap_wheel_rot', String(wheelRotation));
       localStorage.setItem('agenttap_last_wheel_ts', String(lastWheelSpinTs));
       localStorage.setItem('agenttap_daily_quests', JSON.stringify(dailyQuestStats));
@@ -5023,6 +5242,7 @@
       localStorage.setItem('agenttap_secret_cycle', JSON.stringify(secretCycleStats));
       localStorage.setItem('agenttap_invited_friends', JSON.stringify(invitedFriendsList));
       localStorage.setItem('agenttap_rewarded_refs', JSON.stringify(rewardedReferralIds));
+      localStorage.setItem('agenttap_channel_sub_quest', JSON.stringify(channelSubQuest));
 
       syncTelegramCloudBackup();
       pushProgressToFirebase();
@@ -5408,9 +5628,15 @@
       `;
     }
 
-    function triggerWheelSpinExecution(isPaidStarSpin = false) {
+    function triggerWheelSpinExecution(spinMode = 'coins') {
       if (isSpinningWheel) return;
-      if (!isPaidStarSpin) {
+      const isPaidStarSpin = spinMode === 'star';
+      const isFreeChannelSpin = spinMode === 'free';
+
+      if (isFreeChannelSpin) {
+        if (freeWheelSpins <= 0) return;
+        freeWheelSpins -= 1;
+      } else if (!isPaidStarSpin) {
         if (getWheelCooldownRemainingMs() > 0) {
           showToast(T().wheelLimitToast);
           updateWheelControlsUI();
@@ -5451,6 +5677,12 @@
           playUpgradeSound();
           showToast(T().wheelWinBoost(T().wheelLabels[prizeIdx]));
         }
+
+        if (isFreeChannelSpin && channelSubQuest.claimed && !channelSubQuest.freeSpinUsed) {
+          channelSubQuest.freeSpinUsed = true;
+          channelSubQuest.freeSpinPrize = prize;
+        }
+
         isSpinningWheel = false;
         if (wrapEl) wrapEl.classList.remove('spinning');
         saveState();
@@ -5461,10 +5693,21 @@
 
     function updateWheelControlsUI() {
       const t = T();
+      const freeBtn = document.getElementById('spinWheelFreeBtn');
       const spinBtn = document.getElementById('spinWheelBtn');
       const starSpinBtn = document.getElementById('spinWheelAdBtn');
       const cdLabel = document.getElementById('wheelCooldownText');
       if (!spinBtn) return;
+
+      if (freeBtn) {
+        if (freeWheelSpins > 0) {
+          freeBtn.style.display = 'block';
+          freeBtn.disabled = isSpinningWheel;
+          freeBtn.textContent = isSpinningWheel ? t.wheelSpinning : t.wheelFreeSpinBtn(freeWheelSpins);
+        } else {
+          freeBtn.style.display = 'none';
+        }
+      }
 
       const remMs = getWheelCooldownRemainingMs();
       if (cdLabel) {
@@ -5602,6 +5845,24 @@
         const dailyLeftStr = formatQuestCountdown(getMsUntilNextMidnight(), false);
         const weeklyLeftStr = formatQuestCountdown(getMsUntilNextMondayMidnight(), true);
 
+        const isSubDone = Boolean(channelSubQuest.claimed);
+        const permQuestHtml = `
+          <div class="shop-card ${isSubDone ? 'active-item' : ''}" style="flex-direction:column;align-items:stretch;border-color:${isSubDone ? '#4ade80' : 'rgba(56,189,248,0.45)'};">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <div class="shop-info-title">📢 ${t.subQuestTitle}</div>
+                <div class="shop-info-desc">${t.subQuestDesc}</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;">
+              <button class="action-pill-btn" id="openSubChannelBtn" style="background:rgba(56,189,248,0.18);border:1px solid var(--accent);color:var(--accent);">${t.subQuestGoBtn}</button>
+              <button class="action-pill-btn ${isSubDone ? 'equipped' : ''}" id="checkChannelSubBtn" ${isSubDone || subCheckInFlight ? 'disabled' : ''}>
+                ${isSubDone ? t.subQuestDoneBtn : subCheckInFlight ? t.subQuestChecking : t.subQuestCheckBtn}
+              </button>
+            </div>
+          </div>
+        `;
+
         const dailyHtml = activeDaily.map(q => {
           const cur = getDailyQuestProgress(q);
           const isClaimed = dailyQuestStats.claimed.includes(q.id);
@@ -5616,6 +5877,11 @@
 
         hubContentEl.innerHTML = `
           <div class="quests-section-title">
+            <span>${t.permQuestsHead}</span>
+            <span class="quest-reset-badge" style="color:#86efac;border-color:rgba(74,222,128,0.45);background:rgba(34,197,94,0.14);">♾️ ${t.permQuestsBadge}</span>
+          </div>
+          <div class="item-list" style="margin-bottom:10px;">${permQuestHtml}</div>
+          <div class="quests-section-title">
             <span>${t.dailyQuestsHead}</span>
             <span class="quest-reset-badge" id="dailyResetTimer">⏳ ${dailyLeftStr}</span>
           </div>
@@ -5626,6 +5892,16 @@
           </div>
           <div class="item-list">${weeklyHtml}</div>
         `;
+
+        const openSubBtn = document.getElementById('openSubChannelBtn');
+        if (openSubBtn) {
+          openSubBtn.addEventListener('click', () => openExternalUrl(TG_CHANNEL_URL));
+        }
+
+        const checkSubBtn = document.getElementById('checkChannelSubBtn');
+        if (checkSubBtn && !isSubDone) {
+          checkSubBtn.addEventListener('click', handleClaimChannelSubQuest);
+        }
 
         hubContentEl.querySelectorAll('[data-claimdailyq]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -5672,6 +5948,9 @@
             <div class="wheel-cooldown-label" id="wheelCooldownText">
               ${remMs > 0 ? t.wheelNextSpin(formatDurationHHMMSS(remMs)) : t.wheelReady}
             </div>
+            <button class="btn-free-spin" id="spinWheelFreeBtn" style="display:${freeWheelSpins > 0 ? 'block' : 'none'};" ${isSpinningWheel ? 'disabled' : ''}>
+              ${isSpinningWheel ? t.wheelSpinning : t.wheelFreeSpinBtn(freeWheelSpins)}
+            </button>
             <button class="btn-prestige-do" id="spinWheelBtn" style="margin-bottom:4px;" ${isSpinningWheel || remMs > 0 || coins < WHEEL_SPIN_COST ? 'disabled' : ''}>
               ${isSpinningWheel ? t.wheelSpinning : remMs > 0 ? `⏳ ${formatDurationHHMMSS(remMs)}` : coins < WHEEL_SPIN_COST ? t.wheelNeed(fmtNum(WHEEL_SPIN_COST)) : t.wheelSpinBtn(fmtNum(WHEEL_SPIN_COST))}
             </button>
@@ -5683,9 +5962,14 @@
 
         drawWheelCanvas(wheelRotation);
 
+        const freeSpinBtn = document.getElementById('spinWheelFreeBtn');
+        if (freeSpinBtn) {
+          freeSpinBtn.addEventListener('click', () => triggerWheelSpinExecution('free'));
+        }
+
         const spinBtn = document.getElementById('spinWheelBtn');
         if (spinBtn) {
-          spinBtn.addEventListener('click', () => triggerWheelSpinExecution(false));
+          spinBtn.addEventListener('click', () => triggerWheelSpinExecution('coins'));
         }
 
         const starSpinBtn = document.getElementById('spinWheelAdBtn');
@@ -5699,7 +5983,7 @@
             payWithTelegramStars(
               'wheel_spin',
               () => {
-                triggerWheelSpinExecution(true);
+                triggerWheelSpinExecution('star');
               },
               () => {
                 delete starSpinBtn.dataset.inFlight;
@@ -5932,6 +6216,8 @@
       hubModal.classList.add('open');
       if (currentHubTab === 'friends') {
         checkReferralRewards(false);
+      } else if (currentHubTab === 'quests') {
+        verifyChannelSubscriptionWatch();
       }
     });
 
@@ -5957,6 +6243,8 @@
         renderHubContent();
         if (currentHubTab === 'friends') {
           checkReferralRewards(false);
+        } else if (currentHubTab === 'quests') {
+          verifyChannelSubscriptionWatch();
         }
       });
     });
@@ -6463,6 +6751,7 @@
       } else {
         lastTickMs = Date.now();
         checkOfflineEarnings();
+        verifyChannelSubscriptionWatch();
       }
     });
 
@@ -6473,6 +6762,7 @@
     restoreTelegramCloudBackup();
     processIncomingReferral();
     checkReferralRewards(false);
+    verifyChannelSubscriptionWatch();
     checkOfflineEarnings();
     updateUI();
     pushProgressToFirebase(true);
