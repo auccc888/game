@@ -50,6 +50,80 @@
       display: none !important;
     }
 
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .profile-id-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: rgba(6, 9, 19, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+
+    .profile-id-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #7dd3fc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: text;
+    }
+
+    .profile-copy-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      font-family: 'Rubik', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .profile-stat-item {
+      background: rgba(6, 9, 19, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 6px 8px;
+    }
+
+    .profile-stat-lbl {
+      font-size: 9.5px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+
+    .profile-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     /* ==================== КАЧЕСТВО ГРАФИКИ: 480p / 1080p / 4K ==================== */
 
     body.q-480p {
@@ -1996,6 +2070,18 @@
 
       <div class="setting-group">
         <div class="setting-label-row">
+          <span class="setting-title" id="motionSettingTitle">🎬 Плавные движения</span>
+          <span class="setting-badge" id="motionStatusBadge">ВКЛ</span>
+        </div>
+        <div class="seg-grid-2" id="motionSegGroup">
+          <button class="seg-btn active" data-motion="1" id="motionOnBtn">Вкл</button>
+          <button class="seg-btn" data-motion="0" id="motionOffBtn">Выкл</button>
+        </div>
+        <div class="setting-desc" id="motionSettingDesc">Плавное появление окон, вкладок, шкал и анимация кнопок.</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
           <span class="setting-title" id="hintsSettingTitle">💡 Компактные подсказки</span>
           <span class="setting-badge" id="hintsStatusBadge">ВЫКЛ</span>
         </div>
@@ -2018,13 +2104,25 @@
         <div class="setting-desc" id="linksSettingDesc">Новости обновлений, промокоды и связь по вопросам игры.</div>
       </div>
 
-      <div class="setting-group" style="margin-bottom:0;">
+      <div class="setting-group">
         <div class="setting-label-row">
           <span class="setting-title" id="localResetTitle">🗑️ Локальные данные</span>
           <span class="setting-badge" style="color:#f87171;" id="dangerBadge">ОПАСНО</span>
         </div>
         <button class="btn-danger-confirm" id="localResetConfirmBtn">Сбросить локальный прогресс</button>
         <div class="setting-desc" id="localResetDesc">Нажми дважды для полного сброса локального сохранения на этом устройстве.</div>
+      </div>
+
+      <div class="setting-group" style="margin-bottom:0;" id="settingsProfileGroup">
+        <div class="setting-label-row">
+          <span class="setting-title" id="profileSettingTitle">🪪 О профиле</span>
+          <span class="setting-badge" id="profileRoleBadge">АГЕНТ</span>
+        </div>
+        <div class="profile-id-row">
+          <span class="profile-id-text" id="profileIdText">ID: —</span>
+          <button class="profile-copy-btn" id="copyProfileIdBtn">📋 Копировать</button>
+        </div>
+        <div class="profile-stats-grid" id="profileStatsGrid"></div>
       </div>
     </div>
   </div>
@@ -2284,6 +2382,18 @@
         soundTitle: '🔊 Звуковые эффекты',
         soundDesc: 'Синтезатор звука: тапы, прокачки, награды и гром.',
         vibroTitle: '📳 Вибрация при тапах',
+        motionTitle: '🎬 Плавные движения',
+        motionDesc: 'Плавное появление окон, вкладок, шкал и анимация кнопок.',
+        profileTitle: '🪪 О профиле',
+        profileBadge: 'АГЕНТ',
+        profileCopy: '📋 Копировать',
+        profileCopied: '📋 ID профиля скопирован!',
+        profileNameLbl: 'Имя',
+        profileRankLbl: 'Ранг',
+        profilePrestigeLbl: 'Престиж',
+        profileTapsLbl: 'Тапов',
+        profileEarnedLbl: 'Заработано',
+        profileFriendsLbl: 'Друзья',
         hintsTitle: '💡 Компактные подсказки',
         hintsDesc: 'Убирает описания и телеметрию в меню настроек.',
         hintsHide: 'Скрыть',
@@ -2514,6 +2624,18 @@
         soundTitle: '🔊 Звукові ефекти',
         soundDesc: 'Синтезатор звуку: тапи, прокачки, нагороди та грім.',
         vibroTitle: '📳 Вібрація при тапах',
+        motionTitle: '🎬 Плавні рухи',
+        motionDesc: 'Плавна поява вікон, вкладок, шкал і анімація кнопок.',
+        profileTitle: '🪪 Про профіль',
+        profileBadge: 'АГЕНТ',
+        profileCopy: '📋 Копіювати',
+        profileCopied: '📋 ID профілю скопійовано!',
+        profileNameLbl: 'Ім’я',
+        profileRankLbl: 'Ранг',
+        profilePrestigeLbl: 'Престиж',
+        profileTapsLbl: 'Тапів',
+        profileEarnedLbl: 'Зароблено',
+        profileFriendsLbl: 'Друзі',
         hintsTitle: '💡 Компактні підказки',
         hintsDesc: 'Прибирає описи та телеметрію в меню налаштувань.',
         hintsHide: 'Сховати',
@@ -2744,6 +2866,18 @@
         soundTitle: '🔊 Sound Effects',
         soundDesc: 'Sound synth: taps, upgrades, rewards, and thunder.',
         vibroTitle: '📳 Tap Vibration',
+        motionTitle: '🎬 Smooth Motion',
+        motionDesc: 'Smooth modal, tab, progress bar, and button animations.',
+        profileTitle: '🪪 Profile',
+        profileBadge: 'AGENT',
+        profileCopy: '📋 Copy',
+        profileCopied: '📋 Profile ID copied!',
+        profileNameLbl: 'Name',
+        profileRankLbl: 'Rank',
+        profilePrestigeLbl: 'Prestige',
+        profileTapsLbl: 'Taps',
+        profileEarnedLbl: 'Earned',
+        profileFriendsLbl: 'Friends',
         hintsTitle: '💡 Compact Hints',
         hintsDesc: 'Hides descriptions and telemetry inside Settings.',
         hintsHide: 'Hide',
@@ -2942,6 +3076,7 @@
         lightning: true,
         sound: true,
         vibro: true,
+        smoothMotion: true,
         compactHints: false,
         turboBackup: null
       },
@@ -4415,6 +4550,13 @@
       setText('soundSettingTitle', t.soundTitle);
       setText('soundSettingDesc', t.soundDesc);
       setText('vibroSettingTitle', t.vibroTitle);
+      setText('motionSettingTitle', t.motionTitle);
+      setText('motionSettingDesc', t.motionDesc);
+      setText('motionOnBtn', t.btnOn);
+      setText('motionOffBtn', t.btnOff);
+      setText('profileSettingTitle', t.profileTitle);
+      setText('profileRoleBadge', t.profileBadge);
+      setText('copyProfileIdBtn', t.profileCopy);
       setText('hintsSettingTitle', t.hintsTitle);
       setText('hintsSettingDesc', t.hintsDesc);
       setText('hintsHideBtn', t.hintsHide);
@@ -4493,6 +4635,7 @@
       document.body.classList.remove('q-480p', 'q-1080p', 'q-4k');
       document.body.classList.add(`q-${gameSettings.quality}`);
       document.body.classList.toggle('compact-hints', Boolean(gameSettings.compactHints));
+      document.body.classList.toggle('reduce-motion', gameSettings.smoothMotion === false);
       if (!gameSettings.lightning) {
         activeLightning = null;
         bgLayerEl.classList.remove('lightning-flash');
@@ -4535,6 +4678,7 @@
       const lightBadge = document.getElementById('lightningStatusBadge');
       const soundBadge = document.getElementById('soundStatusBadge');
       const vibroBadge = document.getElementById('vibroStatusBadge');
+      const motionBadge = document.getElementById('motionStatusBadge');
       const hintsBadge = document.getElementById('hintsStatusBadge');
 
       if (turboBtn) {
@@ -4578,6 +4722,7 @@
       if (lightBadge) lightBadge.textContent = gameSettings.lightning ? t.on : t.off;
       if (soundBadge) soundBadge.textContent = gameSettings.sound ? t.on : t.off;
       if (vibroBadge) vibroBadge.textContent = gameSettings.vibro ? t.on : t.off;
+      if (motionBadge) motionBadge.textContent = gameSettings.smoothMotion !== false ? t.on : t.off;
       if (hintsBadge) hintsBadge.textContent = gameSettings.compactHints ? t.on : t.off;
 
       document.querySelectorAll('#langSegGroup .seg-btn').forEach(b => {
@@ -4601,9 +4746,53 @@
       document.querySelectorAll('#vibroSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.vibro === '1') === gameSettings.vibro);
       });
+      document.querySelectorAll('#motionSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.motion === '1') === (gameSettings.smoothMotion !== false));
+      });
       document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.hints === '1') === Boolean(gameSettings.compactHints));
       });
+      renderSettingsProfile();
+    }
+
+    function renderSettingsProfile() {
+      const t = T();
+      playerIdentity = getOrCreatePlayerIdentity();
+      const idEl = document.getElementById('profileIdText');
+      const gridEl = document.getElementById('profileStatsGrid');
+      if (idEl) {
+        idEl.textContent = `ID: ${playerIdentity.id}`;
+      }
+      if (!gridEl) return;
+      const rIdx = getRankIdxByEarned(totalEarned);
+      const mult = getPrestigeMult(prestigeCount);
+      const refPct = getRefBonusPct();
+      gridEl.innerHTML = `
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileNameLbl}</div>
+          <div class="profile-stat-val">${escapeHtml(playerIdentity.name)}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileRankLbl}</div>
+          <div class="profile-stat-val">${escapeHtml(getRankName(rIdx))}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profilePrestigeLbl}</div>
+          <div class="profile-stat-val">💎 ${prestigeCount} (x${mult})</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileTapsLbl}</div>
+          <div class="profile-stat-val">👆 ${fmtNum(totalTaps)}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileEarnedLbl}</div>
+          <div class="profile-stat-val">💰 ${fmtNum(totalEarned)}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileFriendsLbl}</div>
+          <div class="profile-stat-val">👥 ${invitedFriendsList.length} (+${refPct}%)</div>
+        </div>
+      `;
     }
 
     function resizeFxCanvas() {
@@ -4802,7 +4991,7 @@
 
       const is480 = gameSettings.quality === '480p';
       const orbitRingEl = document.querySelector('.orbit-ring');
-      if (orbitRingEl && !is480) {
+      if (orbitRingEl && !is480 && gameSettings.smoothMotion !== false) {
         orbitAngleDeg = (orbitAngleDeg + (isOverdriveActive() ? 75 : 22) * (delta / 1000)) % 360;
         orbitRingEl.style.transform = `rotate(${orbitAngleDeg.toFixed(2)}deg)`;
       }
@@ -5154,6 +5343,30 @@
         applyGameSettings();
         showToast(`📳 ${gameSettings.vibro ? T().on : T().off}`);
       });
+    });
+
+    document.querySelectorAll('#motionSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.smoothMotion = btn.dataset.motion === '1';
+        saveSettings();
+        applyGameSettings();
+        showToast(`🎬 ${gameSettings.smoothMotion ? T().on : T().off}`);
+      });
+    });
+
+    document.getElementById('copyProfileIdBtn').addEventListener('click', async () => {
+      playerIdentity = getOrCreatePlayerIdentity();
+      try {
+        await navigator.clipboard.writeText(playerIdentity.id);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = playerIdentity.id;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(T().profileCopied);
     });
 
     document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(btn => {
