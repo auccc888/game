@@ -2246,7 +2246,11 @@
     const HIDDEN_LEADERBOARD_PLAYERS = [
       "Владелец (Acode)",
       "@Agentikss",
-      "Агент_OEQT"
+      "Агент_OEQT",
+      "Agent_QEB9",
+      "Agent_HS15",
+      "Agent_39N1",
+      "Agent_LM1V"
     ];
 
     function safeJsonParse(raw, fallback) {
@@ -4132,6 +4136,8 @@
 
       playerIdentity = getOrCreatePlayerIdentity();
       if (isHiddenPlayer(playerIdentity)) return;
+      if (totalEarned <= 0 && prestigeCount <= 0) return;
+      if (!playerIdentity.isTelegram && totalEarned < 50 && prestigeCount <= 0) return;
 
       lastFirebasePushTs = now;
       const rankIdx = getRankIdxByEarned(totalEarned);
@@ -4193,7 +4199,7 @@
               rankIdx: rIdx,
               updatedAt: Number(val.updatedAt) || 0
             };
-            if (!isHiddenPlayer(entry)) {
+            if (!isHiddenPlayer(entry) && (entry.totalEarned > 0 || entry.prestige > 0)) {
               list.push(entry);
             }
           }
