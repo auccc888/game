@@ -2033,8 +2033,9 @@
     const FIREBASE_DB_URL = "https://agenttap-9600c-default-rtdb.europe-west1.firebasedatabase.app";
     const STARS_API_URL = "https://super-fire-a4b8.maryan000274.workers.dev/create-star-invoice";
     const BOT_PLAY_URL = "https://t.me/AgentTap_bot/play";
-    const TG_CHANNEL_URL = "https://t.me/AgentTap_bot";
-    const TG_SUPPORT_URL = "https://t.me/AgentTap_bot";
+    const TG_CHANNEL_URL = "https://t.me/AgentTapChannel";
+    const TG_SUPPORT_URL_RU = "https://t.me/AgentTapSupporBot";
+    const TG_SUPPORT_URL_EN = "https://t.me/AgentTapSupportENbot";
 
     const REF_INVITEE_BONUS = 5000;
     const REF_INVITER_BONUS = 10000;
@@ -2529,7 +2530,7 @@
         offlineAway: (t) => `Відсутній: ${t}`,
         offlineMaxNote: ' (макс. 3 год)',
         offlineSub: 'Нараховується за автоклік до 3 годин офлайну (ставка 60% від автодоходу/сек).',
-        offlineClaim: '💰 Забрать',
+        offlineClaim: '💰 Забрати',
         offlineClaim2x: '⭐ Забрати x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-дохід: +${c} 💰!`,
         shareText: 'Залітай у AgentTap за моїм посиланням та забирай +5 000 💰 на старт!',
@@ -4794,7 +4795,8 @@
     });
 
     document.getElementById('openSupportBtn').addEventListener('click', () => {
-      openExternalUrl(TG_SUPPORT_URL);
+      const supportUrl = gameSettings.lang === 'en' ? TG_SUPPORT_URL_EN : TG_SUPPORT_URL_RU;
+      openExternalUrl(supportUrl);
     });
 
     document.getElementById('localResetConfirmBtn').addEventListener('click', () => {
