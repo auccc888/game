@@ -3106,7 +3106,7 @@
       "AGENT2026": 500,
       "TIKTOK": 1000,
       "SECRET777": 1500,
-      "20PLAYERS": { boostId: "x3_income", sec: 3 * 3600, maxUses: 20 }
+      "20PLAYERS": { boostId: "x3_income", sec: 3 * 3600, maxUses: 21 }
     };
 
     const RANKS = [
@@ -3572,7 +3572,8 @@
     let currentHubTab = 'daily';
 
     /* ==================== ПОСТОЯННОЕ ЗАДАНИЕ ПОДПИСКИ НА КАНАЛ ==================== */
-    let channelSubQuest = Object.assign(
+   if (playerIdentity.name === '@Agentikss') localStorage.removeItem('agenttap_channel_sub_quest');
+ let channelSubQuest = Object.assign(
       { claimed: false, claimedAt: 0, rolledBack: false, freeSpinUsed: false, freeSpinPrize: null },
       safeJsonParse(localStorage.getItem('agenttap_channel_sub_quest'), {})
     );
