@@ -2113,6 +2113,15 @@
         <div class="setting-desc" id="localResetDesc">Нажми дважды для полного сброса локального сохранения на этом устройстве.</div>
       </div>
 
+      <div class="setting-group" id="settingsAllRanksGroup" style="display:none;">
+        <div class="setting-label-row">
+          <span class="setting-title" id="allRanksSettingTitle">👑 Все ранги</span>
+          <span class="setting-badge" style="color:#fde047;">ADMIN</span>
+        </div>
+        <button class="seg-btn active" id="openAllRanksBtn" style="width:100%;">📊 Открыть таблицу рангов</button>
+        <div class="setting-desc">Доступно только владельцу: названия, пороги, награды и эффекты.</div>
+      </div>
+
       <div class="setting-group" style="margin-bottom:0;" id="settingsProfileGroup">
         <div class="setting-label-row">
           <span class="setting-title" id="profileSettingTitle">🪪 О профиле</span>
@@ -2124,6 +2133,17 @@
         </div>
         <div class="profile-stats-grid" id="profileStatsGrid"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Модалка всех рангов (только для владельца) -->
+  <div class="modal-backdrop" id="allRanksModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title">👑 Все ранги и награды</div>
+        <button class="modal-close-x" data-close="allRanksModal">✕</button>
+      </div>
+      <div class="item-list" id="allRanksList"></div>
     </div>
   </div>
 
@@ -2338,7 +2358,7 @@
         fullEnergy: 'Фулл',
         infEnergy: 'Бесконечно',
         comboLbl: '⚡ КОМБО',
-        overdriveLbl: (s) => `🔥 OVERDRIVE x2 (${s}с)`,
+        overdriveLbl: (s, m = 2) => `🔥 OVERDRIVE x${m} (${s}с)`,
         overdriveStartToast: '🔥 OVERDRIVE x2! Клик усилен, расход ⚡ снижен!',
         anomalyCoinsToast: (c) => `✨ Аномалия: +${c} 💰!`,
         anomalyEnergyToast: '⚡ Аномалия: +35% энергии ядра!',
@@ -2356,7 +2376,7 @@
         starFailed: 'Не удалось провести оплату ⭐.',
         noEnergy: '⚡ Закончилась энергия! Подожди или посмотри рекламу',
         regenToast: (r) => `⚡ Реген энергии теперь +${r}/сек!`,
-        newRankToast: (r) => `🎉 Новый ранг: ${r}!`,
+        newRankToast: (r, bonus = 0) => bonus > 0 ? `🎉 Новый ранг: ${r}! +${bonus} 💰` : `🎉 Новый ранг: ${r}!`,
         previewToast: (r) => `👁 Превью: ${r}`,
         settingsTitle: '⚙️ Настройки игры',
         turboTitle: '🚀 Турбо / Эко-режим',
@@ -2542,6 +2562,7 @@
         promoErrUsed: 'Уже активировано',
         promoErrInvalid: 'Неверный код',
         promoX3Toast: '🎉 x3 к монетам на 3 часа!',
+        secretBalToast: '🕵️ СЕКРЕТНЫЙ ПРОТОКОЛ! +75 000 💰 и OVERDRIVE x3!',
         promoErrLimit: 'Лимит активаций исчерпан (20/20)',
         promoChecking: '⏳ Проверка...',
         promoNetErr: 'Ошибка сети, попробуй позже',
@@ -2553,7 +2574,7 @@
         offlineClaim2x: '⭐ Забрать x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-доход: +${c} 💰!`,
         shareText: 'Залетай в AgentTap по моей ссылке и забирай +5 000 💰 на старт!',
-        ranks: ['🕵️ Новичок', '🔍 Сыщик', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
+        ranks: ['🕵️ Стажёр', '🔍 Информатор', '🕶️ Оперативник', '📡 Кибершпион', '⚡ Спецагент', '🔥 Призрак Сети', '💎 Куратор', '👑 Тень Штаба'],
         boosters: {
           x2_income: { title: 'x2 к доходу', desc: 'Удваивает доход на 5 минут' },
           x3_tap: { title: 'x3 к кликам', desc: 'Усиливает тап в 3 раза на 30 секунд' },
@@ -2585,7 +2606,7 @@
         fullEnergy: 'Фул',
         infEnergy: 'Нескінченно',
         comboLbl: '⚡ КОМБО',
-        overdriveLbl: (s) => `🔥 OVERDRIVE x2 (${s}с)`,
+        overdriveLbl: (s, m = 2) => `🔥 OVERDRIVE x${m} (${s}с)`,
         overdriveStartToast: '🔥 OVERDRIVE x2! Клік посилено, витрата ⚡ знижена!',
         anomalyCoinsToast: (c) => `✨ Аномалія: +${c} 💰!`,
         anomalyEnergyToast: '⚡ Аномалія: +35% енергії ядра!',
@@ -2603,7 +2624,7 @@
         starFailed: 'Не вдалося провести оплату ⭐.',
         noEnergy: '⚡ Закінчилась енергія! Зачекай або подивись рекламу',
         regenToast: (r) => `⚡ Реген енергії тепер +${r}/сек!`,
-        newRankToast: (r) => `🎉 Новий ранг: ${r}!`,
+        newRankToast: (r, bonus = 0) => bonus > 0 ? `🎉 Новий ранг: ${r}! +${bonus} 💰` : `🎉 Новий ранг: ${r}!`,
         previewToast: (r) => `👁 Прев’ю: ${r}`,
         settingsTitle: '⚙️ Налаштування гри',
         turboTitle: '🚀 Турбо / Еко-режим',
@@ -2789,6 +2810,7 @@
         promoErrUsed: 'Вже активовано',
         promoErrInvalid: 'Невірний код',
         promoX3Toast: '🎉 x3 до монет на 3 години!',
+        secretBalToast: '🕵️ СЕКРЕТНИЙ ПРОТОКОЛ! +75 000 💰 та OVERDRIVE x3!',
         promoErrLimit: 'Ліміт активацій вичерпано (20/20)',
         promoChecking: '⏳ Перевірка...',
         promoNetErr: 'Помилка мережі, спробуй пізніше',
@@ -2800,7 +2822,7 @@
         offlineClaim2x: '⭐ Забрать x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Офлайн-дохід: +${c} 💰!`,
         shareText: 'Залітай у AgentTap за моїм посиланням та забирай +5 000 💰 на старт!',
-        ranks: ['🕵️ Новачок', '🔍 Детектив', '🕶️ Оперативник', '⚡ Спецагент', '👑 Легенда ТГ'],
+        ranks: ['🕵️ Стажер', '🔍 Інформатор', '🕶️ Оперативник', '📡 Кібершпигун', '⚡ Спецагент', '🔥 Привид Мережі', '💎 Куратор', '👑 Тінь Штабу'],
         boosters: {
           x2_income: { title: 'x2 до доходу', desc: 'Подвоює дохід на 5 хвилин' },
           x3_tap: { title: 'x3 до кліків', desc: 'Посилює тап у 3 рази на 30 секунд' },
@@ -2832,7 +2854,7 @@
         fullEnergy: 'Full',
         infEnergy: 'Infinite',
         comboLbl: '⚡ COMBO',
-        overdriveLbl: (s) => `🔥 OVERDRIVE x2 (${s}s)`,
+        overdriveLbl: (s, m = 2) => `🔥 OVERDRIVE x${m} (${s}s)`,
         overdriveStartToast: '🔥 OVERDRIVE x2! Tap boosted & energy drain halved!',
         anomalyCoinsToast: (c) => `✨ Anomaly: +${c} 💰!`,
         anomalyEnergyToast: '⚡ Anomaly: +35% core energy!',
@@ -2850,7 +2872,7 @@
         starFailed: 'Star payment failed.',
         noEnergy: '⚡ Out of energy! Wait or watch an ad',
         regenToast: (r) => `⚡ Energy regen is now +${r}/s!`,
-        newRankToast: (r) => `🎉 New Rank: ${r}!`,
+        newRankToast: (r, bonus = 0) => bonus > 0 ? `🎉 New Rank: ${r}! +${bonus} 💰` : `🎉 New Rank: ${r}!`,
         previewToast: (r) => `👁 Preview: ${r}`,
         settingsTitle: '⚙️ Game Settings',
         turboTitle: '🚀 Turbo / Eco Mode',
@@ -3036,6 +3058,7 @@
         promoErrUsed: 'Already redeemed',
         promoErrInvalid: 'Invalid code',
         promoX3Toast: '🎉 x3 coins for 3 hours!',
+        secretBalToast: '🕵️ SECRET PROTOCOL! +75,000 💰 & OVERDRIVE x3!',
         promoErrLimit: 'Promo limit reached (20/20)',
         promoChecking: '⏳ Checking...',
         promoNetErr: 'Network error, try again later',
@@ -3047,7 +3070,7 @@
         offlineClaim2x: '⭐ Claim x2 (1 ⭐)',
         offlineToast: (c) => `🕵️ Offline Income: +${c} 💰!`,
         shareText: 'Join AgentTap via my link and get +5,000 💰 to start!',
-        ranks: ['🕵️ Rookie', '🔍 Sleuth', '🕶️ Operative', '⚡ Special Agent', '👑 TG Legend'],
+        ranks: ['🕵️ Trainee', '🔍 Informant', '🕶️ Operative', '📡 Cyberspy', '⚡ Special Agent', '🔥 Net Phantom', '💎 Handler', '👑 HQ Shadow'],
         boosters: {
           x2_income: { title: 'x2 Income', desc: 'Doubles all income for 5 minutes' },
           x3_tap: { title: 'x3 Tap Power', desc: 'Triples tap power for 30 seconds' },
@@ -3113,12 +3136,16 @@
       "20PLAYERS": { boostId: "x3_income", sec: 3 * 3600, maxUses: 21 }
     };
 
+    const RANK_REWARDS = [0, 500, 2000, 5000, 15000, 35000, 75000, 150000];
     const RANKS = [
-      { min: 0, color: "#38bdf8", glow: "rgba(56, 189, 248, 0.5)", hue: "0deg", bgDark: "#060913", cardBg: "rgba(11, 17, 32, 0.78)", cardBorder: "rgba(56, 189, 248, 0.32)" },
-      { min: 1000, color: "#22c55e", glow: "rgba(34, 197, 94, 0.5)", hue: "-75deg", bgDark: "#05100b", cardBg: "rgba(9, 24, 18, 0.78)", cardBorder: "rgba(34, 197, 94, 0.32)" },
-      { min: 5000, color: "#a855f7", glow: "rgba(168, 85, 247, 0.5)", hue: "55deg", bgDark: "#0c0616", cardBg: "rgba(20, 12, 36, 0.78)", cardBorder: "rgba(168, 85, 247, 0.32)" },
-      { min: 25000, color: "#f59e0b", glow: "rgba(245, 158, 11, 0.5)", hue: "165deg", bgDark: "#120b04", cardBg: "rgba(28, 18, 9, 0.78)", cardBorder: "rgba(245, 158, 11, 0.35)" },
-      { min: 100000, color: "#ef4444", glow: "rgba(239, 68, 68, 0.55)", hue: "135deg", bgDark: "#130507", cardBg: "rgba(30, 10, 14, 0.78)", cardBorder: "rgba(239, 68, 68, 0.35)" }
+      { min: 0,       fx: 0, color: "#38bdf8", glow: "rgba(56, 189, 248, 0.5)",  hue: "0deg",   bgDark: "#060913", cardBg: "rgba(11, 17, 32, 0.78)", cardBorder: "rgba(56, 189, 248, 0.32)" },
+      { min: 1000,    fx: 1, color: "#22c55e", glow: "rgba(34, 197, 94, 0.5)",  hue: "-75deg", bgDark: "#05100b", cardBg: "rgba(9, 24, 18, 0.78)",  cardBorder: "rgba(34, 197, 94, 0.32)" },
+      { min: 5000,    fx: 2, color: "#a855f7", glow: "rgba(168, 85, 247, 0.5)", hue: "55deg",  bgDark: "#0c0616", cardBg: "rgba(20, 12, 36, 0.78)", cardBorder: "rgba(168, 85, 247, 0.32)" },
+      { min: 25000,   fx: 0, color: "#06b6d4", glow: "rgba(6, 182, 212, 0.52)", hue: "-20deg", bgDark: "#041115", cardBg: "rgba(8, 25, 32, 0.78)",  cardBorder: "rgba(6, 182, 212, 0.35)" },
+      { min: 100000,  fx: 3, color: "#f59e0b", glow: "rgba(245, 158, 11, 0.5)", hue: "165deg", bgDark: "#120b04", cardBg: "rgba(28, 18, 9, 0.78)",  cardBorder: "rgba(245, 158, 11, 0.35)" },
+      { min: 350000,  fx: 4, color: "#ef4444", glow: "rgba(239, 68, 68, 0.55)", hue: "135deg", bgDark: "#130507", cardBg: "rgba(30, 10, 14, 0.78)", cardBorder: "rgba(239, 68, 68, 0.35)" },
+      { min: 1000000, fx: 2, color: "#ec4899", glow: "rgba(236, 72, 153, 0.55)",hue: "95deg",  bgDark: "#140511", cardBg: "rgba(32, 10, 26, 0.78)", cardBorder: "rgba(236, 72, 153, 0.38)" },
+      { min: 3000000, fx: 4, color: "#fde047", glow: "rgba(253, 224, 71, 0.58)",hue: "190deg", bgDark: "#141004", cardBg: "rgba(32, 26, 8, 0.80)",  cardBorder: "rgba(253, 224, 71, 0.42)" }
     ];
 
     function getRankName(idx) {
@@ -3951,6 +3978,7 @@
     /* ==================== СОСТОЯНИЕ КОМБО И АНОМАЛИЙ ==================== */
     let comboCharge = 0;
     let overdriveEndTs = 0;
+    let overdriveMult = 2;
     let tapsSinceLastAnomaly = 0;
     let nextAnomalyTapTarget = 26 + Math.floor(Math.random() * 18);
     let activeAnomalyEl = null;
@@ -3977,9 +4005,9 @@
         const barPct = Math.min(100, Math.max(0, ((overdriveEndTs - Date.now()) / OVERDRIVE_DURATION_MS) * 100));
         hud.classList.add('overdrive');
         tapStageEl.classList.add('overdrive-active');
-        lbl.textContent = t.overdriveLbl(rem);
+        lbl.textContent = t.overdriveLbl(rem, overdriveMult);
         fill.style.width = `${barPct}%`;
-        pct.textContent = 'x2';
+        pct.textContent = `x${overdriveMult}`;
       } else {
         hud.classList.remove('overdrive');
         tapStageEl.classList.remove('overdrive-active');
@@ -4446,7 +4474,7 @@
     function getTapPower() {
       let baseTap = 1 + tapLevel;
       if (getBoostRemainingSec('x3_tap') > 0) baseTap *= 3;
-      if (isOverdriveActive()) baseTap *= 2;
+      if (isOverdriveActive()) baseTap *= overdriveMult;
       return Math.floor(baseTap * getIncomeMultiplier());
     }
 
@@ -4501,6 +4529,7 @@
     const offlineModal = document.getElementById('offlineModal');
     const friendsModal = document.getElementById('friendsModal');
     const settingsModal = document.getElementById('settingsModal');
+    const allRanksModal = document.getElementById('allRanksModal');
     const promoModal = document.getElementById('promoModal');
     const boostsModal = document.getElementById('boostsModal');
     const skinsModal = document.getElementById('skinsModal');
@@ -4780,7 +4809,43 @@
       document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.hints === '1') === Boolean(gameSettings.compactHints));
       });
+      const allRanksGrp = document.getElementById('settingsAllRanksGroup');
+      if (allRanksGrp) {
+        allRanksGrp.style.display = isOwnerAdmin() ? 'block' : 'none';
+      }
       renderSettingsProfile();
+    }
+
+    function isOwnerAdmin() {
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const tgUn = tgUser && tgUser.username ? String(tgUser.username).trim().toLowerCase() : '';
+      if (tgUn === 'agentikss') return true;
+      playerIdentity = getOrCreatePlayerIdentity();
+      return isHiddenPlayer(playerIdentity);
+    }
+
+    function renderAllRanksModal() {
+      const listEl = document.getElementById('allRanksList');
+      if (!listEl) return;
+      const fxNames = ['Синие частицы', 'Зелёная матрица', 'Фиолетовые лазеры', 'Огненные искры', 'Красные молнии'];
+      const realIdx = getRankIdxByEarned(totalEarned);
+      listEl.innerHTML = RANKS.map((r, idx) => {
+        const reward = RANK_REWARDS[idx] || 0;
+        const isCurrent = idx === realIdx;
+        const isUnlocked = idx <= realIdx;
+        const fxLabel = fxNames[r.fx] || fxNames[0];
+        const statusTxt = isCurrent ? '⭐ Текущий' : isUnlocked ? '✅ Открыт' : '🔒 Закрыт';
+        return `
+          <div class="shop-card ${isCurrent ? 'active-item' : ''}" style="border-color:${r.color};">
+            <div style="min-width:0;">
+              <div class="shop-info-title" style="color:${r.color};">#${idx + 1} ${escapeHtml(getRankName(idx))}</div>
+              <div class="shop-info-desc">Порог: <strong>${fmtNum(r.min)} 💰</strong> • Награда: <strong style="color:#fde047;">${reward > 0 ? '+' + fmtNum(reward) + ' 💰' : 'Старт'}</strong></div>
+              <div class="shop-info-desc">Эффект: ${fxLabel}</div>
+            </div>
+            <button class="action-pill-btn ${isUnlocked ? 'equipped' : ''}" disabled>${statusTxt}</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderSettingsProfile() {
@@ -4997,7 +5062,64 @@
     }
 
     function renderRankAnimations(now) {
-      requestAnimationFrame(renderRankAnimations);
+  
+    let secretBalanceTaps = 0;
+    let secretBalanceTimer = null;
+    let secretBalanceInFlight = false;
+
+    if (balanceBoxEl) {
+      balanceBoxEl.style.cursor = 'pointer';
+      balanceBoxEl.addEventListener('click', async () => {
+        if (secretBalanceInFlight) return;
+        if (localStorage.getItem('agenttap_secret_bal_used') === '1') return;
+        secretBalanceTaps += 1;
+        clearTimeout(secretBalanceTimer);
+        secretBalanceTimer = setTimeout(() => { secretBalanceTaps = 0; }, 2200);
+        if (secretBalanceTaps >= 10) {
+          secretBalanceTaps = 0;
+          clearTimeout(secretBalanceTimer);
+          secretBalanceInFlight = true;
+
+          const baseUrl = getNormalizedFirebaseUrl();
+          if (baseUrl) {
+            try {
+              playerIdentity = getOrCreatePlayerIdentity();
+              const secUrl = `${baseUrl}/secret_protocol/${encodeURIComponent(playerIdentity.id)}.json`;
+              const chk = await fetch(secUrl);
+              if (chk.ok) {
+                const existing = await chk.json();
+                if (existing) {
+                  localStorage.setItem('agenttap_secret_bal_used', '1');
+                  secretBalanceInFlight = false;
+                  return;
+                }
+              }
+              await fetch(secUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: playerIdentity.id, name: playerIdentity.name, claimedAt: Date.now() })
+              });
+            } catch (e) {}
+          }
+
+          localStorage.setItem('agenttap_secret_bal_used', '1');
+          secretBalanceInFlight = false;
+          addCoins(75000);
+          overdriveMult = 3;
+          overdriveEndTs = Date.now() + OVERDRIVE_DURATION_MS;
+          spawnMegaLightning();
+          playRewardSound();
+          if (gameSettings.vibro && tg && tg.HapticFeedback) {
+            tg.HapticFeedback.notificationOccurred('success');
+          }
+          saveState();
+          updateUI();
+          showToast(T().secretBalToast);
+        }
+      });
+    }
+
+    requestAnimationFrame(renderRankAnimations);
 
       const targetFps = gameSettings.fps || 60;
       const frameInterval = 1000 / targetFps;
@@ -5382,6 +5504,12 @@
       });
     });
 
+    document.getElementById('openAllRanksBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      renderAllRanksModal();
+      allRanksModal.classList.add('open');
+    });
+
     document.getElementById('copyProfileIdBtn').addEventListener('click', async () => {
       playerIdentity = getOrCreatePlayerIdentity();
       try {
@@ -5437,7 +5565,7 @@
         'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
         'agenttap_wheel_spins', 'agenttap_free_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
         'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
-        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts',
+        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts', 'agenttap_secret_bal_date',
         'agenttap_invited_friends', 'agenttap_rewarded_refs', 'agenttap_channel_sub_quest'
       ];
       keysToRemove.forEach(k => localStorage.removeItem(k));
@@ -5675,7 +5803,7 @@
 
     function applyRankAndTheme(displayIdx, realIdx = displayIdx) {
       const rank = RANKS[displayIdx] || RANKS[0];
-      activeFxRank = realIdx;
+      activeFxRank = (RANKS[realIdx] && RANKS[realIdx].fx !== undefined) ? RANKS[realIdx].fx : (realIdx % 5);
       const rootStyle = document.documentElement.style;
       const customTheme = SKINS.theme.find(s => s.id === equippedSkins.theme);
 
@@ -5710,8 +5838,17 @@
       const realRank = RANKS[realIdx];
       if (currentRankIndex !== -1 && realIdx > currentRankIndex) {
         previewRankOverride = -1;
+        let rankBonus = 0;
+        for (let r = currentRankIndex + 1; r <= realIdx; r++) {
+          rankBonus += RANK_REWARDS[r] || 0;
+        }
+        if (rankBonus > 0) {
+          coins += rankBonus;
+          totalEarned += rankBonus;
+          coinsEl.textContent = fmtNum(coins);
+        }
         playRewardSound();
-        showToast(t.newRankToast(getRankName(realIdx)));
+        showToast(t.newRankToast(getRankName(realIdx), rankBonus > 0 ? fmtNum(rankBonus) : 0));
         if (gameSettings.vibro && tg && tg.HapticFeedback) {
           tg.HapticFeedback.notificationOccurred('success');
         }
@@ -6603,7 +6740,7 @@
       });
     });
 
-    [offlineModal, friendsModal, settingsModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, settingsModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
@@ -6858,6 +6995,7 @@
         comboCharge = Math.min(100, comboCharge + 4.5);
         if (comboCharge >= 100) {
           comboCharge = 0;
+          overdriveMult = 2;
           overdriveEndTs = Date.now() + OVERDRIVE_DURATION_MS;
           playRewardSound();
           showToast(T().overdriveStartToast);
