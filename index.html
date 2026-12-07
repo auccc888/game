@@ -177,6 +177,32 @@
       --ui-blur: 14px;
     }
 
+    body.q-2k {
+      --ui-blur: 18px;
+    }
+    body.q-2k .bg-photo {
+      filter: hue-rotate(var(--agent-hue)) brightness(0.78) contrast(1.13) saturate(1.2);
+    }
+    body.q-2k .agent-photo {
+      filter: hue-rotate(var(--agent-hue)) contrast(1.11) saturate(1.22) drop-shadow(0 0 12px var(--accent-glow));
+    }
+    body.q-2k .agent-photo.no-hue {
+      filter: contrast(1.11) saturate(1.22) drop-shadow(0 0 12px var(--accent-glow));
+    }
+    body.q-2k .header-card {
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55), 0 0 18px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    body.q-2k .agent-aura {
+      width: 182px;
+      height: 182px;
+      opacity: 0.82;
+    }
+    body.q-2k .orbit-ring {
+      width: 188px;
+      height: 188px;
+      opacity: 0.72;
+    }
+
     body.q-4k {
       --ui-blur: 24px;
     }
@@ -1192,6 +1218,12 @@
       text-align: center;
     }
 
+    .seg-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
     .seg-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1995,10 +2027,11 @@
           <span class="setting-title" id="fpsSettingTitle">⚡ Частота кадров (FPS)</span>
           <span class="setting-badge" id="fpsStatusBadge">60 FPS</span>
         </div>
-        <div class="seg-grid-3" id="fpsSegGroup">
-          <button class="seg-btn" data-fps="24">24 FPS</button>
-          <button class="seg-btn" data-fps="30">30 FPS</button>
-          <button class="seg-btn active" data-fps="60">60 FPS</button>
+        <div class="seg-grid-4" id="fpsSegGroup">
+          <button class="seg-btn" data-fps="24">24</button>
+          <button class="seg-btn" data-fps="30">30</button>
+          <button class="seg-btn active" data-fps="60">60</button>
+          <button class="seg-btn" data-fps="120">120</button>
         </div>
         <div class="setting-desc" id="fpsDescText">Максимальная плавность 60 кадров/с для всех анимаций.</div>
         <div class="fps-live-meter">
@@ -2012,9 +2045,10 @@
           <span class="setting-title" id="qualitySettingTitle">🖥️ Качество графики</span>
           <span class="setting-badge" id="qualityStatusBadge">1080P</span>
         </div>
-        <div class="seg-grid-3" id="qualitySegGroup">
+        <div class="seg-grid-4" id="qualitySegGroup">
           <button class="seg-btn" data-quality="480p">480p</button>
           <button class="seg-btn active" data-quality="1080p">1080p</button>
+          <button class="seg-btn" data-quality="2k">2K</button>
           <button class="seg-btn" data-quality="4k">4K</button>
         </div>
         <div class="setting-desc" id="qualityDescText">1080p Full HD: стандартная чёткость и сбалансированное свечение.</div>
@@ -2154,6 +2188,7 @@
         <button class="seg-btn" id="adminAddCoinsBtn" style="width:100%;text-align:left;padding:10px 12px;">💰 +50 000 монет (Тест)</button>
         <button class="seg-btn" id="adminSpawnAnomalyBtn" style="width:100%;text-align:left;padding:10px 12px;">✨ Заспавнить Аномалию</button>
         <button class="seg-btn" id="adminDbStatsBtn" style="width:100%;text-align:left;padding:10px 12px;">📊 Статистика базы и 20PLAYERS</button>
+        <button class="seg-btn" id="adminPlayersInfoBtn" style="width:100%;text-align:left;padding:10px 12px;">🕵️ Информация про игроков</button>
         <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
           <input type="number" class="lb-nick-input" id="adminSetCoinsInput" placeholder="Баланс (напр. 500000)" min="0">
           <button class="lb-refresh-btn" id="adminSetCoinsBtn" style="border-color:#facc15;color:#fde047;">✏️ Баланс</button>
@@ -2163,6 +2198,17 @@
           <button class="lb-refresh-btn" id="adminSetEarnedBtn" style="border-color:#facc15;color:#fde047;">✏️ Доход</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Модалка подробной информации об игроках (только для владельца) -->
+  <div class="modal-backdrop" id="adminPlayersModal">
+    <div class="modal-box" style="border-color:#facc15;">
+      <div class="modal-head">
+        <div class="modal-title" style="color:#fde047;">🕵️ Информация про игроков</div>
+        <button class="modal-close-x" data-close="adminPlayersModal">✕</button>
+      </div>
+      <div id="adminPlayersContent"></div>
     </div>
   </div>
 
@@ -2433,16 +2479,20 @@
         fpsDesc24: 'Кинематографичные 24 кадра/с — максимальная экономия заряда.',
         fpsDesc30: 'Сбалансированные 30 кадров/с — плавность и экономия батареи.',
         fpsDesc60: 'Максимальная плавность 60 кадров/с для всех анимаций.',
+        fpsDesc120: 'Ультраплавные 120 кадров/с для экранов с высокой герцовкой.',
         fpsEngine: 'Движок',
         fpsReal: 'Реально',
         qualityTitle: '🖥️ Качество графики',
         qualityDesc480: '480p: пикселизация эффектов и размытый фон без свечения.',
         qualityDesc1080: '1080p Full HD: стандартная чёткость и сбалансированное свечение.',
+        qualityDesc2k: '2K Quad HD: повышенная чёткость, 155% частиц и мягкий HDR.',
         qualityDesc4k: '4K Ultra: суперчёткость, HDR-контраст и 210% частиц.',
         telemetryFmt: (dpr, pct, bloom) => `Рендер: ${dpr}x • Частицы: ${pct}% • Шейдер: ${bloom}`,
         shader4k: 'Ультра HDR',
         shader480: 'Выкл (Pixel)',
         shader1080: 'Стандарт',
+        shader2k: 'Підвищений (2K)',
+        shader2k: 'Повышенный (2K)',
         fxTitle: '✨ Фоновые спецэффекты',
         fxDesc: 'Частицы, сканер, лазеры, матрица и молнии на фоне.',
         lightningTitle: '⚡ Молнии и вспышки',
@@ -2462,6 +2512,10 @@
         profileTapsLbl: 'Тапов',
         profileEarnedLbl: 'Заработано',
         profileFriendsLbl: 'Друзья',
+        profilePowerLbl: 'Клик / Авто',
+        profileStreakWheelLbl: 'Серия / Колесо',
+        profileUpgAchLbl: 'Апгрейды / Ачивки',
+        profileSkinsPromoLbl: 'Скины / Промо',
         hintsTitle: '💡 Компактные подсказки',
         hintsDesc: 'Убирает описания и телеметрию в меню настроек.',
         hintsHide: 'Скрыть',
@@ -2682,11 +2736,13 @@
         fpsDesc24: 'Кінематографічні 24 кадри/с — максимальна економія заряду.',
         fpsDesc30: 'Збалансовані 30 кадрів/с — плавність та економія батареї.',
         fpsDesc60: 'Максимальна плавність 60 кадрів/с для всіх анімацій.',
+        fpsDesc120: 'Ультраплавні 120 кадрів/с для екранів з високою герцовкою.',
         fpsEngine: 'Рушій',
         fpsReal: 'Реально',
         qualityTitle: '🖥️ Якість графіки',
         qualityDesc480: '480p: пікселізація ефектів і розмитий фон без світіння.',
         qualityDesc1080: '1080p Full HD: стандартна чіткість і збалансоване світіння.',
+        qualityDesc2k: '2K Quad HD: підвищена чіткість, 155% частинок і м’який HDR.',
         qualityDesc4k: '4K Ultra: суперчіткість, HDR-контраст і 210% частинок.',
         telemetryFmt: (dpr, pct, bloom) => `Рендер: ${dpr}x • Частинки: ${pct}% • Шейдер: ${bloom}`,
         shader4k: 'Ультра HDR',
@@ -2711,6 +2767,10 @@
         profileTapsLbl: 'Тапів',
         profileEarnedLbl: 'Зароблено',
         profileFriendsLbl: 'Друзі',
+        profilePowerLbl: 'Клік / Авто',
+        profileStreakWheelLbl: 'Серія / Колесо',
+        profileUpgAchLbl: 'Апгрейди / Ачівки',
+        profileSkinsPromoLbl: 'Скіни / Промо',
         hintsTitle: '💡 Компактні підказки',
         hintsDesc: 'Прибирає описи та телеметрію в меню налаштувань.',
         hintsHide: 'Сховати',
@@ -2931,16 +2991,19 @@
         fpsDesc24: 'Cinematic 24 FPS — maximum battery saving on long sessions.',
         fpsDesc30: 'Balanced 30 FPS — smooth animations with lower battery drain.',
         fpsDesc60: 'Maximum smoothness at 60 FPS for all animations.',
+        fpsDesc120: 'Ultra-smooth 120 FPS for high-refresh-rate displays.',
         fpsEngine: 'Engine',
         fpsReal: 'Actual',
         qualityTitle: '🖥️ Graphics Quality',
         qualityDesc480: '480p: pixelated effects, blurred background, no glow.',
         qualityDesc1080: '1080p Full HD: standard sharpness and balanced glow.',
+        qualityDesc2k: '2K Quad HD: crisp detail, 155% particles, and soft HDR.',
         qualityDesc4k: '4K Ultra: high sharpness, HDR contrast, 210% particles.',
         telemetryFmt: (dpr, pct, bloom) => `Render: ${dpr}x • Particles: ${pct}% • Shader: ${bloom}`,
         shader4k: 'Ultra HDR',
         shader480: 'Off (Pixel)',
         shader1080: 'Standard',
+        shader2k: 'Enhanced (2K)',
         fxTitle: '✨ Background FX',
         fxDesc: 'Particles, scanner, lasers, matrix, and lightning.',
         lightningTitle: '⚡ Lightning & Flashes',
@@ -2960,6 +3023,10 @@
         profileTapsLbl: 'Taps',
         profileEarnedLbl: 'Earned',
         profileFriendsLbl: 'Friends',
+        profilePowerLbl: 'Tap / Auto',
+        profileStreakWheelLbl: 'Streak / Wheel',
+        profileUpgAchLbl: 'Upgrades / Achiev.',
+        profileSkinsPromoLbl: 'Skins / Promos',
         hintsTitle: '💡 Compact Hints',
         hintsDesc: 'Hides descriptions and telemetry inside Settings.',
         hintsHide: 'Hide',
@@ -4236,15 +4303,43 @@
 
       lastFirebasePushTs = now;
       const rankIdx = getRankIdxByEarned(totalEarned);
+      const tgUserObj = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      const tgFullName = tgUserObj ? [tgUserObj.first_name, tgUserObj.last_name].filter(Boolean).join(' ') : '';
+      let deviceTz = '';
+      try { deviceTz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
       const payload = {
         id: playerIdentity.id,
         name: playerIdentity.name,
+        tgFullName,
+        username: tgUserObj && tgUserObj.username ? `@${tgUserObj.username}` : '',
+        tgLang: tgUserObj && tgUserObj.language_code ? String(tgUserObj.language_code) : '',
+        tgPremium: Boolean(tgUserObj && tgUserObj.is_premium),
+        tgPlatform: tg && tg.platform ? String(tg.platform) : 'web',
+        tgVersion: tg && tg.version ? String(tg.version) : '',
+        allowsWritePm: Boolean(tgUserObj && tgUserObj.allows_write_to_pm),
+        timezone: deviceTz,
+        gameLang: gameSettings.lang || 'ru',
         coins: Math.floor(Number(coins) || 0),
         totalEarned: Math.floor(Number(totalEarned) || 0),
         prestige: Math.floor(Number(prestigeCount) || 0),
         mult: Number(getPrestigeMult(prestigeCount)),
         rankIdx,
         rankName: I18N.ru.ranks[rankIdx],
+        tapLevel,
+        autoLevel,
+        energyLevel,
+        regenLevel,
+        totalTaps,
+        upgradesBought,
+        dailyStreak,
+        wheelSpinsCount,
+        achCount: claimedAchievements.length,
+        skinsCount: ownedSkins.length,
+        equippedAvatar: equippedSkins.avatar || 'default_agent',
+        referredBy: referredByPlayerId || '',
+        friendsCount: invitedFriendsList.length,
+        channelSub: Boolean(channelSubQuest && channelSubQuest.claimed),
+        usedPromos: Array.isArray(usedPromos) ? usedPromos : [],
         updatedAt: now
       };
 
@@ -4582,6 +4677,7 @@
     const allRanksModal = document.getElementById('allRanksModal');
     const adminModal = document.getElementById('adminModal');
     const adminDbModal = document.getElementById('adminDbModal');
+    const adminPlayersModal = document.getElementById('adminPlayersModal');
     const promoModal = document.getElementById('promoModal');
     const boostsModal = document.getElementById('boostsModal');
     const skinsModal = document.getElementById('skinsModal');
@@ -4623,12 +4719,14 @@
     function getQualityDpr() {
       const devDpr = window.devicePixelRatio || 1;
       if (gameSettings.quality === '480p') return 0.45;
+      if (gameSettings.quality === '2k') return Math.max(1.5, Math.min(devDpr, 2.0));
       if (gameSettings.quality === '4k') return Math.max(2.0, Math.min(devDpr, 3.0));
       return Math.min(devDpr, 1.25);
     }
 
     function getDensityScale() {
       if (gameSettings.quality === '480p') return 0.35;
+      if (gameSettings.quality === '2k') return 1.55;
       if (gameSettings.quality === '4k') return 2.1;
       return 1.0;
     }
@@ -4741,7 +4839,7 @@
     }
 
     function applyGameSettings() {
-      document.body.classList.remove('q-480p', 'q-1080p', 'q-4k');
+      document.body.classList.remove('q-480p', 'q-1080p', 'q-2k', 'q-4k');
       document.body.classList.add(`q-${gameSettings.quality}`);
       document.body.classList.toggle('compact-hints', Boolean(gameSettings.compactHints));
       document.body.classList.toggle('reduce-motion', gameSettings.smoothMotion === false);
@@ -4806,7 +4904,9 @@
           ? t.fpsDesc24
           : gameSettings.fps === 30
             ? t.fpsDesc30
-            : t.fpsDesc60;
+            : gameSettings.fps === 120
+              ? t.fpsDesc120
+              : t.fpsDesc60;
       }
       if (fpsEngineLbl) fpsEngineLbl.innerHTML = `${t.fpsEngine}: <strong id="fpsTargetMeter">${gameSettings.fps} FPS</strong>`;
       if (fpsRealLbl) fpsRealLbl.innerHTML = `${t.fpsReal}: <strong id="fpsActualMeter">~${measuredFps} FPS</strong>`;
@@ -4815,15 +4915,23 @@
       if (qDesc) {
         qDesc.textContent = gameSettings.quality === '480p'
           ? t.qualityDesc480
-          : gameSettings.quality === '4k'
-            ? t.qualityDesc4k
-            : t.qualityDesc1080;
+          : gameSettings.quality === '2k'
+            ? t.qualityDesc2k
+            : gameSettings.quality === '4k'
+              ? t.qualityDesc4k
+              : t.qualityDesc1080;
       }
 
       if (telemetryEl) {
         const dprVal = getQualityDpr().toFixed(2);
         const densityPct = Math.round(getDensityScale() * 100);
-        const bloomStr = gameSettings.quality === '4k' ? t.shader4k : gameSettings.quality === '480p' ? t.shader480 : t.shader1080;
+        const bloomStr = gameSettings.quality === '4k'
+          ? t.shader4k
+          : gameSettings.quality === '2k'
+            ? t.shader2k
+            : gameSettings.quality === '480p'
+              ? t.shader480
+              : t.shader1080;
         telemetryEl.textContent = t.telemetryFmt(dprVal, densityPct, bloomStr);
       }
 
@@ -4926,6 +5034,10 @@
           <div class="profile-stat-val">💎 ${prestigeCount} (x${mult})</div>
         </div>
         <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profilePowerLbl}</div>
+          <div class="profile-stat-val">👆 +${fmtNum(getTapPower())} • 🤖 +${fmtNum(getAutoPerSec())}/${t.sec}</div>
+        </div>
+        <div class="profile-stat-item">
           <div class="profile-stat-lbl">${t.profileTapsLbl}</div>
           <div class="profile-stat-val">👆 ${fmtNum(totalTaps)}</div>
         </div>
@@ -4936,6 +5048,18 @@
         <div class="profile-stat-item">
           <div class="profile-stat-lbl">${t.profileFriendsLbl}</div>
           <div class="profile-stat-val">👥 ${invitedFriendsList.length} (+${refPct}%)</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileStreakWheelLbl}</div>
+          <div class="profile-stat-val">🔥 ${dailyStreak} • 🎡 ${wheelSpinsCount}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileUpgAchLbl}</div>
+          <div class="profile-stat-val">⚙️ ${upgradesBought} • 🏆 ${claimedAchievements.length}/${ACHIEVEMENTS.length}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">${t.profileSkinsPromoLbl}</div>
+          <div class="profile-stat-val">🎨 ${ownedSkins.length} • 🎟 ${usedPromos.length}</div>
         </div>
       `;
     }
@@ -5703,6 +5827,134 @@
     }
 
     document.getElementById('adminDbStatsBtn').addEventListener('click', loadAdminDbModal);
+
+    let adminLoadedPlayersMap = {};
+
+    function renderAdminPlayerDetail(key) {
+      if (!isOwnerAdmin()) return;
+      const contentEl = document.getElementById('adminPlayersContent');
+      const p = adminLoadedPlayersMap[key];
+      if (!contentEl || !p) return;
+
+      const updatedStr = p.updatedAt ? new Date(p.updatedAt).toLocaleString('ru-RU') : '—';
+      const promosStr = Array.isArray(p.usedPromos) && p.usedPromos.length > 0 ? p.usedPromos.join(', ') : 'Нет';
+      const userStr = p.username ? p.username : (String(p.name || '').startsWith('@') ? p.name : 'Не указан');
+      const tgLangStr = p.tgLang ? p.tgLang.toUpperCase() : '—';
+      const tgFullStr = p.tgFullName ? p.tgFullName : '—';
+      const premStr = p.tgPremium ? '⭐ Да (Premium)' : 'Нет';
+      const platStr = p.tgPlatform ? `${p.tgPlatform}${p.tgVersion ? ' (v' + p.tgVersion + ')' : ''}` : '—';
+      const tzStr = p.timezone ? p.timezone : '—';
+      const refByStr = p.referredBy ? p.referredBy : 'Сам пришёл';
+
+      contentEl.innerHTML = `
+        <div class="panel-animate">
+          <button class="lb-refresh-btn" id="adminPlayerBackBtn" style="margin-bottom:10px;">← Назад к списку</button>
+          <div class="setting-group" style="margin-bottom:8px;border-color:rgba(250,204,21,0.4);">
+            <div class="shop-info-title" style="font-size:15px;color:#fde047;margin-bottom:6px;">${escapeHtml(p.name || key)}</div>
+            <div class="shop-info-desc"><strong>Имя в TG:</strong> ${escapeHtml(tgFullStr)}</div>
+            <div class="shop-info-desc"><strong>Юзер:</strong> ${escapeHtml(userStr)} • <strong>Premium:</strong> ${premStr}</div>
+            <div class="shop-info-desc"><strong>ID:</strong> <span style="user-select:text;">${escapeHtml(p.id || key)}</span></div>
+            <div class="shop-info-desc"><strong>Платформа:</strong> ${escapeHtml(platStr)}</div>
+            <div class="shop-info-desc"><strong>Часовой пояс:</strong> ${escapeHtml(tzStr)}</div>
+            <div class="shop-info-desc"><strong>Язык TG / Игры:</strong> ${escapeHtml(tgLangStr)} / ${escapeHtml(String(p.gameLang || '—').toUpperCase())}</div>
+            <div class="shop-info-desc"><strong>ЛС от бота:</strong> ${p.allowsWritePm ? '✅ Разрешено' : 'Нет'}</div>
+            <div class="shop-info-desc"><strong>Вход:</strong> ${escapeHtml(updatedStr)}</div>
+          </div>
+          <div class="profile-stats-grid" style="margin-bottom:8px;">
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Баланс</div>
+              <div class="profile-stat-val">💰 ${fmtNum(p.coins || 0)}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Всего заработано</div>
+              <div class="profile-stat-val">🏦 ${fmtNum(p.totalEarned || 0)}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Ранг</div>
+              <div class="profile-stat-val">${escapeHtml(p.rankName || getRankName(p.rankIdx || 0))}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Престиж</div>
+              <div class="profile-stat-val">💎 ${p.prestige || 0} (x${p.mult || 1})</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Мультитап / Авто</div>
+              <div class="profile-stat-val">👆 ${p.tapLevel || 0} • 🤖 ${p.autoLevel || 0}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Батарея / Реген</div>
+              <div class="profile-stat-val">🔋 ${p.energyLevel || 0} • ⚡ ${p.regenLevel || 0}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Всего тапов</div>
+              <div class="profile-stat-val">👆 ${fmtNum(p.totalTaps || 0)}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Серия / Колесо</div>
+              <div class="profile-stat-val">🔥 ${p.dailyStreak || 0} дн. • 🎡 ${p.wheelSpinsCount || 0}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Друзья / Канал</div>
+              <div class="profile-stat-val">👥 ${p.friendsCount || 0} • ${p.channelSub ? '✅ Да' : '❌ Нет'}</div>
+            </div>
+            <div class="profile-stat-item">
+              <div class="profile-stat-lbl">Скины / Ачивки</div>
+              <div class="profile-stat-val">🎨 ${p.skinsCount || 0} • 🏆 ${p.achCount || 0}</div>
+            </div>
+          </div>
+          <div class="setting-group" style="margin-bottom:0;">
+            <div class="shop-info-desc"><strong>Пригласил:</strong> ${escapeHtml(refByStr)}</div>
+            <div class="shop-info-desc" style="margin-top:3px;"><strong>Промокоды:</strong> ${escapeHtml(promosStr)}</div>
+          </div>
+        </div>
+      `;
+
+      const backBtn = document.getElementById('adminPlayerBackBtn');
+      if (backBtn) backBtn.addEventListener('click', renderAdminPlayersList);
+    }
+
+    function renderAdminPlayersList() {
+      if (!isOwnerAdmin()) return;
+      const contentEl = document.getElementById('adminPlayersContent');
+      if (!contentEl) return;
+      const arr = Object.entries(adminLoadedPlayersMap)
+        .map(([key, val]) => Object.assign({ _key: key }, val))
+        .sort((a, b) => (Number(b.totalEarned) || 0) - (Number(a.totalEarned) || 0));
+
+      const rowsHtml = arr.length === 0
+        ? `<div class="shop-info-desc" style="text-align:center;padding:12px 0;">Игроков пока нет</div>`
+        : arr.map((p, idx) => `
+            <button class="shop-card" data-viewplayer="${escapeHtml(p._key)}" style="width:100%;text-align:left;cursor:pointer;">
+              <div style="min-width:0;flex:1;">
+                <div class="shop-info-title">#${idx + 1} ${escapeHtml(p.name || p._key)}</div>
+                <div class="shop-info-desc">${escapeHtml(p.rankName || '')} • ${fmtNum(p.totalEarned || 0)} 💰</div>
+              </div>
+              <span style="color:#fde047;font-weight:800;font-size:12px;">Подробнее →</span>
+            </button>
+          `).join('');
+
+      contentEl.innerHTML = `<div class="item-list panel-animate">${rowsHtml}</div>`;
+      contentEl.querySelectorAll('[data-viewplayer]').forEach(btn => {
+        btn.addEventListener('click', () => renderAdminPlayerDetail(btn.dataset.viewplayer));
+      });
+    }
+
+    document.getElementById('adminPlayersInfoBtn').addEventListener('click', async () => {
+      if (!isOwnerAdmin()) return;
+      const contentEl = document.getElementById('adminPlayersContent');
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!contentEl || !baseUrl) return;
+      contentEl.innerHTML = `<div class="shop-info-desc" style="text-align:center;padding:16px 0;">⏳ Загрузка игроков...</div>`;
+      adminPlayersModal.classList.add('open');
+      try {
+        const resp = await fetch(`${baseUrl}/players.json`);
+        const data = resp.ok ? (await resp.json()) || {} : {};
+        adminLoadedPlayersMap = data && typeof data === 'object' ? data : {};
+        renderAdminPlayersList();
+      } catch (e) {
+        contentEl.innerHTML = `<div class="shop-info-desc" style="text-align:center;color:#f87171;">⚠️ Ошибка загрузки</div>`;
+      }
+    });
 
     document.getElementById('adminSetCoinsBtn').addEventListener('click', () => {
       if (!isOwnerAdmin()) return;
@@ -6967,7 +7219,7 @@
       });
     });
 
-    [offlineModal, friendsModal, settingsModal, adminModal, adminDbModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
