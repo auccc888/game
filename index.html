@@ -2154,6 +2154,10 @@
         <button class="seg-btn" id="adminAddCoinsBtn" style="width:100%;text-align:left;padding:10px 12px;">💰 +50 000 монет (Тест)</button>
         <button class="seg-btn" id="adminSpawnAnomalyBtn" style="width:100%;text-align:left;padding:10px 12px;">✨ Заспавнить Аномалию</button>
         <button class="seg-btn" id="adminDbStatsBtn" style="width:100%;text-align:left;padding:10px 12px;">📊 Статистика базы и 20PLAYERS</button>
+        <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
+          <input type="number" class="lb-nick-input" id="adminSetCoinsInput" placeholder="Новый баланс (напр. 500000)" min="0">
+          <button class="lb-refresh-btn" id="adminSetCoinsBtn" style="border-color:#facc15;color:#fde047;">✏️ Задать</button>
+        </div>
       </div>
     </div>
   </div>
@@ -5753,6 +5757,25 @@
 
     document.getElementById('adminDbStatsBtn').addEventListener('click', loadAdminDbModal);
 
+    document.getElementById('adminSetCoinsBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      const inp = document.getElementById('adminSetCoinsInput');
+      const val = Math.floor(Number(inp ? inp.value : 0));
+      if (isNaN(val) || val < 0) {
+        showToast('⚠️ Введи число от 0');
+        return;
+      }
+      coins = val;
+      totalEarned = val;
+      autoIncomeCarry = 0;
+      currentRankIndex = -1;
+      previewRankOverride = -1;
+      saveState();
+      pushProgressToFirebase(true);
+      updateUI();
+      showToast(`✏️ Баланс и всего: ${fmtNum(val)} 💰`);
+    });
+
     document.getElementById('copyProfileIdBtn').addEventListener('click', async () => {
       playerIdentity = getOrCreatePlayerIdentity();
       try {
@@ -7283,7 +7306,8 @@
       if (checkAutoClicker(clientX, clientY)) return;
       const overdriveNow = isOverdriveActive();
       const baseTapGain = getTapPower();
-      const energyCostPerTap = overdriveNow ? Math.max(1, Math.floor(baseTapGain * 0.5)) : baseTapGain;
+      const baseEnergyDrain = 1 + tapLevel;
+      const energyCostPerTap = overdriveNow ? Math.max(1, Math.floor(baseEnergyDrain * 0.5)) : baseEnergyDrain;
 
       const infEnNow = INFINITE_ENERGY || isInfiniteOverdriveNow();
       if (!infEnNow && energy < energyCostPerTap) {
