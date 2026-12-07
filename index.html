@@ -2113,13 +2113,13 @@
         <div class="setting-desc" id="localResetDesc">Нажми дважды для полного сброса локального сохранения на этом устройстве.</div>
       </div>
 
-      <div class="setting-group" id="settingsAllRanksGroup" style="display:none;">
+      <div class="setting-group" id="settingsAdminGroup" style="display:none;border-color:rgba(250,204,21,0.45);">
         <div class="setting-label-row">
-          <span class="setting-title" id="allRanksSettingTitle">👑 Все ранги</span>
-          <span class="setting-badge" style="color:#fde047;">ADMIN</span>
+          <span class="setting-title" id="adminSettingTitle" style="color:#fde047;">🛡️ Функции администратора</span>
+          <span class="setting-badge" style="color:#fde047;">OWNER</span>
         </div>
-        <button class="seg-btn active" id="openAllRanksBtn" style="width:100%;">📊 Открыть таблицу рангов</button>
-        <div class="setting-desc">Доступно только владельцу: названия, пороги, награды и эффекты.</div>
+        <button class="seg-btn active" id="openAdminPanelBtn" style="width:100%;border-color:#facc15;color:#fde047;background:rgba(250,204,21,0.14);">⚙️ Открыть панель администратора</button>
+        <div class="setting-desc">Видно и доступно строго тебе: ранги, сброс тестов, энергия, рулетка и овердрайв.</div>
       </div>
 
       <div class="setting-group" style="margin-bottom:0;" id="settingsProfileGroup">
@@ -2136,6 +2136,28 @@
     </div>
   </div>
 
+  <!-- Модалка функций администратора (строго для владельца) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-box" style="border-color:#facc15;">
+      <div class="modal-head">
+        <div class="modal-title" style="color:#fde047;">🛡️ Функции администратора</div>
+        <button class="modal-close-x" data-close="adminModal">✕</button>
+      </div>
+      <div class="item-list">
+        <button class="seg-btn active" id="adminOpenAllRanksBtn" style="width:100%;text-align:left;padding:10px 12px;">👑 Все ранги и награды</button>
+        <button class="seg-btn" id="adminRefillEnergyBtn" style="width:100%;text-align:left;padding:10px 12px;">⚡ Полная энергия + сброс кд рекламы</button>
+        <button class="seg-btn" id="adminResetSecretBtn" style="width:100%;text-align:left;padding:10px 12px;">♻️ Сбросить секретный протокол (у себя)</button>
+        <button class="seg-btn" id="adminResetSubQuestBtn" style="width:100%;text-align:left;padding:10px 12px;">♻️ Сбросить квест подписки (у себя)</button>
+        <button class="seg-btn" id="adminResetPromoBtn" style="width:100%;text-align:left;padding:10px 12px;">♻️ Сбросить промо (у себя)</button>
+        <button class="seg-btn" id="adminTriggerOverdriveBtn" style="width:100%;text-align:left;padding:10px 12px;">🔥 Запустить OVERDRIVE x3 (20с, ∞ ⚡)</button>
+        <button class="seg-btn" id="adminAddFreeSpinBtn" style="width:100%;text-align:left;padding:10px 12px;">🎡 +1 Бесплатная рулетка</button>
+        <button class="seg-btn" id="adminAddCoinsBtn" style="width:100%;text-align:left;padding:10px 12px;">💰 +50 000 монет (Тест)</button>
+        <button class="seg-btn" id="adminSpawnAnomalyBtn" style="width:100%;text-align:left;padding:10px 12px;">✨ Заспавнить Аномалию</button>
+        <button class="seg-btn" id="adminDbStatsBtn" style="width:100%;text-align:left;padding:10px 12px;">📊 Статистика базы и 20PLAYERS</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Модалка всех рангов (только для владельца) -->
   <div class="modal-backdrop" id="allRanksModal">
     <div class="modal-box">
@@ -2144,6 +2166,17 @@
         <button class="modal-close-x" data-close="allRanksModal">✕</button>
       </div>
       <div class="item-list" id="allRanksList"></div>
+    </div>
+  </div>
+
+  <!-- Модалка базы игроков (только для владельца) -->
+  <div class="modal-backdrop" id="adminDbModal">
+    <div class="modal-box" style="border-color:#facc15;">
+      <div class="modal-head">
+        <div class="modal-title" style="color:#fde047;">📊 База игроков и промо</div>
+        <button class="modal-close-x" data-close="adminDbModal">✕</button>
+      </div>
+      <div id="adminDbContent"></div>
     </div>
   </div>
 
@@ -2347,6 +2380,7 @@
     const OFFLINE_MAX_SEC = 3 * 60 * 60;
     const OFFLINE_RATE_FACTOR = 0.6;
     const OVERDRIVE_DURATION_MS = 10000;
+    const SECRET_OVERDRIVE_DURATION_MS = 20000;
     const FIREBASE_PUSH_MIN_INTERVAL_MS = 15000;
 
     const I18N = {
@@ -2562,7 +2596,8 @@
         promoErrUsed: 'Уже активировано',
         promoErrInvalid: 'Неверный код',
         promoX3Toast: '🎉 x3 к монетам на 3 часа!',
-        secretBalToast: '🕵️ СЕКРЕТНЫЙ ПРОТОКОЛ! +75 000 💰 и OVERDRIVE x3!',
+        secretBalToast: '🕵️ СЕКРЕТНЫЙ ПРОТОКОЛ! +75 000 💰 и OVERDRIVE x3 (20с, ∞ ⚡)!',
+        antiCheatToast: '🤖 Обнаружен автокликер! Пауза 5 сек',
         promoErrLimit: 'Лимит активаций исчерпан (20/20)',
         promoChecking: '⏳ Проверка...',
         promoNetErr: 'Ошибка сети, попробуй позже',
@@ -2810,7 +2845,8 @@
         promoErrUsed: 'Вже активовано',
         promoErrInvalid: 'Невірний код',
         promoX3Toast: '🎉 x3 до монет на 3 години!',
-        secretBalToast: '🕵️ СЕКРЕТНИЙ ПРОТОКОЛ! +75 000 💰 та OVERDRIVE x3!',
+        secretBalToast: '🕵️ СЕКРЕТНИЙ ПРОТОКОЛ! +75 000 💰 та OVERDRIVE x3 (20с, ∞ ⚡)!',
+        antiCheatToast: '🤖 Виявлено автоклікер! Пауза 5 сек',
         promoErrLimit: 'Ліміт активацій вичерпано (20/20)',
         promoChecking: '⏳ Перевірка...',
         promoNetErr: 'Помилка мережі, спробуй пізніше',
@@ -3058,7 +3094,8 @@
         promoErrUsed: 'Already redeemed',
         promoErrInvalid: 'Invalid code',
         promoX3Toast: '🎉 x3 coins for 3 hours!',
-        secretBalToast: '🕵️ SECRET PROTOCOL! +75,000 💰 & OVERDRIVE x3!',
+        secretBalToast: '🕵️ SECRET PROTOCOL! +75,000 💰 & OVERDRIVE x3 (20s, ∞ ⚡)!',
+        antiCheatToast: '🤖 Autoclicker detected! 5s pause',
         promoErrLimit: 'Promo limit reached (20/20)',
         promoChecking: '⏳ Checking...',
         promoNetErr: 'Network error, try again later',
@@ -3979,6 +4016,11 @@
     let comboCharge = 0;
     let overdriveEndTs = 0;
     let overdriveMult = 2;
+    let overdriveInfinite = false;
+    let overdriveDurationMs = OVERDRIVE_DURATION_MS;
+    function isInfiniteOverdriveNow() {
+      return overdriveInfinite && isOverdriveActive();
+    }
     let tapsSinceLastAnomaly = 0;
     let nextAnomalyTapTarget = 26 + Math.floor(Math.random() * 18);
     let activeAnomalyEl = null;
@@ -4002,7 +4044,7 @@
       const t = T();
       if (isOverdriveActive()) {
         const rem = getOverdriveRemainingSec();
-        const barPct = Math.min(100, Math.max(0, ((overdriveEndTs - Date.now()) / OVERDRIVE_DURATION_MS) * 100));
+        const barPct = Math.min(100, Math.max(0, ((overdriveEndTs - Date.now()) / Math.max(1, overdriveDurationMs)) * 100));
         hud.classList.add('overdrive');
         tapStageEl.classList.add('overdrive-active');
         lbl.textContent = t.overdriveLbl(rem, overdriveMult);
@@ -4530,6 +4572,8 @@
     const friendsModal = document.getElementById('friendsModal');
     const settingsModal = document.getElementById('settingsModal');
     const allRanksModal = document.getElementById('allRanksModal');
+    const adminModal = document.getElementById('adminModal');
+    const adminDbModal = document.getElementById('adminDbModal');
     const promoModal = document.getElementById('promoModal');
     const boostsModal = document.getElementById('boostsModal');
     const skinsModal = document.getElementById('skinsModal');
@@ -4809,9 +4853,9 @@
       document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.hints === '1') === Boolean(gameSettings.compactHints));
       });
-      const allRanksGrp = document.getElementById('settingsAllRanksGroup');
-      if (allRanksGrp) {
-        allRanksGrp.style.display = isOwnerAdmin() ? 'block' : 'none';
+      const adminGrp = document.getElementById('settingsAdminGroup');
+      if (adminGrp) {
+        adminGrp.style.display = isOwnerAdmin() ? 'block' : 'none';
       }
       renderSettingsProfile();
     }
@@ -5106,7 +5150,9 @@
           secretBalanceInFlight = false;
           addCoins(75000);
           overdriveMult = 3;
-          overdriveEndTs = Date.now() + OVERDRIVE_DURATION_MS;
+          overdriveInfinite = true;
+          overdriveDurationMs = SECRET_OVERDRIVE_DURATION_MS;
+          overdriveEndTs = Date.now() + SECRET_OVERDRIVE_DURATION_MS;
           spawnMegaLightning();
           playRewardSound();
           if (gameSettings.vibro && tg && tg.HapticFeedback) {
@@ -5504,11 +5550,208 @@
       });
     });
 
-    document.getElementById('openAllRanksBtn').addEventListener('click', () => {
+    document.getElementById('openAdminPanelBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      adminModal.classList.add('open');
+    });
+
+    document.getElementById('adminOpenAllRanksBtn').addEventListener('click', () => {
       if (!isOwnerAdmin()) return;
       renderAllRanksModal();
       allRanksModal.classList.add('open');
     });
+
+    document.getElementById('adminRefillEnergyBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      energy = getMaxEnergy();
+      lastAdWatchTs = 0;
+      adsUsedToday = 0;
+      localStorage.setItem('agenttap_last_ad_ts', '0');
+      localStorage.setItem('agenttap_ad_count', '0');
+      saveState();
+      updateUI();
+      showToast('⚡ Энергия и лимит рекламы восстановлены!');
+    });
+
+    document.getElementById('adminResetSecretBtn').addEventListener('click', async () => {
+      if (!isOwnerAdmin()) return;
+      localStorage.removeItem('agenttap_secret_bal_used');
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (baseUrl) {
+        try {
+          playerIdentity = getOrCreatePlayerIdentity();
+          await fetch(`${baseUrl}/secret_protocol/${encodeURIComponent(playerIdentity.id)}.json`, { method: 'DELETE' });
+        } catch (e) {}
+      }
+      showToast('♻️ Секретный протокол сброшен!');
+    });
+
+    document.getElementById('adminResetSubQuestBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      localStorage.removeItem('agenttap_channel_sub_quest');
+      channelSubQuest = { claimed: false, claimedAt: 0, rolledBack: false, freeSpinUsed: false, freeSpinPrize: null };
+      saveState();
+      updateUI();
+      showToast('♻️ Квест подписки сброшен!');
+    });
+
+    document.getElementById('adminResetPromoBtn').addEventListener('click', async () => {
+      if (!isOwnerAdmin()) return;
+      usedPromos = [];
+      localStorage.removeItem('agenttap_used_promos');
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (baseUrl) {
+        try {
+          playerIdentity = getOrCreatePlayerIdentity();
+          await fetch(`${baseUrl}/promo_claims/20PLAYERS/${encodeURIComponent(playerIdentity.id)}.json`, { method: 'DELETE' });
+        } catch (e) {}
+      }
+      saveState();
+      updateUI();
+      showToast('♻️ Промокоды сброшены!');
+    });
+
+    document.getElementById('adminTriggerOverdriveBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      overdriveMult = 3;
+      overdriveInfinite = true;
+      overdriveDurationMs = SECRET_OVERDRIVE_DURATION_MS;
+      overdriveEndTs = Date.now() + SECRET_OVERDRIVE_DURATION_MS;
+      spawnMegaLightning();
+      playRewardSound();
+      updateUI();
+      adminModal.classList.remove('open');
+      settingsModal.classList.remove('open');
+      showToast('🔥 OVERDRIVE x3 (20с, ∞ ⚡) запущен!');
+    });
+
+    document.getElementById('adminAddFreeSpinBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      freeWheelSpins += 1;
+      saveState();
+      updateUI();
+      showToast('🎡 +1 бесплатная рулетка добавлена!');
+    });
+
+    document.getElementById('adminAddCoinsBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      addCoins(50000);
+      playRewardSound();
+      saveState();
+      updateUI();
+      showToast('💰 +50 000 монет начислено!');
+    });
+
+    document.getElementById('adminSpawnAnomalyBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      adminModal.classList.remove('open');
+      settingsModal.classList.remove('open');
+      removeActiveAnomaly();
+      spawnAnomalyOrb();
+      showToast('✨ Аномалия заспавнена!');
+    });
+
+    async function loadAdminDbModal() {
+      if (!isOwnerAdmin()) return;
+      const contentEl = document.getElementById('adminDbContent');
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!contentEl || !baseUrl) return;
+      contentEl.innerHTML = `<div class="shop-info-desc" style="text-align:center;padding:16px 0;">⏳ Загрузка данных из Firebase...</div>`;
+      adminDbModal.classList.add('open');
+      try {
+        const [pResp, promoResp, secResp] = await Promise.all([
+          fetch(`${baseUrl}/players.json`),
+          fetch(`${baseUrl}/promo_claims/20PLAYERS.json`),
+          fetch(`${baseUrl}/secret_protocol.json`)
+        ]);
+        const pData = pResp.ok ? (await pResp.json()) || {} : {};
+        const promoData = promoResp.ok ? (await promoResp.json()) || {} : {};
+        const secData = secResp.ok ? (await secResp.json()) || {} : {};
+
+        const playersArr = Object.entries(pData).map(([key, val]) => ({
+          key,
+          id: String(val?.id || key),
+          name: String(val?.name || key),
+          coins: Number(val?.coins) || 0,
+          totalEarned: Number(val?.totalEarned) || 0,
+          prestige: Number(val?.prestige) || 0,
+          updatedAt: Number(val?.updatedAt) || 0
+        })).sort((a, b) => (b.totalEarned - a.totalEarned) || (b.updatedAt - a.updatedAt));
+
+        const promoArr = Object.entries(promoData).map(([key, val]) => ({
+          key,
+          name: String(val?.name || key),
+          claimedAt: Number(val?.claimedAt) || 0
+        })).sort((a, b) => b.claimedAt - a.claimedAt);
+
+        const secCount = Object.keys(secData).length;
+
+        const playersHtml = playersArr.length === 0
+          ? `<div class="shop-info-desc" style="text-align:center;padding:10px 0;">Пусто</div>`
+          : playersArr.map((p, idx) => {
+              const isTg = p.id.startsWith('tg_');
+              const hiddenTag = isHiddenPlayer(p) ? ' • 👁️ скрыт' : '';
+              return `
+                <div class="shop-card" style="padding:8px 10px;">
+                  <div style="min-width:0;flex:1;">
+                    <div class="shop-info-title" style="font-size:12px;">#${idx + 1} ${escapeHtml(p.name)} <span style="font-size:9.5px;color:#94a3b8;">(${isTg ? 'TG' : 'WEB'}${hiddenTag})</span></div>
+                    <div class="shop-info-desc">Всего: ${fmtNum(p.totalEarned)} 💰 • Баланс: ${fmtNum(p.coins)} • 💎 ${p.prestige}</div>
+                  </div>
+                  <button class="action-pill-btn" data-delplayer="${escapeHtml(p.key)}" style="background:rgba(220,38,38,0.28);border:1px solid #f87171;color:#fca5a5;padding:6px 8px;">🗑️</button>
+                </div>
+              `;
+            }).join('');
+
+        const promoHtml = promoArr.length === 0
+          ? `<div class="shop-info-desc">Пока никто не активировал</div>`
+          : promoArr.map((c, idx) => `<div class="shop-info-desc">#${idx + 1} <strong>${escapeHtml(c.name)}</strong></div>`).join('');
+
+        contentEl.innerHTML = `
+          <div class="panel-animate">
+            <div class="ref-stats-grid" style="margin-bottom:8px;">
+              <div class="ref-stat-box">
+                <div class="ref-stat-val">${playersArr.length}</div>
+                <div class="ref-stat-lbl">Игроков в БД</div>
+              </div>
+              <div class="ref-stat-box">
+                <div class="ref-stat-val" style="color:#fde047;">${promoArr.length}/20</div>
+                <div class="ref-stat-lbl">20PLAYERS • Секрет: ${secCount}</div>
+              </div>
+            </div>
+            <div class="quests-section-title">
+              <span>👥 Все игроки в Firebase</span>
+              <button class="lb-refresh-btn" id="refreshAdminDbBtn">🔄 Обновить</button>
+            </div>
+            <div class="item-list" style="margin-bottom:10px;">${playersHtml}</div>
+            <div class="quests-section-title"><span>🎟 Активации 20PLAYERS</span></div>
+            <div class="setting-group" style="margin-bottom:0;">${promoHtml}</div>
+          </div>
+        `;
+
+        const refBtn = document.getElementById('refreshAdminDbBtn');
+        if (refBtn) refBtn.addEventListener('click', loadAdminDbModal);
+
+        contentEl.querySelectorAll('[data-delplayer]').forEach(delBtn => {
+          delBtn.addEventListener('click', async () => {
+            if (!isOwnerAdmin()) return;
+            const key = delBtn.dataset.delplayer;
+            delBtn.disabled = true;
+            try {
+              await fetch(`${baseUrl}/players/${encodeURIComponent(key)}.json`, { method: 'DELETE' });
+              showToast('🗑️ Удалено из Firebase');
+              loadAdminDbModal();
+            } catch (e) {
+              delBtn.disabled = false;
+              showToast('⚠️ Ошибка удаления');
+            }
+          });
+        });
+      } catch (e) {
+        contentEl.innerHTML = `<div class="shop-info-desc" style="text-align:center;color:#f87171;">⚠️ Ошибка чтения Firebase</div>`;
+      }
+    }
+
+    document.getElementById('adminDbStatsBtn').addEventListener('click', loadAdminDbModal);
 
     document.getElementById('copyProfileIdBtn').addEventListener('click', async () => {
       playerIdentity = getOrCreatePlayerIdentity();
@@ -6740,7 +6983,7 @@
       });
     });
 
-    [offlineModal, friendsModal, settingsModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, settingsModal, adminModal, adminDbModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
@@ -6852,8 +7095,9 @@
       autoPillEl.innerHTML = `🤖+<span id="autoRate">${fmtNum(autoPerSec)}</span>/${t.sec}`;
       prestigePillEl.textContent = `💎x${mult}`;
 
-      maxEnergyEl.textContent = INFINITE_ENERGY ? t.infEnergy : fmtNum(maxEn);
-      if (INFINITE_ENERGY) {
+      const infEnNow = INFINITE_ENERGY || isInfiniteOverdriveNow();
+      maxEnergyEl.textContent = infEnNow ? t.infEnergy : fmtNum(maxEn);
+      if (infEnNow) {
         energyEl.textContent = '∞';
         energyTimerEl.textContent = t.infEnergy;
         energyFillEl.style.width = '100%';
@@ -6977,17 +7221,77 @@
       setTimeout(() => balanceBoxEl.classList.remove('bump'), 110);
     }
 
+    const MAX_HUMAN_CPS = 22;
+    let recentTapTimes = [];
+    let recentTapIntervals = [];
+    let lastTapTimeMs = 0;
+    let lastTapCoord = null;
+    let sameSpotRobotCount = 0;
+    let antiCheatUntil = 0;
+    let lastAntiCheatToastTs = 0;
+
+    function checkAutoClicker(clientX, clientY) {
+      const now = performance.now();
+      if (now < antiCheatUntil) {
+        if (now - lastAntiCheatToastTs > 1500) {
+          lastAntiCheatToastTs = now;
+          showToast(T().antiCheatToast);
+        }
+        return true;
+      }
+
+      recentTapTimes = recentTapTimes.filter(ts => now - ts < 1000);
+      if (recentTapTimes.length >= MAX_HUMAN_CPS) {
+        return true;
+      }
+      recentTapTimes.push(now);
+
+      if (lastTapTimeMs > 0 && clientX && clientY && lastTapCoord) {
+        const dt = now - lastTapTimeMs;
+        const dx = Math.abs(clientX - lastTapCoord.x);
+        const dy = Math.abs(clientY - lastTapCoord.y);
+        if (dt > 0 && dt < 240 && dx <= 1.5 && dy <= 1.5) {
+          recentTapIntervals.push(dt);
+          if (recentTapIntervals.length > 12) recentTapIntervals.shift();
+          sameSpotRobotCount += 1;
+          if (sameSpotRobotCount >= 12 && recentTapIntervals.length >= 12) {
+            const minDt = Math.min(...recentTapIntervals);
+            const maxDt = Math.max(...recentTapIntervals);
+            if (maxDt - minDt <= 6) {
+              antiCheatUntil = now + 5000;
+              sameSpotRobotCount = 0;
+              recentTapIntervals = [];
+              lastAntiCheatToastTs = now;
+              showToast(T().antiCheatToast);
+              return true;
+            }
+          }
+        } else {
+          sameSpotRobotCount = 0;
+          recentTapIntervals = [];
+        }
+      }
+
+      lastTapTimeMs = now;
+      if (clientX && clientY) {
+        lastTapCoord = { x: clientX, y: clientY };
+      }
+      return false;
+    }
+
     function handleTap(clientX, clientY) {
+      if (checkAutoClicker(clientX, clientY)) return;
       const overdriveNow = isOverdriveActive();
       const baseTapGain = getTapPower();
       const energyCostPerTap = overdriveNow ? Math.max(1, Math.floor(baseTapGain * 0.5)) : baseTapGain;
 
-      if (!INFINITE_ENERGY && energy < energyCostPerTap) {
+      const infEnNow = INFINITE_ENERGY || isInfiniteOverdriveNow();
+      if (!infEnNow && energy < energyCostPerTap) {
         showToast(T().noEnergy);
         return;
       }
 
-      if (!INFINITE_ENERGY) {
+      if (!infEnNow) {
         energy = Math.max(0, energy - energyCostPerTap);
       }
 
@@ -6996,6 +7300,8 @@
         if (comboCharge >= 100) {
           comboCharge = 0;
           overdriveMult = 2;
+          overdriveInfinite = false;
+          overdriveDurationMs = OVERDRIVE_DURATION_MS;
           overdriveEndTs = Date.now() + OVERDRIVE_DURATION_MS;
           playRewardSound();
           showToast(T().overdriveStartToast);
@@ -7043,6 +7349,7 @@
     let pointerDownActive = false;
 
     tapBtn.addEventListener('pointerdown', (e) => {
+      if (e && e.isTrusted === false) return;
       pointerDownActive = true;
       handleTap(e.clientX, e.clientY);
     });
@@ -7052,6 +7359,7 @@
     });
 
     tapBtn.addEventListener('click', (e) => {
+      if (e && e.isTrusted === false) return;
       if (pointerDownActive) {
         pointerDownActive = false;
         return;
