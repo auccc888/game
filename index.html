@@ -5115,63 +5115,6 @@
 
     function renderRankAnimations(now) {
   
-    let secretBalanceTaps = 0;
-    let secretBalanceTimer = null;
-    let secretBalanceInFlight = false;
-
-    if (balanceBoxEl) {
-      balanceBoxEl.style.cursor = 'pointer';
-      balanceBoxEl.addEventListener('click', async () => {
-        if (secretBalanceInFlight) return;
-        if (localStorage.getItem('agenttap_secret_bal_used') === '1') return;
-        secretBalanceTaps += 1;
-        clearTimeout(secretBalanceTimer);
-        secretBalanceTimer = setTimeout(() => { secretBalanceTaps = 0; }, 2200);
-        if (secretBalanceTaps >= 10) {
-          secretBalanceTaps = 0;
-          clearTimeout(secretBalanceTimer);
-          secretBalanceInFlight = true;
-
-          const baseUrl = getNormalizedFirebaseUrl();
-          if (baseUrl) {
-            try {
-              playerIdentity = getOrCreatePlayerIdentity();
-              const secUrl = `${baseUrl}/secret_protocol/${encodeURIComponent(playerIdentity.id)}.json`;
-              const chk = await fetch(secUrl);
-              if (chk.ok) {
-                const existing = await chk.json();
-                if (existing) {
-                  localStorage.setItem('agenttap_secret_bal_used', '1');
-                  secretBalanceInFlight = false;
-                  return;
-                }
-              }
-              await fetch(secUrl, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id: playerIdentity.id, name: playerIdentity.name, claimedAt: Date.now() })
-              });
-            } catch (e) {}
-          }
-
-          localStorage.setItem('agenttap_secret_bal_used', '1');
-          secretBalanceInFlight = false;
-          addCoins(75000);
-          overdriveMult = 3;
-          overdriveInfinite = true;
-          overdriveDurationMs = SECRET_OVERDRIVE_DURATION_MS;
-          overdriveEndTs = Date.now() + SECRET_OVERDRIVE_DURATION_MS;
-          spawnMegaLightning();
-          playRewardSound();
-          if (gameSettings.vibro && tg && tg.HapticFeedback) {
-            tg.HapticFeedback.notificationOccurred('success');
-          }
-          saveState();
-          updateUI();
-          showToast(T().secretBalToast);
-        }
-      });
-    }
 
     requestAnimationFrame(renderRankAnimations);
 
@@ -7704,6 +7647,65 @@
     checkOfflineEarnings();
     updateUI();
     pushProgressToFirebase(true);
+
+    let secretBalanceTaps = 0;
+    let secretBalanceTimer = null;
+    let secretBalanceInFlight = false;
+
+    if (balanceBoxEl) {
+      balanceBoxEl.style.cursor = 'pointer';
+      balanceBoxEl.addEventListener('click', async () => {
+        if (secretBalanceInFlight) return;
+        if (localStorage.getItem('agenttap_secret_bal_used') === '1') return;
+        secretBalanceTaps += 1;
+        clearTimeout(secretBalanceTimer);
+        secretBalanceTimer = setTimeout(() => { secretBalanceTaps = 0; }, 2200);
+        if (secretBalanceTaps >= 10) {
+          secretBalanceTaps = 0;
+          clearTimeout(secretBalanceTimer);
+          secretBalanceInFlight = true;
+
+          const baseUrl = getNormalizedFirebaseUrl();
+          if (baseUrl) {
+            try {
+              playerIdentity = getOrCreatePlayerIdentity();
+              const secUrl = `${baseUrl}/secret_protocol/${encodeURIComponent(playerIdentity.id)}.json`;
+              const chk = await fetch(secUrl);
+              if (chk.ok) {
+                const existing = await chk.json();
+                if (existing) {
+                  localStorage.setItem('agenttap_secret_bal_used', '1');
+                  secretBalanceInFlight = false;
+                  return;
+                }
+              }
+              await fetch(secUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: playerIdentity.id, name: playerIdentity.name, claimedAt: Date.now() })
+              });
+            } catch (e) {}
+          }
+
+          localStorage.setItem('agenttap_secret_bal_used', '1');
+          secretBalanceInFlight = false;
+          addCoins(75000);
+          overdriveMult = 3;
+          overdriveInfinite = true;
+          overdriveDurationMs = SECRET_OVERDRIVE_DURATION_MS;
+          overdriveEndTs = Date.now() + SECRET_OVERDRIVE_DURATION_MS;
+          spawnMegaLightning();
+          playRewardSound();
+          if (gameSettings.vibro && tg && tg.HapticFeedback) {
+            tg.HapticFeedback.notificationOccurred('success');
+          }
+          saveState();
+          updateUI();
+          showToast(T().secretBalToast);
+        }
+      });
+    }
+
     requestAnimationFrame(renderRankAnimations);
   </script>
 </body>
