@@ -2155,8 +2155,12 @@
         <button class="seg-btn" id="adminSpawnAnomalyBtn" style="width:100%;text-align:left;padding:10px 12px;">✨ Заспавнить Аномалию</button>
         <button class="seg-btn" id="adminDbStatsBtn" style="width:100%;text-align:left;padding:10px 12px;">📊 Статистика базы и 20PLAYERS</button>
         <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
-          <input type="number" class="lb-nick-input" id="adminSetCoinsInput" placeholder="Новый баланс (напр. 500000)" min="0">
-          <button class="lb-refresh-btn" id="adminSetCoinsBtn" style="border-color:#facc15;color:#fde047;">✏️ Задать</button>
+          <input type="number" class="lb-nick-input" id="adminSetCoinsInput" placeholder="Баланс (напр. 500000)" min="0">
+          <button class="lb-refresh-btn" id="adminSetCoinsBtn" style="border-color:#facc15;color:#fde047;">✏️ Баланс</button>
+        </div>
+        <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
+          <input type="number" class="lb-nick-input" id="adminSetEarnedInput" placeholder="Общий заработок (напр. 1000000)" min="0">
+          <button class="lb-refresh-btn" id="adminSetEarnedBtn" style="border-color:#facc15;color:#fde047;">✏️ Доход</button>
         </div>
       </div>
     </div>
@@ -5766,14 +5770,28 @@
         return;
       }
       coins = val;
-      totalEarned = val;
       autoIncomeCarry = 0;
+      saveState();
+      pushProgressToFirebase(true);
+      updateUI();
+      showToast(`✏️ Баланс: ${fmtNum(val)} 💰`);
+    });
+
+    document.getElementById('adminSetEarnedBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      const inp = document.getElementById('adminSetEarnedInput');
+      const val = Math.floor(Number(inp ? inp.value : 0));
+      if (isNaN(val) || val < 0) {
+        showToast('⚠️ Введи число от 0');
+        return;
+      }
+      totalEarned = val;
       currentRankIndex = -1;
       previewRankOverride = -1;
       saveState();
       pushProgressToFirebase(true);
       updateUI();
-      showToast(`✏️ Баланс и всего: ${fmtNum(val)} 💰`);
+      showToast(`✏️ Общий заработок: ${fmtNum(val)} 💰`);
     });
 
     document.getElementById('copyProfileIdBtn').addEventListener('click', async () => {
