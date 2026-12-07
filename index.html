@@ -204,7 +204,7 @@
     }
 
     body.q-4k {
-      --ui-blur: 24px;
+      --ui-blur: 10px;
     }
     body.q-4k .bg-photo {
       filter: hue-rotate(var(--agent-hue)) brightness(0.82) contrast(1.18) saturate(1.26);
@@ -238,7 +238,7 @@
       filter: drop-shadow(0 0 8px var(--accent));
     }
     body.q-4k .balance-box {
-      filter: drop-shadow(0 0 14px var(--accent-glow));
+      text-shadow: 0 0 14px var(--accent-glow);
     }
 
     /* ============================================================================ */
@@ -971,8 +971,119 @@
 
     .bottom-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
+    }
+
+    .idea-textarea {
+      width: 100%;
+      min-height: 58px;
+      max-height: 110px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(6, 9, 19, 0.88);
+      color: #f8fafc;
+      font-family: 'Rubik', sans-serif;
+      font-size: 12px;
+      resize: vertical;
+      outline: none;
+      margin-bottom: 7px;
+      user-select: text;
+    }
+    .idea-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .ideas-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .idea-card {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .idea-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .idea-author {
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .idea-body {
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+
+    .idea-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .idea-vote-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .idea-vote-btn {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .idea-vote-btn.voted-up {
+      border-color: #4ade80;
+      background: rgba(34, 197, 94, 0.22);
+      color: #86efac;
+    }
+
+    .idea-vote-btn.voted-down {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.22);
+      color: #fca5a5;
+    }
+
+    .idea-admin-bar {
+      display: flex;
+      gap: 4px;
+    }
+
+    .idea-admin-btn {
+      padding: 4px 7px;
+      border-radius: 7px;
+      border: 1px solid rgba(250, 204, 21, 0.4);
+      background: rgba(250, 204, 21, 0.12);
+      color: #fde047;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .btn-secondary {
@@ -1950,6 +2061,7 @@
       <div class="bottom-row">
         <button class="btn-secondary btn-promo" id="openPromoBtn">🎟 Промокод</button>
         <button class="btn-secondary" id="openFriendsBtn">👥 Друзья</button>
+        <button class="btn-secondary" id="openIdeasBtn">💡 Идеи</button>
       </div>
 
       <div class="nav-dock">
@@ -1979,6 +2091,17 @@
         <button class="modal-btn modal-cancel" id="claimOfflineBtn">💰 Забрать</button>
         <button class="modal-btn modal-submit" id="claimOffline2xBtn" style="background:linear-gradient(135deg,#fde047,#f59e0b);color:#060913;">⭐ Забрать x2 (1 ⭐)</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Модалка идей и голосования -->
+  <div class="modal-backdrop" id="ideasModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="ideasModalTitle">💡 Идеи игроков</div>
+        <button class="modal-close-x" data-close="ideasModal">✕</button>
+      </div>
+      <div id="ideasContent"></div>
     </div>
   </div>
 
@@ -2537,6 +2660,20 @@
         off: 'ВЫКЛ',
         promoBtn: '🎟 Промокод',
         friendsBtn: '👥 Друзья',
+        ideasBtn: '💡 Идеи',
+        ideasModalTitle: '💡 Идеи игроков',
+        ideasPlaceholder: 'Я хочу, чтобы в AgentTap было...',
+        ideasPublishBtn: 'Опубликовать',
+        ideasTabVoting: '🔥 Голосование',
+        ideasTabApproved: '✅ Одобрено',
+        ideasTabProgress: '🛠️ В работе',
+        ideasEmpty: 'В этом разделе пока нет идей.',
+        ideasLoading: '⏳ Загрузка идей...',
+        ideasTooShort: '⚠️ Напиши идею подробнее (минимум 6 символов)',
+        ideasCooldown: (s) => `⏳ Подожди ${s}с перед следующей идеей`,
+        ideasSentToast: '💡 Идея опубликована!',
+        ideasVoteUp: '👍',
+        ideasGoalLbl: (u, g) => `${u} из ${g} 👍`,
         navTap: '👆 Тап',
         navBoosts: '⚡ Буст',
         navSkins: '🎨 Скины',
@@ -2792,6 +2929,20 @@
         off: 'ВИМК',
         promoBtn: '🎟 Промокод',
         friendsBtn: '👥 Друзі',
+        ideasBtn: '💡 Ідеї',
+        ideasModalTitle: '💡 Ідеї гравців',
+        ideasPlaceholder: 'Я хочу, щоб у AgentTap було...',
+        ideasPublishBtn: 'Опублікувати',
+        ideasTabVoting: '🔥 Голосування',
+        ideasTabApproved: '✅ Схвалено',
+        ideasTabProgress: '🛠️ В роботі',
+        ideasEmpty: 'У цьому розділі поки немає ідей.',
+        ideasLoading: '⏳ Завантаження ідей...',
+        ideasTooShort: '⚠️ Напиши ідею детальніше (мінімум 6 символів)',
+        ideasCooldown: (s) => `⏳ Зачекай ${s}с перед наступною ідеєю`,
+        ideasSentToast: '💡 Ідею опубліковано!',
+        ideasVoteUp: '👍',
+        ideasGoalLbl: (u, g) => `${u} з ${g} 👍`,
         navTap: '👆 Тап',
         navBoosts: '⚡ Буст',
         navSkins: '🎨 Скіни',
@@ -3048,6 +3199,20 @@
         off: 'OFF',
         promoBtn: '🎟 Promo Code',
         friendsBtn: '👥 Friends',
+        ideasBtn: '💡 Ideas',
+        ideasModalTitle: '💡 Player Ideas',
+        ideasPlaceholder: 'I want AgentTap to have...',
+        ideasPublishBtn: 'Publish',
+        ideasTabVoting: '🔥 Voting',
+        ideasTabApproved: '✅ Approved',
+        ideasTabProgress: '🛠️ In Progress',
+        ideasEmpty: 'No ideas in this tab yet.',
+        ideasLoading: '⏳ Loading ideas...',
+        ideasTooShort: '⚠️ Write at least 6 characters',
+        ideasCooldown: (s) => `⏳ Wait ${s}s before posting again`,
+        ideasSentToast: '💡 Idea published!',
+        ideasVoteUp: '👍',
+        ideasGoalLbl: (u, g) => `${u} of ${g} 👍`,
         navTap: '👆 Tap',
         navBoosts: '⚡ Boost',
         navSkins: '🎨 Skins',
@@ -4671,9 +4836,11 @@
     const adBtn = document.getElementById('adBtn');
     const tapBtn = document.getElementById('tapBtn');
     const openFriendsBtn = document.getElementById('openFriendsBtn');
+    const openIdeasBtn = document.getElementById('openIdeasBtn');
 
     const offlineModal = document.getElementById('offlineModal');
     const friendsModal = document.getElementById('friendsModal');
+    const ideasModal = document.getElementById('ideasModal');
     const settingsModal = document.getElementById('settingsModal');
     const allRanksModal = document.getElementById('allRanksModal');
     const adminModal = document.getElementById('adminModal');
@@ -4720,15 +4887,15 @@
     function getQualityDpr() {
       const devDpr = window.devicePixelRatio || 1;
       if (gameSettings.quality === '480p') return 0.45;
-      if (gameSettings.quality === '2k') return Math.max(1.5, Math.min(devDpr, 2.0));
-      if (gameSettings.quality === '4k') return Math.max(2.0, Math.min(devDpr, 3.0));
+      if (gameSettings.quality === '2k') return Math.min(1.75, Math.max(1.35, devDpr));
+      if (gameSettings.quality === '4k') return Math.min(2.0, Math.max(1.6, devDpr));
       return Math.min(devDpr, 1.25);
     }
 
     function getDensityScale() {
       if (gameSettings.quality === '480p') return 0.35;
-      if (gameSettings.quality === '2k') return 1.55;
-      if (gameSettings.quality === '4k') return 2.1;
+      if (gameSettings.quality === '2k') return 1.2;
+      if (gameSettings.quality === '4k') return 1.35;
       return 1.0;
     }
 
@@ -4744,6 +4911,7 @@
 
       setText('settingsModalTitle', t.settingsTitle);
       setText('friendsModalTitle', t.friendsModalTitle);
+      setText('ideasModalTitle', t.ideasModalTitle);
       setText('turboTitle', t.turboTitle);
       setText('turboDesc', t.turboDesc);
       setText('langSettingTitle', t.langTitle);
@@ -4793,6 +4961,7 @@
 
       setText('openPromoBtn', t.promoBtn);
       setText('openFriendsBtn', t.friendsBtn);
+      setText('openIdeasBtn', t.ideasBtn);
       setText('navTapBtn', t.navTap);
       setText('navBoostsBtn', t.navBoosts);
       setText('navSkinsBtn', t.navSkins);
@@ -4861,6 +5030,7 @@
       if (prestigeModal.classList.contains('open')) renderPrestigeModal();
       if (hubModal.classList.contains('open')) renderHubContent();
       if (friendsModal.classList.contains('open')) renderFriendsModal();
+      if (ideasModal.classList.contains('open')) renderIdeasModal();
       if (leaderboardModal.classList.contains('open')) renderLeaderboardContent();
     }
 
@@ -7193,6 +7363,249 @@
       await loadLeaderboardFromFirebase();
     });
 
+
+    /* ==================== ДОСКА ИДЕЙ И ГОЛОСОВАНИЕ ==================== */
+    const IDEA_VOTE_GOAL = 50;
+    let currentIdeasTab = 'voting';
+    let cachedIdeasList = [];
+    let ideasLoading = false;
+    let lastIdeaPostTs = parseInt(localStorage.getItem('agenttap_last_idea_ts'), 10) || 0;
+
+    function formatIdeaAge(ts) {
+      const sec = Math.max(1, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return `${sec}${T().sec}`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return gameSettings.lang === 'en' ? `${min}m` : `${min}м`;
+      const hrs = Math.floor(min / 60);
+      if (hrs < 24) return gameSettings.lang === 'en' ? `${hrs}h` : `${hrs}ч`;
+      const days = Math.floor(hrs / 24);
+      return gameSettings.lang === 'en' ? `${days}d` : `${days}д`;
+    }
+
+    async function loadIdeasFromFirebase() {
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) return;
+      ideasLoading = true;
+      renderIdeasModal();
+      try {
+        const resp = await fetch(`${baseUrl}/ideas.json`);
+        const data = resp.ok ? (await resp.json()) || {} : {};
+        cachedIdeasList = Object.entries(data).map(([key, val]) => {
+          const votes = (val && typeof val.votes === 'object' && val.votes) ? val.votes : {};
+          let up = 0;
+          let down = 0;
+          Object.values(votes).forEach(v => {
+            if (v === 1) up += 1;
+            else if (v === -1) down += 1;
+          });
+          return {
+            key,
+            authorId: String(val?.authorId || ''),
+            authorName: String(val?.authorName || 'Agent'),
+            text: String(val?.text || ''),
+            status: String(val?.status || 'voting'),
+            createdAt: Number(val?.createdAt) || 0,
+            votes,
+            up,
+            down,
+            score: up - down
+          };
+        }).filter(x => x.text.trim().length > 0);
+      } catch (e) {
+        cachedIdeasList = [];
+      } finally {
+        ideasLoading = false;
+        if (ideasModal.classList.contains('open')) renderIdeasModal();
+      }
+    }
+
+    function renderIdeasModal() {
+      const t = T();
+      const contentEl = document.getElementById('ideasContent');
+      if (!contentEl) return;
+      playerIdentity = getOrCreatePlayerIdentity();
+      const adminMode = isOwnerAdmin();
+
+      const filtered = cachedIdeasList
+        .filter(it => it.status === currentIdeasTab)
+        .sort((a, b) => (b.score - a.score) || (b.createdAt - a.createdAt));
+
+      let listHtml = '';
+      if (ideasLoading) {
+        listHtml = `<div class="shop-info-desc" style="text-align:center;padding:16px 0;">${t.ideasLoading}</div>`;
+      } else if (filtered.length === 0) {
+        listHtml = `<div class="shop-info-desc" style="text-align:center;padding:16px 0;">${t.ideasEmpty}</div>`;
+      } else {
+        listHtml = filtered.map(it => {
+          const myVote = it.votes[playerIdentity.id] || 0;
+          const pct = Math.min(100, Math.floor((it.up / IDEA_VOTE_GOAL) * 100));
+          const adminBtns = adminMode ? `
+            <div class="idea-admin-bar">
+              <button class="idea-admin-btn" data-ideastatus="${escapeHtml(it.key)}:voting">🔥</button>
+              <button class="idea-admin-btn" data-ideastatus="${escapeHtml(it.key)}:approved">✅</button>
+              <button class="idea-admin-btn" data-ideastatus="${escapeHtml(it.key)}:in_progress">🛠️</button>
+              <button class="idea-admin-btn" data-ideadel="${escapeHtml(it.key)}" style="border-color:#f87171;color:#fca5a5;">🗑️</button>
+            </div>
+          ` : '';
+
+          return `
+            <div class="idea-card">
+              <div class="idea-meta">
+                <span class="idea-author">🕵️ ${escapeHtml(it.authorName)}</span>
+                <span>${formatIdeaAge(it.createdAt)}</span>
+              </div>
+              <div class="idea-body">${escapeHtml(it.text)}</div>
+              <div class="ach-bar-bg" style="margin-top:0;">
+                <div class="ach-bar-fill" style="width:${pct}%;"></div>
+              </div>
+              <div class="idea-actions">
+                <div class="idea-vote-group">
+                  <button class="idea-vote-btn ${myVote === 1 ? 'voted-up' : ''}" data-ideavote="${escapeHtml(it.key)}:1">${t.ideasVoteUp} ${it.up}</button>
+                  <button class="idea-vote-btn ${myVote === -1 ? 'voted-down' : ''}" data-ideavote="${escapeHtml(it.key)}:-1">👎 ${it.down}</button>
+                  <span style="font-size:10px;color:#94a3b8;">${t.ideasGoalLbl(it.up, IDEA_VOTE_GOAL)}</span>
+                </div>
+                ${adminBtns}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      contentEl.innerHTML = `
+        <div class="panel-animate">
+          <div class="setting-group" style="margin-bottom:10px;">
+            <textarea class="idea-textarea" id="ideaInputBox" maxlength="160" placeholder="${escapeHtml(t.ideasPlaceholder)}"></textarea>
+            <button class="modal-btn modal-submit" id="publishIdeaBtn" style="width:100%;">${t.ideasPublishBtn}</button>
+          </div>
+          <div class="ideas-tabs">
+            <button class="hub-tab-btn ${currentIdeasTab === 'voting' ? 'active' : ''}" data-ideatab="voting">${t.ideasTabVoting}</button>
+            <button class="hub-tab-btn ${currentIdeasTab === 'approved' ? 'active' : ''}" data-ideatab="approved">${t.ideasTabApproved}</button>
+            <button class="hub-tab-btn ${currentIdeasTab === 'in_progress' ? 'active' : ''}" data-ideatab="in_progress">${t.ideasTabProgress}</button>
+          </div>
+          <div class="item-list">${listHtml}</div>
+        </div>
+      `;
+
+      contentEl.querySelectorAll('[data-ideatab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentIdeasTab = btn.dataset.ideatab;
+          renderIdeasModal();
+        });
+      });
+
+      const pubBtn = document.getElementById('publishIdeaBtn');
+      const inpBox = document.getElementById('ideaInputBox');
+      if (pubBtn && inpBox) {
+        pubBtn.addEventListener('click', async () => {
+          const rawText = inpBox.value.trim();
+          if (rawText.length < 6) {
+            showToast(t.ideasTooShort);
+            return;
+          }
+          const cdRem = Math.ceil((120000 - (Date.now() - lastIdeaPostTs)) / 1000);
+          if (!isOwnerAdmin() && lastIdeaPostTs > 0 && cdRem > 0) {
+            showToast(t.ideasCooldown(cdRem));
+            return;
+          }
+          const baseUrl = getNormalizedFirebaseUrl();
+          if (!baseUrl) return;
+          pubBtn.disabled = true;
+          try {
+            playerIdentity = getOrCreatePlayerIdentity();
+            const ideaId = `idea_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            await fetch(`${baseUrl}/ideas/${encodeURIComponent(ideaId)}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                authorId: playerIdentity.id,
+                authorName: playerIdentity.name,
+                text: rawText.slice(0, 160),
+                status: 'voting',
+                createdAt: Date.now(),
+                votes: { [playerIdentity.id]: 1 }
+              })
+            });
+            lastIdeaPostTs = Date.now();
+            localStorage.setItem('agenttap_last_idea_ts', String(lastIdeaPostTs));
+            currentIdeasTab = 'voting';
+            showToast(t.ideasSentToast);
+            await loadIdeasFromFirebase();
+          } catch (e) {
+            pubBtn.disabled = false;
+            showToast('⚠️ Firebase error');
+          }
+        });
+      }
+
+      contentEl.querySelectorAll('[data-ideavote]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const [key, valStr] = btn.dataset.ideavote.split(':');
+          const valNum = Number(valStr);
+          const item = cachedIdeasList.find(x => x.key === key);
+          const baseUrl = getNormalizedFirebaseUrl();
+          if (!item || !baseUrl) return;
+          playerIdentity = getOrCreatePlayerIdentity();
+          const cur = item.votes[playerIdentity.id] || 0;
+          const nextVote = cur === valNum ? 0 : valNum;
+
+          if (cur === 1) item.up -= 1;
+          if (cur === -1) item.down -= 1;
+          if (nextVote === 1) { item.up += 1; item.votes[playerIdentity.id] = 1; }
+          else if (nextVote === -1) { item.down += 1; item.votes[playerIdentity.id] = -1; }
+          else { delete item.votes[playerIdentity.id]; }
+          item.score = item.up - item.down;
+          renderIdeasModal();
+
+          const voteUrl = `${baseUrl}/ideas/${encodeURIComponent(key)}/votes/${encodeURIComponent(playerIdentity.id)}.json`;
+          if (nextVote === 0) {
+            fetch(voteUrl, { method: 'DELETE' }).catch(() => {});
+          } else {
+            fetch(voteUrl, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(nextVote)
+            }).catch(() => {});
+          }
+        });
+      });
+
+      contentEl.querySelectorAll('[data-ideastatus]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!isOwnerAdmin()) return;
+          const [key, newStatus] = btn.dataset.ideastatus.split(':');
+          const baseUrl = getNormalizedFirebaseUrl();
+          if (!baseUrl) return;
+          await fetch(`${baseUrl}/ideas/${encodeURIComponent(key)}/status.json`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newStatus)
+          });
+          const item = cachedIdeasList.find(x => x.key === key);
+          if (item) item.status = newStatus;
+          renderIdeasModal();
+          showToast('✅ Статус обновлён');
+        });
+      });
+
+      contentEl.querySelectorAll('[data-ideadel]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!isOwnerAdmin()) return;
+          const key = btn.dataset.ideadel;
+          const baseUrl = getNormalizedFirebaseUrl();
+          if (!baseUrl) return;
+          await fetch(`${baseUrl}/ideas/${encodeURIComponent(key)}.json`, { method: 'DELETE' });
+          cachedIdeasList = cachedIdeasList.filter(x => x.key !== key);
+          renderIdeasModal();
+          showToast('🗑️ Идея удалена');
+        });
+      });
+    }
+
+    openIdeasBtn.addEventListener('click', () => {
+      ideasModal.classList.add('open');
+      loadIdeasFromFirebase();
+    });
+
     openFriendsBtn.addEventListener('click', () => {
       renderFriendsModal();
       friendsModal.classList.add('open');
@@ -7234,7 +7647,7 @@
       });
     });
 
-    [offlineModal, friendsModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, ideasModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
@@ -7472,14 +7885,25 @@
       setTimeout(() => balanceBoxEl.classList.remove('bump'), 110);
     }
 
-    const MAX_HUMAN_CPS = 22;
+    const MAX_HUMAN_CPS = 38;
+    const MAX_3SEC_TAPS = 95;
     let recentTapTimes = [];
+    let recent3SecTaps = [];
     let recentTapIntervals = [];
     let lastTapTimeMs = 0;
     let lastTapCoord = null;
     let sameSpotRobotCount = 0;
     let antiCheatUntil = 0;
     let lastAntiCheatToastTs = 0;
+
+    function triggerAntiCheat(now) {
+      antiCheatUntil = now + 5000;
+      sameSpotRobotCount = 0;
+      recentTapIntervals = [];
+      recent3SecTaps = [];
+      lastAntiCheatToastTs = now;
+      showToast(T().antiCheatToast);
+    }
 
     function checkAutoClicker(clientX, clientY) {
       const now = performance.now();
@@ -7493,27 +7917,32 @@
 
       recentTapTimes = recentTapTimes.filter(ts => now - ts < 1000);
       if (recentTapTimes.length >= MAX_HUMAN_CPS) {
+        triggerAntiCheat(now);
         return true;
       }
       recentTapTimes.push(now);
+
+      recent3SecTaps = recent3SecTaps.filter(ts => now - ts < 3000);
+      recent3SecTaps.push(now);
+      if (recent3SecTaps.length >= MAX_3SEC_TAPS) {
+        triggerAntiCheat(now);
+        return true;
+      }
 
       if (lastTapTimeMs > 0 && clientX && clientY && lastTapCoord) {
         const dt = now - lastTapTimeMs;
         const dx = Math.abs(clientX - lastTapCoord.x);
         const dy = Math.abs(clientY - lastTapCoord.y);
-        if (dt > 0 && dt < 240 && dx <= 1.5 && dy <= 1.5) {
+        if (dt > 0 && dt < 260 && dx <= 15 && dy <= 15) {
           recentTapIntervals.push(dt);
-          if (recentTapIntervals.length > 12) recentTapIntervals.shift();
+          if (recentTapIntervals.length > 14) recentTapIntervals.shift();
           sameSpotRobotCount += 1;
-          if (sameSpotRobotCount >= 12 && recentTapIntervals.length >= 12) {
+          if (sameSpotRobotCount >= 14 && recentTapIntervals.length >= 14) {
             const minDt = Math.min(...recentTapIntervals);
             const maxDt = Math.max(...recentTapIntervals);
-            if (maxDt - minDt <= 6) {
-              antiCheatUntil = now + 5000;
-              sameSpotRobotCount = 0;
-              recentTapIntervals = [];
-              lastAntiCheatToastTs = now;
-              showToast(T().antiCheatToast);
+            const avgDt = recentTapIntervals.reduce((a, b) => a + b, 0) / recentTapIntervals.length;
+            if (avgDt < 140 && (maxDt - minDt) <= 55) {
+              triggerAntiCheat(now);
               return true;
             }
           }
