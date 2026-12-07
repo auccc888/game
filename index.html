@@ -2220,6 +2220,11 @@
           <button class="seg-btn active" data-sound="1" id="soundOnBtn">Вкл</button>
           <button class="seg-btn" data-sound="0" id="soundOffBtn">Выкл</button>
         </div>
+        <div class="seg-grid-3" id="soundVolSegGroup" style="margin-top:6px;">
+          <button class="seg-btn" data-vol="0.25" id="volLowBtn">🔈 25%</button>
+          <button class="seg-btn active" data-vol="0.6" id="volMidBtn">🔉 60%</button>
+          <button class="seg-btn" data-vol="1" id="volHighBtn">🔊 100%</button>
+        </div>
         <div class="setting-desc" id="soundSettingDesc">Синтезатор звука: тапы, прокачки, награды и гром.</div>
       </div>
 
@@ -2248,6 +2253,30 @@
 
       <div class="setting-group">
         <div class="setting-label-row">
+          <span class="setting-title" id="compactNumSettingTitle">🔢 Формат чисел</span>
+          <span class="setting-badge" id="compactNumStatusBadge">1 000</span>
+        </div>
+        <div class="seg-grid-2" id="compactNumSegGroup">
+          <button class="seg-btn active" data-cnum="0" id="cnumFullBtn">1 000 000</button>
+          <button class="seg-btn" data-cnum="1" id="cnumShortBtn">1.5M / 100K</button>
+        </div>
+        <div class="setting-desc" id="compactNumSettingDesc">Переключает длинные числа в компактный вид (K, M, B).</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
+          <span class="setting-title" id="floatNumSettingTitle">💬 Цифры при тапе (+...)</span>
+          <span class="setting-badge" id="floatNumStatusBadge">ВКЛ</span>
+        </div>
+        <div class="seg-grid-2" id="floatNumSegGroup">
+          <button class="seg-btn active" data-fnum="1" id="fnumOnBtn">Вкл</button>
+          <button class="seg-btn" data-fnum="0" id="fnumOffBtn">Выкл</button>
+        </div>
+        <div class="setting-desc" id="floatNumSettingDesc">Отключает всплывающие числа над кнопкой при быстрой игре.</div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label-row">
           <span class="setting-title" id="hintsSettingTitle">💡 Компактные подсказки</span>
           <span class="setting-badge" id="hintsStatusBadge">ВЫКЛ</span>
         </div>
@@ -2263,9 +2292,10 @@
           <span class="setting-title" id="linksSettingTitle">📣 Канал и связь</span>
           <span class="setting-badge">TG</span>
         </div>
-        <div class="seg-grid-2">
+        <div class="seg-grid-3">
           <button class="seg-btn" id="openChannelBtn">📢 Канал</button>
           <button class="seg-btn" id="openSupportBtn">💬 Поддержка</button>
+          <button class="seg-btn" id="openYoutubeBtn">▶️ YouTube</button>
         </div>
         <div class="setting-desc" id="linksSettingDesc">Новости обновлений, промокоды и связь по вопросам игры.</div>
       </div>
@@ -2290,6 +2320,21 @@
           <button class="profile-copy-btn" id="copyProfileIdBtn">📋 Копировать</button>
         </div>
         <div class="profile-stats-grid" id="profileStatsGrid"></div>
+      </div>
+
+      <div class="setting-group" style="margin-top:10px;margin-bottom:0;">
+        <div class="setting-label-row">
+          <span class="setting-title" id="aboutGameSettingTitle">ℹ️ Об игре</span>
+          <span class="setting-badge">v1.6</span>
+        </div>
+        <div class="seg-grid-2" style="gap:6px;">
+          <button class="seg-btn" id="openHowToPlayBtn">📖 Как играть</button>
+          <button class="seg-btn" id="openChangelogBtn">📜 Что нового</button>
+          <button class="seg-btn" id="openMyStatsBtn">📊 Статистика</button>
+          <button class="seg-btn" id="openRulesBtn">⚖️ Правила</button>
+          <button class="seg-btn" id="openFaqBtn">❓ FAQ</button>
+          <button class="seg-btn" id="openPublicRanksBtn">🏅 Ранги</button>
+        </div>
       </div>
     </div>
   </div>
@@ -2355,6 +2400,83 @@
         <button class="modal-close-x" data-close="adminDbModal">✕</button>
       </div>
       <div id="adminDbContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка "Как играть" -->
+  <div class="modal-backdrop" id="howToPlayModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="howToPlayModalTitle">📖 Как играть и механики</div>
+        <button class="modal-close-x" data-close="howToPlayModal">✕</button>
+      </div>
+      <div class="item-list" id="howToPlayContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка "Что нового" -->
+  <div class="modal-backdrop" id="changelogModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="changelogModalTitle">📜 Что нового (v1.6)</div>
+        <button class="modal-close-x" data-close="changelogModal">✕</button>
+      </div>
+      <div class="item-list" id="changelogContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка личной статистики и рекордов -->
+  <div class="modal-backdrop" id="myStatsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="myStatsModalTitle">📊 Личная статистика</div>
+        <button class="modal-close-x" data-close="myStatsModal">✕</button>
+      </div>
+      <div id="myStatsContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка правил игры -->
+  <div class="modal-backdrop" id="rulesModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="rulesModalTitle">⚖️ Правила игры</div>
+        <button class="modal-close-x" data-close="rulesModal">✕</button>
+      </div>
+      <div class="item-list" id="rulesContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка FAQ -->
+  <div class="modal-backdrop" id="faqModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="faqModalTitle">❓ Частые вопросы</div>
+        <button class="modal-close-x" data-close="faqModal">✕</button>
+      </div>
+      <div class="item-list" id="faqContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка справочника рангов (для всех игроков) -->
+  <div class="modal-backdrop" id="publicRanksModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="publicRanksModalTitle">🏅 Ранги и награды</div>
+        <button class="modal-close-x" data-close="publicRanksModal">✕</button>
+      </div>
+      <div class="item-list" id="publicRanksList"></div>
+    </div>
+  </div>
+
+  <!-- Экран блокировки -->
+  <div class="modal-backdrop" id="banOverlay" style="z-index:200;background:rgba(3,6,15,0.96);">
+    <div class="modal-box" style="border-color:#ef4444;text-align:center;">
+      <div class="modal-title" style="color:#f87171;margin-bottom:8px;">🚫 Аккаунт заблокирован</div>
+      <div class="shop-info-desc" style="font-size:12.5px;line-height:1.45;margin-bottom:12px;">
+        Доступ ограничен администратором за нарушение правил честной игры.
+      </div>
+      <button class="seg-btn" id="banSupportBtn" style="width:100%;">💬 Написать в поддержку</button>
     </div>
   </div>
 
@@ -2462,6 +2584,7 @@
     const BOT_PLAY_URL = "https://t.me/AgentTap_bot/play";
     const TG_CHANNEL_USERNAME = "@AgentTapChannel";
     const TG_CHANNEL_URL = "https://t.me/AgentTapChannel";
+    const YT_CHANNEL_URL = "https://www.youtube.com/@AgentTapGameTg";
     const TG_SUPPORT_URL_RU = "https://t.me/AgentTapSupporBot";
     const TG_SUPPORT_URL_EN = "https://t.me/AgentTapSupportENbot";
 
@@ -2640,6 +2763,25 @@
         profileStreakWheelLbl: 'Серия / Колесо',
         profileUpgAchLbl: 'Апгрейды / Ачивки',
         profileSkinsPromoLbl: 'Скины / Промо',
+        compactNumTitle: '🔢 Формат чисел',
+        compactNumDesc: 'Переключает длинные числа в компактный вид (K, M, B).',
+        cnumFull: '1 000 000',
+        cnumShort: '1.5M / 100K',
+        floatNumTitle: '💬 Цифры при тапе (+...)',
+        floatNumDesc: 'Отключает всплывающие числа над кнопкой при быстрой игре.',
+        aboutGameTitle: 'ℹ️ Об игре',
+        howToPlayBtn: '📖 Как играть',
+        changelogBtn: '📜 Что нового',
+        howToPlayTitle: '📖 Как играть и механики',
+        changelogTitle: '📜 Что нового (v1.6)',
+        myStatsBtn: '📊 Статистика',
+        rulesBtn: '⚖️ Правила',
+        myStatsTitle: '📊 Личная статистика',
+        rulesTitle: '⚖️ Правила игры',
+        faqBtn: '❓ FAQ',
+        publicRanksBtn: '🏅 Ранги',
+        faqTitle: '❓ Частые вопросы',
+        publicRanksTitle: '🏅 Ранги и награды',
         hintsTitle: '💡 Компактные подсказки',
         hintsDesc: 'Убирает описания и телеметрию в меню настроек.',
         hintsHide: 'Скрыть',
@@ -2909,6 +3051,25 @@
         profileStreakWheelLbl: 'Серія / Колесо',
         profileUpgAchLbl: 'Апгрейди / Ачівки',
         profileSkinsPromoLbl: 'Скіни / Промо',
+        compactNumTitle: '🔢 Формат чисел',
+        compactNumDesc: 'Перемикає довгі числа у компактний вигляд (K, M, B).',
+        cnumFull: '1 000 000',
+        cnumShort: '1.5M / 100K',
+        floatNumTitle: '💬 Цифри при тапі (+...)',
+        floatNumDesc: 'Вимикає спливаючі числа над кнопкою під час швидкої гри.',
+        aboutGameTitle: 'ℹ️ Про гру',
+        howToPlayBtn: '📖 Як грати',
+        changelogBtn: '📜 Що нового',
+        howToPlayTitle: '📖 Як грати та механіки',
+        changelogTitle: '📜 Що нового (v1.6)',
+        myStatsBtn: '📊 Статистика',
+        rulesBtn: '⚖️ Правила',
+        myStatsTitle: '📊 Особиста статистика',
+        rulesTitle: '⚖️ Правила гри',
+        faqBtn: '❓ FAQ',
+        publicRanksBtn: '🏅 Ранги',
+        faqTitle: '❓ Часті питання',
+        publicRanksTitle: '🏅 Ранги та нагороди',
         hintsTitle: '💡 Компактні підказки',
         hintsDesc: 'Прибирає описи та телеметрію в меню налаштувань.',
         hintsHide: 'Сховати',
@@ -3179,6 +3340,25 @@
         profileStreakWheelLbl: 'Streak / Wheel',
         profileUpgAchLbl: 'Upgrades / Achiev.',
         profileSkinsPromoLbl: 'Skins / Promos',
+        compactNumTitle: '🔢 Number Format',
+        compactNumDesc: 'Switches long numbers to compact format (K, M, B).',
+        cnumFull: '1,000,000',
+        cnumShort: '1.5M / 100K',
+        floatNumTitle: '💬 Tap Numbers (+...)',
+        floatNumDesc: 'Hides floating numbers above the button during fast tapping.',
+        aboutGameTitle: 'ℹ️ About Game',
+        howToPlayBtn: '📖 How to Play',
+        changelogBtn: '📜 What’s New',
+        howToPlayTitle: '📖 How to Play & Mechanics',
+        changelogTitle: '📜 What’s New (v1.6)',
+        myStatsBtn: '📊 Stats',
+        rulesBtn: '⚖️ Rules',
+        myStatsTitle: '📊 Personal Stats',
+        rulesTitle: '⚖️ Game Rules',
+        faqBtn: '❓ FAQ',
+        publicRanksBtn: '🏅 Ranks',
+        faqTitle: '❓ Frequently Asked Questions',
+        publicRanksTitle: '🏅 Ranks & Rewards',
         hintsTitle: '💡 Compact Hints',
         hintsDesc: 'Hides descriptions and telemetry inside Settings.',
         hintsHide: 'Hide',
@@ -3385,7 +3565,15 @@
     }
 
     function fmtNum(n) {
-      return Math.floor(Number(n || 0)).toLocaleString(getNumberLocale());
+      const val = Math.floor(Number(n || 0));
+      if (typeof gameSettings !== 'undefined' && gameSettings && gameSettings.compactNumbers) {
+        const abs = Math.abs(val);
+        if (abs >= 1e12) return (val / 1e12).toFixed(2).replace(/\.00$/, '') + 'T';
+        if (abs >= 1e9) return (val / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
+        if (abs >= 1e6) return (val / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+        if (abs >= 1e3) return (val / 1e3).toFixed(1).replace(/\.0$/, '') + 'K';
+      }
+      return val.toLocaleString(getNumberLocale());
     }
 
     let gameSettings = Object.assign(
@@ -3396,8 +3584,11 @@
         fx: true,
         lightning: true,
         sound: true,
+        soundVolume: 0.6,
         vibro: true,
         smoothMotion: true,
+        compactNumbers: false,
+        floatingNumbers: true,
         compactHints: false,
         turboBackup: null
       },
@@ -3649,7 +3840,8 @@
       osc.type = isCrit ? 'sawtooth' : 'triangle';
       osc.frequency.setValueAtTime((isCrit ? 760 : 520) + Math.random() * 120, now);
       osc.frequency.exponentialRampToValueAtTime(isCrit ? 260 : 195, now + (isCrit ? 0.09 : 0.05));
-      gain.gain.setValueAtTime(isCrit ? 0.11 : 0.075, now);
+      const v = Number(gameSettings.soundVolume) || 0.6;
+      gain.gain.setValueAtTime((isCrit ? 0.11 : 0.075) * v, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + (isCrit ? 0.095 : 0.055));
       osc.connect(gain);
       gain.connect(ac.destination);
@@ -3667,7 +3859,7 @@
         const gain = ac.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now + idx * 0.045);
-        gain.gain.setValueAtTime(0.08, now + idx * 0.045);
+        gain.gain.setValueAtTime(0.08 * (Number(gameSettings.soundVolume) || 0.6), now + idx * 0.045);
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.14);
         osc.connect(gain);
         gain.connect(ac.destination);
@@ -3686,7 +3878,7 @@
         const gain = ac.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now + idx * 0.055);
-        gain.gain.setValueAtTime(0.09, now + idx * 0.055);
+        gain.gain.setValueAtTime(0.09 * (Number(gameSettings.soundVolume) || 0.6), now + idx * 0.055);
         gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.18);
         osc.connect(gain);
         gain.connect(ac.destination);
@@ -3725,7 +3917,7 @@
 
       const rumbleGain = ac.createGain();
       rumbleGain.gain.setValueAtTime(0.01, now);
-      rumbleGain.gain.linearRampToValueAtTime(0.35, now + 0.045);
+      rumbleGain.gain.linearRampToValueAtTime(0.35 * (Number(gameSettings.soundVolume) || 0.6), now + 0.045);
       rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + rumbleDur);
 
       rumbleSrc.connect(lowpass);
@@ -3752,7 +3944,7 @@
       bandpass.Q.setValueAtTime(0.65, now);
 
       const crackGain = ac.createGain();
-      crackGain.gain.setValueAtTime(0.18, now);
+      crackGain.gain.setValueAtTime(0.18 * (Number(gameSettings.soundVolume) || 0.6), now);
       crackGain.gain.exponentialRampToValueAtTime(0.001, now + crackDur);
 
       crackSrc.connect(bandpass);
@@ -3849,6 +4041,10 @@
     let totalEarned = Math.max(coins, Math.floor(parseInt(localStorage.getItem('agenttap_total_earned'), 10) || 0));
     let totalTaps = parseInt(localStorage.getItem('agenttap_total_taps'), 10) || 0;
     let upgradesBought = parseInt(localStorage.getItem('agenttap_upgrades_bought'), 10) || 0;
+    let personalStats = Object.assign(
+      { tapEarned: 0, autoEarned: 0, maxTapHit: 0, overdriveCount: 0, anomaliesCaught: 0, maxDailyStreak: 0, timePlayedSec: 0 },
+      safeJsonParse(localStorage.getItem('agenttap_personal_stats'), {})
+    );
     let tapLevel = parseInt(localStorage.getItem('agenttap_tap_lvl'), 10) || 0;
     let autoLevel = parseInt(localStorage.getItem('agenttap_auto'), 10) || 0;
     let energyLevel = parseInt(localStorage.getItem('agenttap_energy_lvl'), 10) || 0;
@@ -4339,6 +4535,7 @@
           tg.HapticFeedback.notificationOccurred('success');
         }
 
+        personalStats.anomaliesCaught += 1;
         if (chosen.kind === 'coins') {
           const bonus = Math.max(250, getTapPower() * 35);
           addCoins(bonus);
@@ -4555,7 +4752,7 @@
               rankIdx: rIdx,
               updatedAt: Number(val.updatedAt) || 0
             };
-            if (!isHiddenPlayer(entry) && (entry.totalEarned > 0 || entry.prestige > 0)) {
+            if (!isHiddenPlayer(entry) && !val.banned && (entry.totalEarned > 0 || entry.prestige > 0)) {
               list.push(entry);
             }
           }
@@ -4843,6 +5040,12 @@
     const ideasModal = document.getElementById('ideasModal');
     const settingsModal = document.getElementById('settingsModal');
     const allRanksModal = document.getElementById('allRanksModal');
+    const howToPlayModal = document.getElementById('howToPlayModal');
+    const changelogModal = document.getElementById('changelogModal');
+    const myStatsModal = document.getElementById('myStatsModal');
+    const rulesModal = document.getElementById('rulesModal');
+    const faqModal = document.getElementById('faqModal');
+    const publicRanksModal = document.getElementById('publicRanksModal');
     const adminModal = document.getElementById('adminModal');
     const adminDbModal = document.getElementById('adminDbModal');
     const adminPlayersModal = document.getElementById('adminPlayersModal');
@@ -4933,6 +5136,27 @@
       setText('profileSettingTitle', t.profileTitle);
       setText('profileRoleBadge', t.profileBadge);
       setText('copyProfileIdBtn', t.profileCopy);
+      setText('compactNumSettingTitle', t.compactNumTitle);
+      setText('compactNumSettingDesc', t.compactNumDesc);
+      setText('cnumFullBtn', t.cnumFull);
+      setText('cnumShortBtn', t.cnumShort);
+      setText('floatNumSettingTitle', t.floatNumTitle);
+      setText('floatNumSettingDesc', t.floatNumDesc);
+      setText('fnumOnBtn', t.btnOn);
+      setText('fnumOffBtn', t.btnOff);
+      setText('aboutGameSettingTitle', t.aboutGameTitle);
+      setText('openHowToPlayBtn', t.howToPlayBtn);
+      setText('openChangelogBtn', t.changelogBtn);
+      setText('howToPlayModalTitle', t.howToPlayTitle);
+      setText('changelogModalTitle', t.changelogTitle);
+      setText('openMyStatsBtn', t.myStatsBtn);
+      setText('openRulesBtn', t.rulesBtn);
+      setText('myStatsModalTitle', t.myStatsTitle);
+      setText('rulesModalTitle', t.rulesTitle);
+      setText('openFaqBtn', t.faqBtn);
+      setText('openPublicRanksBtn', t.publicRanksBtn);
+      setText('faqModalTitle', t.faqTitle);
+      setText('publicRanksModalTitle', t.publicRanksTitle);
       setText('hintsSettingTitle', t.hintsTitle);
       setText('hintsSettingDesc', t.hintsDesc);
       setText('hintsHideBtn', t.hintsHide);
@@ -5057,6 +5281,8 @@
       const soundBadge = document.getElementById('soundStatusBadge');
       const vibroBadge = document.getElementById('vibroStatusBadge');
       const motionBadge = document.getElementById('motionStatusBadge');
+      const cnumBadge = document.getElementById('compactNumStatusBadge');
+      const fnumBadge = document.getElementById('floatNumStatusBadge');
       const hintsBadge = document.getElementById('hintsStatusBadge');
 
       if (turboBtn) {
@@ -5111,6 +5337,8 @@
       if (soundBadge) soundBadge.textContent = gameSettings.sound ? t.on : t.off;
       if (vibroBadge) vibroBadge.textContent = gameSettings.vibro ? t.on : t.off;
       if (motionBadge) motionBadge.textContent = gameSettings.smoothMotion !== false ? t.on : t.off;
+      if (cnumBadge) cnumBadge.textContent = gameSettings.compactNumbers ? '1.5M' : '1 000';
+      if (fnumBadge) fnumBadge.textContent = gameSettings.floatingNumbers !== false ? t.on : t.off;
       if (hintsBadge) hintsBadge.textContent = gameSettings.compactHints ? t.on : t.off;
 
       document.querySelectorAll('#langSegGroup .seg-btn').forEach(b => {
@@ -5136,6 +5364,16 @@
       });
       document.querySelectorAll('#motionSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.motion === '1') === (gameSettings.smoothMotion !== false));
+      });
+      const curVol = Number(gameSettings.soundVolume) || 0.6;
+      document.querySelectorAll('#soundVolSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', Math.abs(Number(b.dataset.vol) - curVol) < 0.05);
+      });
+      document.querySelectorAll('#compactNumSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.cnum === '1') === Boolean(gameSettings.compactNumbers));
+      });
+      document.querySelectorAll('#floatNumSegGroup .seg-btn').forEach(b => {
+        b.classList.toggle('active', (b.dataset.fnum === '1') === (gameSettings.floatingNumbers !== false));
       });
       document.querySelectorAll('#hintsSegGroup .seg-btn').forEach(b => {
         b.classList.toggle('active', (b.dataset.hints === '1') === Boolean(gameSettings.compactHints));
@@ -5792,6 +6030,350 @@
       });
     });
 
+    document.querySelectorAll('#soundVolSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.soundVolume = Number(btn.dataset.vol) || 0.6;
+        saveSettings();
+        applyGameSettings();
+        if (gameSettings.sound) playTapSound();
+        showToast(`🔊 ${Math.round(gameSettings.soundVolume * 100)}%`);
+      });
+    });
+
+    document.querySelectorAll('#compactNumSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.compactNumbers = btn.dataset.cnum === '1';
+        saveSettings();
+        applyGameSettings();
+        showToast(`🔢 ${gameSettings.compactNumbers ? '1.5M / 100K' : '1 000 000'}`);
+      });
+    });
+
+    document.querySelectorAll('#floatNumSegGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameSettings.floatingNumbers = btn.dataset.fnum === '1';
+        saveSettings();
+        applyGameSettings();
+        showToast(`💬 ${gameSettings.floatingNumbers ? T().on : T().off}`);
+      });
+    });
+
+    function renderHowToPlayModal() {
+      const el = document.getElementById('howToPlayContent');
+      if (!el) return;
+      const lang = gameSettings.lang;
+      const items = lang === 'en' ? [
+        ['⚡ Combo & OVERDRIVE', 'Tap fast to fill the combo bar to 100% and trigger OVERDRIVE x2 (double tap power, half energy drain for 10s).'],
+        ['✨ Anomalies', 'Glowing orbs appear randomly during taps — tap them before they vanish for instant coins, +35% energy, or x2 income!'],
+        ['💎 Prestige', 'Once you reach the coin goal, Prestige resets coins & upgrades in exchange for a permanent income multiplier.'],
+        ['🕵️ Offline Income', 'Upgrading Autoclick earns 60% of your auto-income per second while away (up to 3 hours).'],
+        ['👥 Friends & Channel', 'Invite friends for +10,000 💰 and +5% permanent income each. Unsubscribing from @AgentTapChannel within 30 days rolls back the quest rewards.']
+      ] : lang === 'ua' ? [
+        ['⚡ Комбо та OVERDRIVE', 'Тапай швидко, щоб заповнити шкалу комбо до 100% і увімкнути OVERDRIVE x2 (подвійний клік і вдвічі менша витрата енергії на 10с).'],
+        ['✨ Аномалії', 'Під час гри з’являються сфери — встигни натиснути, щоб отримати монети, +35% енергії або буст x2 на 20с!'],
+        ['💎 Переродження', 'Накопичивши потрібну суму, скидаєш монети й прокачки заради постійного множника доходу назавжди.'],
+        ['🕵️ Офлайн-дохід', 'Автоклік працює навіть коли ти не в грі: 60% від автодоходу/сек до 3 годин відсутності.'],
+        ['👥 Друзі та Канал', 'За кожного друга: +10 000 💰 і +5% до доходу назавжди. При відписці від @AgentTapChannel протягом 30 днів нагороди за квест відкочуються.']
+      ] : [
+        ['⚡ Комбо и OVERDRIVE', 'Тапай быстро, чтобы заполнить шкалу комбо до 100% и включить OVERDRIVE x2 (двойной клик и вдвое меньше расход энергии на 10с).'],
+        ['✨ Аномалии', 'Во время тапов появляются сферы — успей нажать на них ради монет, +35% энергии или буста x2 на 20с!'],
+        ['💎 Перерождение', 'Накопив нужную сумму, сбрасываешь монеты и прокачки ради постоянного множителя дохода навсегда.'],
+        ['🕵️ Офлайн-доход', 'Автоклик работает даже вне игры: начисляется 60% от автодохода/сек до 3 часов отсутствия.'],
+        ['👥 Друзья и Канал', 'За каждого друга: +10 000 💰 и +5% к доходу навсегда. При отписке от @AgentTapChannel в течение 30 дней награды за квест откатываются.']
+      ];
+      const formulaItem = lang === 'en'
+        ? ['🧮 Exact Formulas & Limits', 'Income = Base × Prestige × (1 + Friends×5%, max +100%) × Boosters × Overdrive. Offline: 60% auto/s up to 3h. Wheel: once per 3h. Ads: 3/day (5m cooldown).']
+        : lang === 'ua'
+          ? ['🧮 Точні формули та ліміти', 'Дохід = База × Престиж × (1 + Друзі×5%, макс. +100%) × Бусти × Overdrive. Офлайн: 60% авто/с до 3 год. Колесо: раз на 3 год. Реклама: 3/день (кд 5 хв).']
+          : ['🧮 Точные формулы и лимиты', 'Доход = База × Престиж × (1 + Друзья×5%, макс. +100%) × Бустеры × Overdrive. Офлайн: 60% авто/с до 3 ч. Колесо: 1 раз в 3 ч. Реклама: 3/день (кд 5 мин).'];
+      items.push(formulaItem);
+      el.innerHTML = items.map(([title, desc]) => `
+        <div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <div class="shop-info-title">${title}</div>
+          <div class="shop-info-desc" style="line-height:1.4;">${desc}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderChangelogModal() {
+      const el = document.getElementById('changelogContent');
+      if (!el) return;
+      const lang = gameSettings.lang;
+      const logs = lang === 'en' ? [
+        ['v1.6 — Settings & QoL', 'Added compact numbers (1.5M), tap numbers toggle, sound volume, How to Play guide, and Changelog.'],
+        ['v1.5 — Player Ideas & 4K Fix', 'Added the Ideas & Voting board on the main screen, 120 FPS & 2K quality, 4K GPU optimization, and 4-finger friendly anti-autoclicker.'],
+        ['v1.4 — 8 Ranks & Rewards', 'Expanded to 8 ranks with coin rewards on every rank-up, fixed booster energy drain, and added 5-min ad cooldown.'],
+        ['v1.3 — Channel Quest & Friends', 'Moved Friends to a standalone window, added smooth UI animations, and added the permanent @AgentTapChannel quest.'],
+        ['v1.2 — Referrals, Stars & Languages', 'Added referral system (+5% per friend), RU/UA/EN localization, language-aware support bots, and 1 ⭐ Telegram Stars payments.'],
+        ['v1.1 — Events, Combo & Top', 'Added Combo & OVERDRIVE x2, Anomaly orbs, Lucky Wheel, daily/weekly/secret missions, offline income, and Firebase leaderboard.'],
+        ['v1.0 — AgentTap Launch', 'Core clicker with 4 upgrades, temporary boosters, skin & aura shop, 480p/1080p/4K graphics, and Prestige 💎.']
+      ] : lang === 'ua' ? [
+        ['v1.6 — Налаштування та зручність', 'Додано компактні числа (1.5M), вимкнення цифр при тапі, гучність звуку, довідку «Як грати» та список оновлень.'],
+        ['v1.5 — Ідеї гравців і 4K', 'Додано дошку Ідей із голосуванням на головний екран, 120 FPS і 2K, оптимізацію 4K та антиклікер з підтримкою 4 пальців.'],
+        ['v1.4 — 8 рангів і нагороди', '8 оновлених рангів з нагородами за кожен новий ранг, фікс витрати енергії при бустах, 5-хв кулдаун реклами.'],
+        ['v1.3 — Завдання каналу та Друзі', 'Окреме вікно «Друзі», плавні анімації інтерфейсу та постійне завдання за підписку на @AgentTapChannel.'],
+        ['v1.2 — Реферали, Зірки та Мови', 'Реферальна система (+5% за друга), локалізація RU/UA/EN, підтримка за мовою та оплата 1 ⭐ (Telegram Stars).'],
+        ['v1.1 — Івенти, Комбо та Топ', 'Шкала Комбо й OVERDRIVE x2, сфери Аномалії, Колесо удачі, щоденні/щотижневі/секретні місії, офлайн-дохід і рейтинг Firebase.'],
+        ['v1.0 — Запуск AgentTap', 'Базовий клікер: 4 прокачки, бустери, магазин скінів та аур, графіка 480p/1080p/4K і Переродження 💎.']
+      ] : [
+        ['v1.6 — Настройки и удобство', 'Добавлены компактные числа (1.5M), отключение цифр при тапе, громкость звука, справка «Как играть» и история обновлений.'],
+        ['v1.5 — Идеи игроков и 4K', 'Добавлена доска Идей с голосованием на главный экран, 120 FPS и 2K, оптимизация 4K и антикликер с поддержкой 4 пальцев.'],
+        ['v1.4 — 8 рангов и награды', '8 обновлённых рангов с денежными наградами за повышение, фикс расхода энергии при бустах и 5-мин кд рекламы.'],
+        ['v1.3 — Задание канала и Друзья', 'Отдельное окно «Друзья», плавные анимации и постоянное задание за подписку на @AgentTapChannel.'],
+        ['v1.2 — Рефералы, Звёзды и Языки', 'Реферальная система (+5% за друга), локализация RU/UA/EN, поддержка по языкам и оплата 1 ⭐ (Telegram Stars).'],
+        ['v1.1 — Ивенты, Комбо и Топ', 'Шкала Комбо и OVERDRIVE x2, сферы Аномалии, Колесо удачи, ежедневные/недельные/секретные миссии, офлайн-доход и рейтинг Firebase.'],
+        ['v1.0 — Запуск AgentTap', 'Базовый кликер: 4 прокачки, бустеры, магазин скинов и аур, графика 480p/1080p/4K и Перерождение 💎.']
+      ];
+      const roadmapHtml = lang === 'en'
+        ? `<div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:#facc15;background:rgba(250,204,21,0.08);">
+            <div class="shop-info-title" style="color:#fde047;">🚀 Coming Soon in AgentTap</div>
+            <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• ×5 / MAX upgrade buttons<br>• Safe Crack mini-game (every 6h)<br>• Mega-Crit ×5 (1.5% chance)<br>• Top-3 crown badges 🥇🥈🥉</div>
+          </div>`
+        : lang === 'ua'
+          ? `<div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:#facc15;background:rgba(250,204,21,0.08);">
+              <div class="shop-info-title" style="color:#fde047;">🚀 Скоро в AgentTap</div>
+              <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• Кнопки прокачки ×5 / МАКС<br>• Міні-гра «Злам сейфа» (раз на 6 год)<br>• Мега-крит ×5 (шанс 1.5%)<br>• Медалі Топ-3 біля ніку 🥇🥈🥉</div>
+            </div>`
+          : `<div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:#facc15;background:rgba(250,204,21,0.08);">
+              <div class="shop-info-title" style="color:#fde047;">🚀 Скоро в AgentTap</div>
+              <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• Кнопки прокачки ×5 / МАКС<br>• Мини-игра «Взлом сейфа» (раз в 6ч)<br>• Мега-крит ×5 (шанс 1.5%)<br>• Значки Топ-3 рядом с ником 🥇🥈🥉</div>
+            </div>`;
+      el.innerHTML = roadmapHtml + logs.map(([title, desc]) => `
+        <div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <div class="shop-info-title" style="color:var(--accent);">${title}</div>
+          <div class="shop-info-desc" style="line-height:1.4;">${desc}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('openHowToPlayBtn').addEventListener('click', () => {
+      renderHowToPlayModal();
+      howToPlayModal.classList.add('open');
+    });
+
+    document.getElementById('openChangelogBtn').addEventListener('click', () => {
+      renderChangelogModal();
+      changelogModal.classList.add('open');
+    });
+
+    function formatTimePlayed(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const remS = s % 60;
+      if (gameSettings.lang === 'en') {
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return `${m}m ${remS}s`;
+        return `${remS}s`;
+      }
+      if (gameSettings.lang === 'ua') {
+        if (h > 0) return `${h}г ${m}хв`;
+        if (m > 0) return `${m}хв ${remS}с`;
+        return `${remS}с`;
+      }
+      if (h > 0) return `${h}ч ${m}м`;
+      if (m > 0) return `${m}м ${remS}с`;
+      return `${remS}с`;
+    }
+
+    function renderMyStatsModal() {
+      const el = document.getElementById('myStatsContent');
+      if (!el) return;
+      const lang = gameSettings.lang;
+      const lbls = lang === 'en' ? {
+        tapE: 'Earned by Taps', autoE: 'Earned by Auto', maxHit: 'Best Single Tap',
+        od: 'OVERDRIVE Count', anom: 'Anomalies Caught', streak: 'Best Daily Streak',
+        time: 'Time in Game', taps: 'Total Taps'
+      } : lang === 'ua' ? {
+        tapE: 'Зароблено тапами', autoE: 'Зароблено автокліком', maxHit: 'Рекорд 1 кліку',
+        od: 'Запусків OVERDRIVE', anom: 'Спіймано аномалій', streak: 'Рекорд серії днів',
+        time: 'Часу в грі', taps: 'Усього тапів'
+      } : {
+        tapE: 'Заработано тапами', autoE: 'Заработано автокликом', maxHit: 'Рекорд 1 клика',
+        od: 'Запусков OVERDRIVE', anom: 'Поймано аномалий', streak: 'Рекорд серии дней',
+        time: 'Времени в игре', taps: 'Всего тапов'
+      };
+      const bestStreak = Math.max(dailyStreak, personalStats.maxDailyStreak || 0);
+      el.innerHTML = `
+        <div class="profile-stats-grid panel-animate">
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.tapE}</div><div class="profile-stat-val">👆 ${fmtNum(personalStats.tapEarned)} 💰</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.autoE}</div><div class="profile-stat-val">🤖 ${fmtNum(personalStats.autoEarned)} 💰</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.maxHit}</div><div class="profile-stat-val">💥 ${fmtNum(personalStats.maxTapHit)} 💰</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.od}</div><div class="profile-stat-val">🔥 ${fmtNum(personalStats.overdriveCount)}</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.anom}</div><div class="profile-stat-val">✨ ${fmtNum(personalStats.anomaliesCaught)}</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.streak}</div><div class="profile-stat-val">📅 ${bestStreak}</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.time}</div><div class="profile-stat-val">⏱️ ${formatTimePlayed(personalStats.timePlayedSec)}</div></div>
+          <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.taps}</div><div class="profile-stat-val">👆 ${fmtNum(totalTaps)}</div></div>
+        </div>
+      `;
+    }
+
+    function renderRulesModal() {
+      const el = document.getElementById('rulesContent');
+      if (!el) return;
+      const lang = gameSettings.lang;
+      const rules = lang === 'en' ? [
+        ['🤖 Fair Play (No Autoclickers)', 'Autoclickers, macros, and tap scripts are blocked automatically. Playing with multiple fingers by hand is allowed.'],
+        ['📢 30-Day Channel Rule', 'Rewards for subscribing to @AgentTapChannel (+10,000 💰, x3 tap, 1 free spin) are rolled back if you unsubscribe within 30 days.'],
+        ['💎 Prestige vs. Reset', 'Prestige keeps your multiplier, skins, achievements, and friends. Local data reset in Settings wipes device progress permanently.'],
+        ['💡 Ideas Board', 'Spam, insults, or off-topic posts in the Ideas tab are removed by the administrator.']
+      ] : lang === 'ua' ? [
+        ['🤖 Чесна гра (без автоклікерів)', 'Автоклікери, макроси та скрипти автоматично блокуються. Швидка гра кількома пальцями руками дозволена.'],
+        ['📢 Правило 30 днів для каналу', 'При відписці від @AgentTapChannel протягом 30 днів усі 3 нагороди за квест автоматично відкочуються.'],
+        ['💎 Переродження і Скидання', 'Переродження зберігає множник, скіни, ачівки та друзів. Повне скидання локальних даних у Налаштуваннях видаляє прогрес назавжди.'],
+        ['💡 Дошка ідей', 'Спам, образи та флуд у розділі «Ідеї» видаляються адміністратором.']
+      ] : [
+        ['🤖 Честная игра (без автокликеров)', 'Автокликеры, макросы и скрипты автоматически блокируются. Быстрая игра руками в несколько пальцев разрешена.'],
+        ['📢 Правило 30 дней для канала', 'При отписке от @AgentTapChannel в течение 30 дней все 3 награды за квест (10 000 💰, x3 клик, рулетка) автоматически откатываются.'],
+        ['💎 Перерождение и Сброс', 'Перерождение сохраняет множитель, скины, ачивки и друзей. Сброс локальных данных в Настройках удаляет прогресс безвозвратно.'],
+        ['💡 Доска идей', 'Спам, оскорбления и флуд в разделе «Идеи» удаляются администратором.']
+      ];
+      el.innerHTML = rules.map(([title, desc]) => `
+        <div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <div class="shop-info-title">${title}</div>
+          <div class="shop-info-desc" style="line-height:1.4;">${desc}</div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('openMyStatsBtn').addEventListener('click', () => {
+      renderMyStatsModal();
+      myStatsModal.classList.add('open');
+    });
+
+    document.getElementById('openRulesBtn').addEventListener('click', () => {
+      renderRulesModal();
+      rulesModal.classList.add('open');
+    });
+
+    document.getElementById('openYoutubeBtn').addEventListener('click', () => {
+      openExternalUrl(YT_CHANNEL_URL);
+    });
+
+    document.getElementById('banSupportBtn').addEventListener('click', () => {
+      const supportUrl = gameSettings.lang === 'en' ? TG_SUPPORT_URL_EN : TG_SUPPORT_URL_RU;
+      openExternalUrl(supportUrl);
+    });
+
+    function renderFaqModal() {
+      const el = document.getElementById('faqContent');
+      if (!el) return;
+      const lang = gameSettings.lang;
+      const faqs = lang === 'en' ? [
+        ['Why were my channel rewards removed?', 'If you leave @AgentTapChannel within 30 days after claiming the quest, the 10,000 💰, x3 tap, and 1 free spin are rolled back automatically.'],
+        ['What is kept after Prestige?', 'Your permanent multiplier, skins, achievements, friends, and daily streak are kept. Coins, upgrades, and temporary boosters reset.'],
+        ['Why did tapping pause for 5 seconds?', 'Anti-autoclicker protection triggers when robotic taps hit the exact same spot repeatedly. Normal multi-finger tapping works freely.'],
+        ['How do I switch numbers to 1.5M format?', 'Open Settings → Number Format → select 1.5M / 100K.']
+      ] : lang === 'ua' ? [
+        ['Чому зникли нагороди за канал?', 'Якщо ви відписалися від @AgentTapChannel протягом 30 днів після виконання квесту, 10 000 💰, x3 клік і 1 рулетка відкочуються автоматично.'],
+        ['Що зберігається після Переродження?', 'Зберігаються постійний множник, скіни, ачівки, друзі та щоденна серія. Монети, прокачки й тимчасові бусти скидаються.'],
+        ['Чому тапи заблокувалися на 5 секунд?', 'Спрацював антиклікер на роботоподібні натискання в одну точку. Звичайна гра руками (навіть у 4 пальці) працює без обмежень.'],
+        ['Як увімкнути короткі числа 1.5M?', 'У Налаштуваннях відкрий «Формат чисел» і обери 1.5M / 100K.']
+      ] : [
+        ['Почему откатились награды за канал?', 'Если вы отписались от @AgentTapChannel в течение 30 дней после выполнения квеста, 10 000 💰, x3 клик и 1 бесплатная рулетка автоматически списываются.'],
+        ['Что остаётся после Перерождения?', 'Сохраняются постоянный множитель, скины, ачивки, друзья и ежедневная серия. Монеты, прокачки и активные бустеры сбрасываются.'],
+        ['Почему клики заблокировались на 5 секунд?', 'Сработала защита от автокликера на частые удары в одну точку. Живая игра руками (даже в 4 пальца) работает свободно.'],
+        ['Как включить компактные числа 1.5M?', 'Открой Настройки → «Формат чисел» и выбери 1.5M / 100K.']
+      ];
+      el.innerHTML = faqs.map(([q, a]) => `
+        <div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <div class="shop-info-title" style="color:var(--accent);">${q}</div>
+          <div class="shop-info-desc" style="line-height:1.4;">${a}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderPublicRanksModal() {
+      const el = document.getElementById('publicRanksList');
+      if (!el) return;
+      const realIdx = getRankIdxByEarned(totalEarned);
+      const lang = gameSettings.lang;
+      const lblStart = lang === 'en' ? 'Start' : 'Старт';
+      const lblThreshold = lang === 'en' ? 'From' : lang === 'ua' ? 'Від' : 'От';
+      const lblReward = lang === 'en' ? 'Reward' : lang === 'ua' ? 'Нагорода' : 'Награда';
+      const stCur = lang === 'en' ? '⭐ Current' : lang === 'ua' ? '⭐ Поточний' : '⭐ Текущий';
+      const stOpen = lang === 'en' ? '✅ Open' : lang === 'ua' ? '✅ Відкрито' : '✅ Открыт';
+      const stLock = lang === 'en' ? '🔒 Locked' : lang === 'ua' ? '🔒 Закрито' : '🔒 Закрыт';
+
+      el.innerHTML = RANKS.map((r, idx) => {
+        const reward = RANK_REWARDS[idx] || 0;
+        const isCur = idx === realIdx;
+        const isOpen = idx <= realIdx;
+        return `
+          <div class="shop-card ${isCur ? 'active-item' : ''}" style="border-color:${r.color};">
+            <div style="min-width:0;">
+              <div class="shop-info-title" style="color:${r.color};">#${idx + 1} ${escapeHtml(getRankName(idx))}</div>
+              <div class="shop-info-desc">${lblThreshold}: <strong>${fmtNum(r.min)} 💰</strong> • ${lblReward}: <strong style="color:#fde047;">${reward > 0 ? '+' + fmtNum(reward) + ' 💰' : lblStart}</strong></div>
+            </div>
+            <button class="action-pill-btn ${isOpen ? 'equipped' : ''}" disabled>${isCur ? stCur : isOpen ? stOpen : stLock}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('openFaqBtn').addEventListener('click', () => {
+      renderFaqModal();
+      faqModal.classList.add('open');
+    });
+
+    document.getElementById('openPublicRanksBtn').addEventListener('click', () => {
+      renderPublicRanksModal();
+      publicRanksModal.classList.add('open');
+    });
+
+    let isAccountBanned = false;
+    async function checkAdminActionsForMe() {
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) return;
+      try {
+        playerIdentity = getOrCreatePlayerIdentity();
+        const actUrl = `${baseUrl}/admin_actions/${encodeURIComponent(playerIdentity.id)}.json`;
+        const resp = await fetch(actUrl);
+        if (!resp.ok) return;
+        const cmd = await resp.json();
+        if (!cmd || typeof cmd !== 'object') return;
+
+        const lastApplied = parseInt(localStorage.getItem('agenttap_last_admin_ts'), 10) || 0;
+        if (cmd.type === 'ban') {
+          isAccountBanned = true;
+          document.getElementById('banOverlay')?.classList.add('open');
+          return;
+        } else if (cmd.type === 'unban') {
+          isAccountBanned = false;
+          document.getElementById('banOverlay')?.classList.remove('open');
+        }
+
+        if ((Number(cmd.ts) || 0) <= lastApplied) return;
+        localStorage.setItem('agenttap_last_admin_ts', String(cmd.ts));
+
+        const val = Math.floor(Number(cmd.value) || 0);
+        if (cmd.type === 'add_coins') {
+          addCoins(val);
+        } else if (cmd.type === 'sub_coins') {
+          coins = Math.max(0, coins - val);
+        } else if (cmd.type === 'set_coins') {
+          coins = Math.max(0, val);
+        } else if (cmd.type === 'set_earned') {
+          totalEarned = Math.max(0, val);
+          currentRankIndex = -1;
+        } else if (cmd.type === 'set_prestige') {
+          prestigeCount = Math.max(0, val);
+        } else if (cmd.type === 'wipe') {
+          coins = 0; totalEarned = 0; prestigeCount = 0;
+          tapLevel = 0; autoLevel = 0; energyLevel = 0; regenLevel = 0;
+          energy = BASE_ENERGY; currentRankIndex = -1;
+          clearAllBoosts();
+        }
+
+        if (cmd.type !== 'ban') {
+          fetch(actUrl, { method: 'DELETE' }).catch(() => {});
+        }
+        saveState();
+        pushProgressToFirebase(true);
+        updateUI();
+      } catch (e) {}
+    }
+
     document.querySelectorAll('#vibroSegGroup .seg-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         gameSettings.vibro = btn.dataset.vibro === '1';
@@ -6087,15 +6669,129 @@
               <div class="profile-stat-val">🎨 ${p.skinsCount || 0} • 🏆 ${p.achCount || 0}</div>
             </div>
           </div>
-          <div class="setting-group" style="margin-bottom:0;">
+          <div class="setting-group" style="margin-bottom:8px;">
             <div class="shop-info-desc"><strong>Пригласил:</strong> ${escapeHtml(refByStr)}</div>
             <div class="shop-info-desc" style="margin-top:3px;"><strong>Промокоды:</strong> ${escapeHtml(promosStr)}</div>
+          </div>
+          <div class="setting-group" style="margin-bottom:0;border-color:rgba(250,204,21,0.45);">
+            <div class="setting-label-row" style="margin-bottom:6px;">
+              <span class="setting-title" style="color:#fde047;font-size:12px;">🛡️ Управление прогрессом</span>
+              <span class="setting-badge" style="color:${p.banned ? '#f87171' : '#4ade80'};">${p.banned ? 'ЗАБАНЕН' : 'АКТИВЕН'}</span>
+            </div>
+            <div class="lb-nick-box" style="margin-bottom:6px;">
+              <input type="number" class="lb-nick-input" id="admTargetCoinsInp" placeholder="Сумма монет" min="0">
+              <button class="lb-refresh-btn" id="admAddCoinsBtn" style="color:#4ade80;">➕</button>
+              <button class="lb-refresh-btn" id="admSubCoinsBtn" style="color:#fca5a5;">➖</button>
+              <button class="lb-refresh-btn" id="admSetCoinsBtn" style="color:#fde047;">✏️</button>
+            </div>
+            <div class="lb-nick-box" style="margin-bottom:6px;">
+              <input type="number" class="lb-nick-input" id="admTargetEarnedInp" placeholder="Общий доход" min="0">
+              <button class="lb-refresh-btn" id="admSetEarnedBtn" style="color:#fde047;">✏️ Доход</button>
+            </div>
+            <div class="lb-nick-box" style="margin-bottom:8px;">
+              <input type="number" class="lb-nick-input" id="admTargetPresInp" placeholder="Престиж (уровень)" min="0">
+              <button class="lb-refresh-btn" id="admSetPresBtn" style="color:#f472b6;">💎 Задать</button>
+            </div>
+            <div class="seg-grid-2">
+              <button class="btn-danger-confirm" id="admWipePlayerBtn">🔄 Откатить в 0</button>
+              <button class="seg-btn" id="admToggleBanBtn" style="border-color:${p.banned ? '#4ade80' : '#f87171'};color:${p.banned ? '#86efac' : '#fca5a5'};">${p.banned ? '✅ Разбанить' : '🚫 Забанить'}</button>
+            </div>
           </div>
         </div>
       `;
 
       const backBtn = document.getElementById('adminPlayerBackBtn');
       if (backBtn) backBtn.addEventListener('click', renderAdminPlayersList);
+
+      async function sendRemotePlayerAction(actionType, numVal = 0) {
+        if (!isOwnerAdmin()) return;
+        const baseUrl = getNormalizedFirebaseUrl();
+        if (!baseUrl) return;
+        const targetId = String(p.id || key);
+        const now = Date.now();
+        const cmd = { type: actionType, value: Number(numVal) || 0, ts: now };
+
+        const curCoins = Number(p.coins) || 0;
+        const curEarned = Number(p.totalEarned) || 0;
+        const patchPlayer = { updatedAt: now };
+
+        if (actionType === 'add_coins') {
+          p.coins = curCoins + cmd.value;
+          p.totalEarned = curEarned + cmd.value;
+          patchPlayer.coins = p.coins;
+          patchPlayer.totalEarned = p.totalEarned;
+        } else if (actionType === 'sub_coins') {
+          p.coins = Math.max(0, curCoins - cmd.value);
+          patchPlayer.coins = p.coins;
+        } else if (actionType === 'set_coins') {
+          p.coins = Math.max(0, cmd.value);
+          patchPlayer.coins = p.coins;
+        } else if (actionType === 'set_earned') {
+          p.totalEarned = Math.max(0, cmd.value);
+          patchPlayer.totalEarned = p.totalEarned;
+        } else if (actionType === 'set_prestige') {
+          p.prestige = Math.max(0, cmd.value);
+          p.mult = getPrestigeMult(p.prestige);
+          patchPlayer.prestige = p.prestige;
+          patchPlayer.mult = p.mult;
+        } else if (actionType === 'wipe') {
+          p.coins = 0; p.totalEarned = 0; p.prestige = 0; p.mult = 1;
+          p.tapLevel = 0; p.autoLevel = 0; p.energyLevel = 0; p.regenLevel = 0;
+          Object.assign(patchPlayer, { coins: 0, totalEarned: 0, prestige: 0, mult: 1, tapLevel: 0, autoLevel: 0, energyLevel: 0, regenLevel: 0, rankIdx: 0, rankName: I18N.ru.ranks[0] });
+        } else if (actionType === 'ban') {
+          p.banned = true;
+          patchPlayer.banned = true;
+        } else if (actionType === 'unban') {
+          p.banned = false;
+          patchPlayer.banned = false;
+        }
+
+        try {
+          await Promise.all([
+            fetch(`${baseUrl}/admin_actions/${encodeURIComponent(targetId)}.json`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(cmd)
+            }),
+            fetch(`${baseUrl}/players/${encodeURIComponent(key)}.json`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(patchPlayer)
+            })
+          ]);
+          showToast('✅ Команда применена игроку');
+          renderAdminPlayerDetail(key);
+        } catch (e) {
+          showToast('⚠️ Ошибка Firebase');
+        }
+      }
+
+      document.getElementById('admAddCoinsBtn')?.addEventListener('click', () => {
+        const v = Math.floor(Number(document.getElementById('admTargetCoinsInp')?.value || 0));
+        if (v > 0) sendRemotePlayerAction('add_coins', v);
+      });
+      document.getElementById('admSubCoinsBtn')?.addEventListener('click', () => {
+        const v = Math.floor(Number(document.getElementById('admTargetCoinsInp')?.value || 0));
+        if (v > 0) sendRemotePlayerAction('sub_coins', v);
+      });
+      document.getElementById('admSetCoinsBtn')?.addEventListener('click', () => {
+        const v = Math.floor(Number(document.getElementById('admTargetCoinsInp')?.value));
+        if (!isNaN(v) && v >= 0) sendRemotePlayerAction('set_coins', v);
+      });
+      document.getElementById('admSetEarnedBtn')?.addEventListener('click', () => {
+        const v = Math.floor(Number(document.getElementById('admTargetEarnedInp')?.value));
+        if (!isNaN(v) && v >= 0) sendRemotePlayerAction('set_earned', v);
+      });
+      document.getElementById('admSetPresBtn')?.addEventListener('click', () => {
+        const v = Math.floor(Number(document.getElementById('admTargetPresInp')?.value));
+        if (!isNaN(v) && v >= 0) sendRemotePlayerAction('set_prestige', v);
+      });
+      document.getElementById('admWipePlayerBtn')?.addEventListener('click', () => {
+        sendRemotePlayerAction('wipe', 0);
+      });
+      document.getElementById('admToggleBanBtn')?.addEventListener('click', () => {
+        sendRemotePlayerAction(p.banned ? 'unban' : 'ban', 0);
+      });
     }
 
     function renderAdminPlayersList() {
@@ -6229,7 +6925,7 @@
         'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
         'agenttap_wheel_spins', 'agenttap_free_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
         'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
-        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts', 'agenttap_secret_bal_date',
+        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts', 'agenttap_secret_bal_date', 'agenttap_personal_stats',
         'agenttap_invited_friends', 'agenttap_rewarded_refs', 'agenttap_channel_sub_quest'
       ];
       keysToRemove.forEach(k => localStorage.removeItem(k));
@@ -6238,6 +6934,7 @@
       totalEarned = 0;
       totalTaps = 0;
       upgradesBought = 0;
+      personalStats = { tapEarned: 0, autoEarned: 0, maxTapHit: 0, overdriveCount: 0, anomaliesCaught: 0, maxDailyStreak: 0, timePlayedSec: 0 };
       tapLevel = 0;
       autoLevel = 0;
       energyLevel = 0;
@@ -6411,6 +7108,7 @@
       localStorage.setItem('agenttap_total_earned', String(Math.floor(totalEarned)));
       localStorage.setItem('agenttap_total_taps', String(totalTaps));
       localStorage.setItem('agenttap_upgrades_bought', String(upgradesBought));
+      localStorage.setItem('agenttap_personal_stats', JSON.stringify(personalStats));
       localStorage.setItem('agenttap_energy', String(energy));
       localStorage.setItem('agenttap_tap_lvl', String(tapLevel));
       localStorage.setItem('agenttap_auto', String(autoLevel));
@@ -7033,6 +7731,7 @@
             }
 
             lastDailyDate = todayKey;
+            if (dailyStreak > personalStats.maxDailyStreak) personalStats.maxDailyStreak = dailyStreak;
             const dayIdx = ((dailyStreak - 1) % 7);
             const rewardObj = DAILY_REWARDS[dayIdx];
             addCoins(rewardObj.coins);
@@ -7352,7 +8051,8 @@
       renderHubContent();
       hubModal.classList.add('open');
       if (currentHubTab === 'quests') {
-        verifyChannelSubscriptionWatch();
+        checkAdminActionsForMe();
+    verifyChannelSubscriptionWatch();
       }
     });
 
@@ -7647,7 +8347,7 @@
       });
     });
 
-    [offlineModal, friendsModal, ideasModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, allRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, ideasModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, allRanksModal, howToPlayModal, changelogModal, myStatsModal, rulesModal, faqModal, publicRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
@@ -7852,6 +8552,7 @@
     }
 
     function spawnFloatingPlus(amount, clientX, clientY, isCrit = false) {
+      if (gameSettings.floatingNumbers === false) return;
       const el = document.createElement('div');
       el.className = isCrit ? 'floating-plus crit' : 'floating-plus';
       el.textContent = isCrit ? `💥 +${fmtNum(amount)}!` : `+${fmtNum(amount)}`;
@@ -7984,6 +8685,7 @@
           overdriveInfinite = false;
           overdriveDurationMs = OVERDRIVE_DURATION_MS;
           overdriveEndTs = Date.now() + OVERDRIVE_DURATION_MS;
+          personalStats.overdriveCount += 1;
           playRewardSound();
           showToast(T().overdriveStartToast);
         }
@@ -8000,6 +8702,8 @@
       const gain = isCrit ? baseTapGain * 2 : baseTapGain;
 
       addCoins(gain);
+      personalStats.tapEarned += gain;
+      if (gain > personalStats.maxTapHit) personalStats.maxTapHit = gain;
       recordTapStat(1);
 
       playTapSound(isCrit);
@@ -8270,6 +8974,7 @@
     setInterval(() => {
       const nowMs = Date.now();
       const dtSec = Math.min(10, Math.max(0.1, (nowMs - lastTickMs) / 1000));
+      personalStats.timePlayedSec += Math.round(dtSec);
       lastTickMs = nowMs;
 
       if (!isOverdriveActive() && comboCharge > 0) {
@@ -8282,6 +8987,7 @@
         const wholeCoins = Math.floor(autoIncomeCarry);
         if (wholeCoins > 0) {
           autoIncomeCarry -= wholeCoins;
+          personalStats.autoEarned += wholeCoins;
           addCoins(wholeCoins);
         }
       }
@@ -8295,6 +9001,7 @@
       if (autosaveCounter >= 10) {
         autosaveCounter = 0;
         saveState();
+        checkAdminActionsForMe();
       }
 
       if (hubModal.classList.contains('open')) {
@@ -8390,6 +9097,7 @@
           overdriveInfinite = true;
           overdriveDurationMs = SECRET_OVERDRIVE_DURATION_MS;
           overdriveEndTs = Date.now() + SECRET_OVERDRIVE_DURATION_MS;
+          personalStats.overdriveCount += 1;
           spawnMegaLightning();
           playRewardSound();
           if (gameSettings.vibro && tg && tg.HapticFeedback) {
