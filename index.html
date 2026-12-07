@@ -4989,23 +4989,37 @@
       if (!listEl) return;
       const fxNames = ['Синие частицы', 'Зелёная матрица', 'Фиолетовые лазеры', 'Огненные искры', 'Красные молнии'];
       const realIdx = getRankIdxByEarned(totalEarned);
+      const selectedIdx = previewRankOverride !== -1 ? previewRankOverride : realIdx;
       listEl.innerHTML = RANKS.map((r, idx) => {
         const reward = RANK_REWARDS[idx] || 0;
-        const isCurrent = idx === realIdx;
-        const isUnlocked = idx <= realIdx;
+        const isSelected = idx === selectedIdx;
+        const isReal = idx === realIdx;
         const fxLabel = fxNames[r.fx] || fxNames[0];
-        const statusTxt = isCurrent ? '⭐ Текущий' : isUnlocked ? '✅ Открыт' : '🔒 Закрыт';
+        const btnHtml = isSelected
+          ? `<button class="action-pill-btn equipped" disabled>✅ Выбран</button>`
+          : `<button class="action-pill-btn" data-selectrank="${idx}">Выбрать</button>`;
         return `
-          <div class="shop-card ${isCurrent ? 'active-item' : ''}" style="border-color:${r.color};">
+          <div class="shop-card ${isSelected ? 'active-item' : ''}" style="border-color:${r.color};">
             <div style="min-width:0;">
-              <div class="shop-info-title" style="color:${r.color};">#${idx + 1} ${escapeHtml(getRankName(idx))}</div>
+              <div class="shop-info-title" style="color:${r.color};">#${idx + 1} ${escapeHtml(getRankName(idx))}${isReal ? ' ⭐' : ''}</div>
               <div class="shop-info-desc">Порог: <strong>${fmtNum(r.min)} 💰</strong> • Награда: <strong style="color:#fde047;">${reward > 0 ? '+' + fmtNum(reward) + ' 💰' : 'Старт'}</strong></div>
               <div class="shop-info-desc">Эффект: ${fxLabel}</div>
             </div>
-            <button class="action-pill-btn ${isUnlocked ? 'equipped' : ''}" disabled>${statusTxt}</button>
+            ${btnHtml}
           </div>
         `;
       }).join('');
+
+      listEl.querySelectorAll('[data-selectrank]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!isOwnerAdmin()) return;
+          const idx = Number(btn.dataset.selectrank);
+          previewRankOverride = idx === realIdx ? -1 : idx;
+          applyRankAndTheme(idx, idx);
+          renderAllRanksModal();
+          showToast(`👁 Тест ранга: ${getRankName(idx)}`);
+        });
+      });
     }
 
     function renderSettingsProfile() {
