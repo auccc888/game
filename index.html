@@ -2373,7 +2373,7 @@
       <div class="setting-group" style="margin-top:10px;margin-bottom:0;">
         <div class="setting-label-row">
           <span class="setting-title" id="aboutGameSettingTitle">ℹ️ Об игре</span>
-          <span class="setting-badge" id="serverStatusBadge">v1.7</span>
+          <span class="setting-badge" id="serverStatusBadge">v1.8</span>
         </div>
         <div class="seg-grid-2" style="gap:6px;">
           <button class="seg-btn" id="openHowToPlayBtn">📖 Как играть</button>
@@ -2483,7 +2483,7 @@
   <div class="modal-backdrop" id="changelogModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title" id="changelogModalTitle">📜 Что нового (v1.7)</div>
+        <div class="modal-title" id="changelogModalTitle">📜 Что нового (v1.8)</div>
         <button class="modal-close-x" data-close="changelogModal">✕</button>
       </div>
       <div class="item-list" id="changelogContent"></div>
@@ -2734,7 +2734,7 @@
 
     let playerIdentity = getOrCreatePlayerIdentity();
 
-    const APP_VERSION = '1.7';
+    const APP_VERSION = '1.8';
     const MAX_DAILY_ADS = 3;
     const AD_COOLDOWN_MS = 5 * 60 * 1000;
     const ADSGRAM_BLOCK_ID = "63569";
@@ -2840,7 +2840,7 @@
         howToPlayBtn: '📖 Как играть',
         changelogBtn: '📜 Что нового',
         howToPlayTitle: '📖 Как играть и механики',
-        changelogTitle: '📜 Что нового (v1.7)',
+        changelogTitle: '📜 Что нового (v1.8)',
         myStatsBtn: '📊 Статистика',
         rulesBtn: '⚖️ Правила',
         myStatsTitle: '📊 Личная статистика',
@@ -3128,7 +3128,7 @@
         howToPlayBtn: '📖 Як грати',
         changelogBtn: '📜 Що нового',
         howToPlayTitle: '📖 Як грати та механіки',
-        changelogTitle: '📜 Що нового (v1.7)',
+        changelogTitle: '📜 Що нового (v1.8)',
         myStatsBtn: '📊 Статистика',
         rulesBtn: '⚖️ Правила',
         myStatsTitle: '📊 Особиста статистика',
@@ -3417,7 +3417,7 @@
         howToPlayBtn: '📖 How to Play',
         changelogBtn: '📜 What’s New',
         howToPlayTitle: '📖 How to Play & Mechanics',
-        changelogTitle: '📜 What’s New (v1.7)',
+        changelogTitle: '📜 What’s New (v1.8)',
         myStatsBtn: '📊 Stats',
         rulesBtn: '⚖️ Rules',
         myStatsTitle: '📊 Personal Stats',
@@ -4152,6 +4152,8 @@
     let wheelSpinsCount = parseInt(localStorage.getItem('agenttap_wheel_spins'), 10) || 0;
     let freeWheelSpins = parseInt(localStorage.getItem('agenttap_free_wheel_spins'), 10) || 0;
     let wheelRotation = parseInt(localStorage.getItem('agenttap_wheel_rot'), 10) || 0;
+    let wheelSpinHistory = safeJsonParse(localStorage.getItem('agenttap_wheel_history'), []);
+    if (!Array.isArray(wheelSpinHistory)) wheelSpinHistory = [];
     let lastWheelSpinTs = parseInt(localStorage.getItem('agenttap_last_wheel_ts'), 10) || 0;
     let isSpinningWheel = false;
     let wheelSpinAnim = null;
@@ -4912,6 +4914,26 @@
             <span>${t.lbCount(sortedList.length)} • 🟢 ${sortedList.filter(p => Date.now() - p.updatedAt <= 300000).length} • 24ч: ${sortedList.filter(p => Date.now() - p.updatedAt <= 86400000).length}</span>
             <button class="lb-refresh-btn" id="refreshLbBtn">${t.lbRefresh}</button>
           </div>
+          ${(() => {
+            if (isHiddenPlayer(playerIdentity)) return '';
+            const myIdx = sortedList.findIndex(p => p.id === playerIdentity.id);
+            if (myIdx < 0) return '';
+            const lang = gameSettings.lang;
+            if (myIdx === 0) {
+              const topTxt = lang === 'en' ? '👑 You are #1 on the server!' : lang === 'ua' ? '👑 Ти на 1 місці на сервері!' : '👑 Ты на 1 месте на сервере!';
+              return `<div class="setting-group" style="margin-bottom:8px;padding:6px 10px;border-color:rgba(250,204,21,0.4);background:rgba(250,204,21,0.08);font-size:11.5px;color:#fde047;font-weight:700;">${topTxt}</div>`;
+            }
+            const above = sortedList[myIdx - 1];
+            const gapTxt = currentLbTab === 'coins'
+              ? `+${fmtNum(Math.max(1, (above.totalEarned || 0) - (sortedList[myIdx].totalEarned || 0)))} 💰`
+              : `+${Math.max(1, (above.prestige || 0) - (sortedList[myIdx].prestige || 0))} 💎`;
+            const lbl = lang === 'en'
+              ? `🎯 Gap to #${myIdx} (${escapeHtml(above.name)}): <strong>${gapTxt}</strong>`
+              : lang === 'ua'
+                ? `🎯 До #${myIdx} (${escapeHtml(above.name)}): <strong>${gapTxt}</strong>`
+                : `🎯 До #${myIdx} (${escapeHtml(above.name)}): <strong>${gapTxt}</strong>`;
+            return `<div class="setting-group" style="margin-bottom:8px;padding:6px 10px;font-size:11.5px;color:#cbd5e1;">${lbl}</div>`;
+          })()}
           <div class="item-list">${rowsHtml}</div>
         </div>
       `;
@@ -6284,6 +6306,7 @@
       if (!el) return;
       const lang = gameSettings.lang;
       const logs = lang === 'en' ? [
+        ['v1.8 — Deep Analytics & Progress', 'Added income share bar (Taps vs Auto vs Bonuses), Closest Goal tracker, gap to next Leaderboard rank, Prestige Before/After comparison, quest reset timers in Stats, and last 5 Wheel spins history.'],
         ['v1.7 — Odds, Collection & Tips', 'Added exact Lucky Wheel odds (16.7% per sector), detailed 13-item collection breakdown, Tip of the Day, and fixed equal-width upgrade buttons.'],
         ['v1.6 — Analytics, Profile & Info', 'Added the About section (Personal Stats with 7-day chart, global online counter, multiplier breakdown, device diagnostics, activity log), How to Play + formulas, Rules, FAQ, Public Ranks, YouTube button, server ping badge, expanded Profile (ID copy, age, top rank, ETA to next rank), Smooth Motion, sound volume (25/60/100%), compact numbers (1.5M), tap numbers toggle, and promo 20PLAYERS.'],
         ['v1.5 — Player Ideas & 4K Fix', 'Added the Ideas & Voting board on the main screen, 120 FPS & 2K quality, 4K GPU optimization, and 4-finger friendly anti-autoclicker.'],
@@ -6293,6 +6316,7 @@
         ['v1.1 — Events, Combo & Top', 'Added Combo & OVERDRIVE x2, Anomaly orbs, Lucky Wheel, daily/weekly/secret missions, offline income, and Firebase leaderboard.'],
         ['v1.0 — AgentTap Launch', 'Core clicker with 4 upgrades, temporary boosters, skin & aura shop, 480p/1080p/4K graphics, and Prestige 💎.']
       ] : lang === 'ua' ? [
+        ['v1.8 — Глибока аналітика та прогрес', 'Додано частку доходу (Тапи vs Авто vs Бонуси), трекер найближчої цілі, відставання до сусіда в Топі, порівняння Престижу До/Після, таймери квестів у Статистиці та історію 5 останніх спінів колеса.'],
         ['v1.7 — Шанси, колекція та поради', 'Додано точні шанси Колеса Фортуни (по 16.7%), детальну розбивку колекції (13 предметів), Пораду дня та вирівняно ширину кнопок покращень.'],
         ['v1.6 — Аналітика, Профіль та Інфо', 'Додано розділ «Про гру» (Особиста статистика з графіком за 7 днів, онлайн на сервері, розбір множника, діагностика пристрою, журнал подій), Як грати + формули, Правила, FAQ, Усі ранги, кнопку YouTube, пінг сервера, розширений Профіль (копіювання ID, стаж, місце в топі, час до рангу), плавний режим, гучність звуку (25/60/100%), компактні числа (1.5M), вимкнення цифр при тапі та промокод 20PLAYERS.'],
         ['v1.5 — Ідеї гравців і 4K', 'Додано дошку Ідей із голосуванням на головний екран, 120 FPS і 2K, оптимізацію 4K та антиклікер з підтримкою 4 пальців.'],
@@ -6302,6 +6326,7 @@
         ['v1.1 — Івенти, Комбо та Топ', 'Шкала Комбо й OVERDRIVE x2, сфери Аномалії, Колесо удачі, щоденні/щотижневі/секретні місії, офлайн-дохід і рейтинг Firebase.'],
         ['v1.0 — Запуск AgentTap', 'Базовий клікер: 4 прокачки, бустери, магазин скінів та аур, графіка 480p/1080p/4K і Переродження 💎.']
       ] : [
+        ['v1.8 — Глубокая аналитика и прогресс', 'Добавлены доля дохода (Тапы vs Авто vs Бонусы), трекер ближайшей цели, отставание от соседа в Топе, сравнение Престижа До/После, таймеры квестов в Статистике и история 5 последних спинов колеса.'],
         ['v1.7 — Шансы, коллекция и советы', 'Добавлены точные шансы Колеса Фортуны (по 16.7%), детальная разбивка коллекции (13 предметов), Совет дня и выровнена ширина кнопок улучшений.'],
         ['v1.6 — Аналитика, Профиль и Инфо', 'Добавлен раздел «Об игре» (Личная статистика с графиком за 7 дней, онлайн на сервере, разбор множителя, диагностика устройства, журнал событий), Как играть + формулы, Правила, FAQ, Все ранги, кнопка YouTube, пинг сервера, расширенный Профиль (копирование ID, стаж, место в топе, время до ранга), плавный режим, громкость звука (25/60/100%), компактные числа (1.5M), отключение цифр при тапе и промокод 20PLAYERS.'],
         ['v1.5 — Идеи игроков и 4K', 'Добавлена доска Идей с голосованием на главный экран, 120 FPS и 2K, оптимизация 4K и антикликер с поддержкой 4 пальцев.'],
@@ -6412,6 +6437,96 @@
           </div>
         </div>
         <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:5px;">⚖️ ${lang === 'en' ? 'Income Breakdown' : lang === 'ua' ? 'Частка доходу' : 'Доля дохода'}</div>
+          ${(() => {
+            const tapE = Math.max(0, Number(personalStats.tapEarned) || 0);
+            const autoE = Math.max(0, Number(personalStats.autoEarned) || 0);
+            const bonusE = Math.max(0, (Number(totalEarned) || 0) - tapE - autoE);
+            const sum = Math.max(1, tapE + autoE + bonusE);
+            const pTap = Math.round((tapE / sum) * 100);
+            const pAuto = Math.round((autoE / sum) * 100);
+            const pBonus = Math.max(0, 100 - pTap - pAuto);
+            const lTap = lang === 'en' ? 'Taps' : lang === 'ua' ? 'Тапи' : 'Тапы';
+            const lAuto = lang === 'en' ? 'Auto' : lang === 'ua' ? 'Авто' : 'Авто';
+            const lBon = lang === 'en' ? 'Bonuses' : lang === 'ua' ? 'Бонуси' : 'Бонусы';
+            return `
+              <div style="display:flex;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.08);margin-bottom:6px;">
+                <div style="width:${pTap}%;background:#38bdf8;"></div>
+                <div style="width:${pAuto}%;background:#4ade80;"></div>
+                <div style="width:${pBonus}%;background:#facc15;"></div>
+              </div>
+              <div class="shop-info-desc" style="display:flex;justify-content:space-between;font-size:11px;">
+                <span>🔵 ${lTap}: <strong>${pTap}%</strong></span>
+                <span>🟢 ${lAuto}: <strong>${pAuto}%</strong></span>
+                <span>🟡 ${lBon}: <strong>${pBonus}%</strong></span>
+              </div>
+            `;
+          })()}
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">🧭 ${lang === 'en' ? 'Closest Goal' : lang === 'ua' ? 'Найближча ціль' : 'Ближайшая цель'}</div>
+          <div class="shop-info-desc" style="line-height:1.45;">
+            ${(() => {
+              const candidates = [];
+              const rIdxNow = getRankIdxByEarned(totalEarned);
+              const nextR = RANKS[rIdxNow + 1];
+              if (nextR) {
+                const pct = Math.min(99, Math.floor((totalEarned / Math.max(1, nextR.min)) * 100));
+                const rem = Math.max(0, nextR.min - totalEarned);
+                candidates.push({
+                  pct,
+                  txt: lang === 'en'
+                    ? `Next rank <strong>${escapeHtml(getRankName(rIdxNow + 1))}</strong>: ${pct}% (need ${fmtNum(rem)} 💰)`
+                    : lang === 'ua'
+                      ? `Наступний ранг <strong>${escapeHtml(getRankName(rIdxNow + 1))}</strong>: ${pct}% (ще ${fmtNum(rem)} 💰)`
+                      : `Следующий ранг <strong>${escapeHtml(getRankName(rIdxNow + 1))}</strong>: ${pct}% (осталось ${fmtNum(rem)} 💰)`
+                });
+              }
+              const pReq = getPrestigeReq(prestigeCount);
+              if (coins < pReq) {
+                const pct = Math.min(99, Math.floor((coins / Math.max(1, pReq)) * 100));
+                candidates.push({
+                  pct,
+                  txt: lang === 'en'
+                    ? `💎 Prestige #${prestigeCount + 1}: ${pct}% (need ${fmtNum(pReq - coins)} 💰)`
+                    : lang === 'ua'
+                      ? `💎 Престиж #${prestigeCount + 1}: ${pct}% (ще ${fmtNum(pReq - coins)} 💰)`
+                      : `💎 Престиж #${prestigeCount + 1}: ${pct}% (осталось ${fmtNum(pReq - coins)} 💰)`
+                });
+              }
+              ACHIEVEMENTS.forEach(a => {
+                if (claimedAchievements.includes(a.id)) return;
+                const val = a.stat === 'taps' ? totalTaps : a.stat === 'totalEarned' ? totalEarned : a.stat === 'upgradesBought' ? upgradesBought : prestigeCount;
+                const pct = Math.min(100, Math.floor((val / Math.max(1, a.target)) * 100));
+                const aTitle = getLocalizedQuestText(a.id)[0] || a.id;
+                candidates.push({
+                  pct,
+                  txt: lang === 'en'
+                    ? `🏆 Achievement <strong>${escapeHtml(aTitle)}</strong>: ${pct}% (${fmtNum(Math.min(val, a.target))}/${fmtNum(a.target)})`
+                    : lang === 'ua'
+                      ? `🏆 Досягнення <strong>${escapeHtml(aTitle)}</strong>: ${pct}% (${fmtNum(Math.min(val, a.target))}/${fmtNum(a.target)})`
+                      : `🏆 Ачивка <strong>${escapeHtml(aTitle)}</strong>: ${pct}% (${fmtNum(Math.min(val, a.target))}/${fmtNum(a.target)})`
+                });
+              });
+              if (!candidates.length) {
+                return lang === 'en' ? '👑 All major goals reached!' : lang === 'ua' ? '👑 Усі основні цілі досягнуто!' : '👑 Все основные цели выполнены!';
+              }
+              candidates.sort((a, b) => b.pct - a.pct);
+              return candidates[0].txt;
+            })()}
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">🕒 ${lang === 'en' ? 'Quest Reset Timers' : lang === 'ua' ? 'Таймери скидання квестів' : 'Таймеры сброса квестов'}</div>
+          <div class="shop-info-desc" style="line-height:1.45;">
+            ${lang === 'en'
+              ? `Daily: <strong>${formatQuestCountdown(getMsUntilNextMidnight(), false)}</strong> • Weekly: <strong>${formatQuestCountdown(getMsUntilNextMondayMidnight(), true)}</strong>`
+              : lang === 'ua'
+                ? `Щоденні: <strong>${formatQuestCountdown(getMsUntilNextMidnight(), false)}</strong> • Тижневі: <strong>${formatQuestCountdown(getMsUntilNextMondayMidnight(), true)}</strong>`
+                : `Ежедневные: <strong>${formatQuestCountdown(getMsUntilNextMidnight(), false)}</strong> • Недельные: <strong>${formatQuestCountdown(getMsUntilNextMondayMidnight(), true)}</strong>`}
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
           <div class="shop-info-title" style="margin-bottom:4px;">🧮 Разбор множителя</div>
           <div class="shop-info-desc" style="line-height:1.45;">
             Престиж <strong>x${getPrestigeMult(prestigeCount)}</strong> × Друзья <strong>x${(1 + getRefBonusPct() / 100).toFixed(2)}</strong> × Бусты <strong>x${((getBoostRemainingSec('x2_income') > 0 ? 2 : 1) * (getBoostRemainingSec('x3_income') > 0 ? 3 : 1) * (getBoostRemainingSec('super_1m') > 0 ? 2.5 : 1))}</strong> = <strong style="color:#4ade80;">x${getIncomeMultiplier().toFixed(2)}</strong>
@@ -6448,8 +6563,17 @@
               const sumTaps = valid.reduce((s, p) => s + (Number(p.totalTaps) || 0), 0);
               const onlineNow = valid.filter(p => Date.now() - (Number(p.updatedAt) || 0) <= 300000).length;
               const active24h = valid.filter(p => Date.now() - (Number(p.updatedAt) || 0) <= 86400000).length;
-              const top1 = [...valid].sort((a, b) => b.totalEarned - a.totalEarned)[0];
-              return `Игроков: <strong>${valid.length}</strong> • 🟢 Онлайн: <strong>${onlineNow}</strong> • 24ч: <strong>${active24h}</strong><br>Всего монет: <strong>${fmtNum(sumCoins)} 💰</strong> • Тапов: <strong>${fmtNum(sumTaps)}</strong><br>Лидер: <strong style="color:#fde047;">${escapeHtml(top1 ? top1.name : '—')}</strong>`;
+              const sorted = [...valid].sort((a, b) => b.totalEarned - a.totalEarned);
+              const top1 = sorted[0];
+              const myIdx = sorted.findIndex(p => p.id === playerIdentity.id);
+              let gapLine = '';
+              if (myIdx === 0) {
+                gapLine = '<br><strong style="color:#fde047;">👑 Ты на 1 месте!</strong>';
+              } else if (myIdx > 0) {
+                const above = sorted[myIdx - 1];
+                gapLine = `<br>🎯 До #${myIdx} (${escapeHtml(above.name)}): <strong style="color:#38bdf8;">+${fmtNum(Math.max(1, above.totalEarned - totalEarned))} 💰</strong>`;
+              }
+              return `Игроков: <strong>${valid.length}</strong> • 🟢 Онлайн: <strong>${onlineNow}</strong> • 24ч: <strong>${active24h}</strong><br>Всего монет: <strong>${fmtNum(sumCoins)} 💰</strong> • Тапов: <strong>${fmtNum(sumTaps)}</strong><br>Лидер: <strong style="color:#fde047;">${escapeHtml(top1 ? top1.name : '—')}</strong>${gapLine}`;
             })()}
           </div>
         </div>
@@ -7750,18 +7874,32 @@
       document.getElementById('prestigeNextText').textContent = t.prestigeNext(nextMult, fmtNum(reqCoins));
       const calcEl = document.getElementById('prestigeCalcText');
       if (calcEl) {
+        const refMult = 1 + getRefBonusPct() / 100;
+        const curTap = getTapPower();
+        const curAuto = getAutoPerSec();
+        const afterTapLv0 = Math.max(1, Math.floor(1 * nextMult * refMult));
+        const afterTapSame = Math.max(1, Math.floor((1 + tapLevel) * nextMult * refMult));
+        const afterAutoSame = Math.max(0, Math.floor(autoLevel * nextMult * refMult));
+        const cmpTxt = gameSettings.lang === 'en'
+          ? `Before: x${curMult} (👆+${fmtNum(curTap)}, 🤖+${fmtNum(curAuto)}/s) → After (Lv.0): x${nextMult} (👆+${fmtNum(afterTapLv0)} | same lvls: 👆+${fmtNum(afterTapSame)}, 🤖+${fmtNum(afterAutoSame)}/s)`
+          : gameSettings.lang === 'ua'
+            ? `До: x${curMult} (👆+${fmtNum(curTap)}, 🤖+${fmtNum(curAuto)}/с) → Після (Рів.0): x${nextMult} (👆+${fmtNum(afterTapLv0)} | з тими ж рівнями: 👆+${fmtNum(afterTapSame)}, 🤖+${fmtNum(afterAutoSame)}/с)`
+            : `До: x${curMult} (👆+${fmtNum(curTap)}, 🤖+${fmtNum(curAuto)}/с) → После (Ур.0): x${nextMult} (👆+${fmtNum(afterTapLv0)} | с теми же ур.: 👆+${fmtNum(afterTapSame)}, 🤖+${fmtNum(afterAutoSame)}/с)`;
+
         if (canPrestige) {
-          calcEl.textContent = gameSettings.lang === 'en' ? '✅ Ready to Prestige!' : gameSettings.lang === 'ua' ? '✅ Готово до переродження!' : '✅ Готово к перерождению!';
+          const rdy = gameSettings.lang === 'en' ? '✅ Ready to Prestige!' : gameSettings.lang === 'ua' ? '✅ Готово до переродження!' : '✅ Готово к перерождению!';
+          calcEl.innerHTML = `${rdy}<br><span style="color:#a5b4fc;">${cmpTxt}</span>`;
         } else {
           const remCoins = Math.max(0, reqCoins - coins);
           const tapsNeed = Math.ceil(remCoins / Math.max(1, getTapPower()));
           const autoS = getAutoPerSec();
           const etaTxt = autoS > 0 ? formatTimePlayed(Math.ceil(remCoins / autoS)) : '—';
-          calcEl.textContent = gameSettings.lang === 'en'
+          const remLine = gameSettings.lang === 'en'
             ? `Need: ${fmtNum(remCoins)} 💰 • ~${fmtNum(tapsNeed)} taps • Auto: ~${etaTxt}`
             : gameSettings.lang === 'ua'
               ? `Залишилось: ${fmtNum(remCoins)} 💰 • ~${fmtNum(tapsNeed)} тапів • Авто: ~${etaTxt}`
               : `Осталось: ${fmtNum(remCoins)} 💰 • ~${fmtNum(tapsNeed)} тапов • Авто: ~${etaTxt}`;
+          calcEl.innerHTML = `${remLine}<br><span style="color:#a5b4fc;">${cmpTxt}</span>`;
         }
       }
 
@@ -7951,12 +8089,43 @@
           channelSubQuest.freeSpinPrize = prize;
         }
 
+        try {
+          const histLabel = (T().wheelLabels && T().wheelLabels[prizeIdx]) ? T().wheelLabels[prizeIdx] : (prize.type === 'coins' ? `+${fmtNum(prize.amount)} 💰` : prize.boostId);
+          wheelSpinHistory.unshift({ idx: prizeIdx, label: histLabel, ts: Date.now() });
+          wheelSpinHistory = wheelSpinHistory.slice(0, 5);
+          localStorage.setItem('agenttap_wheel_history', JSON.stringify(wheelSpinHistory));
+          renderWheelHistoryBox();
+        } catch (e) {}
+
         isSpinningWheel = false;
         if (wrapEl) wrapEl.classList.remove('spinning');
         saveState();
         updateUI();
         updateWheelControlsUI();
       });
+    }
+
+    function renderWheelHistoryBox() {
+      const box = document.getElementById('wheelHistoryBox');
+      if (!box) return;
+      const lang = gameSettings.lang;
+      const title = lang === 'en' ? '📜 Last 5 Spins' : lang === 'ua' ? '📜 Останні 5 спінів' : '📜 Последние 5 спинов';
+      const emptyTxt = lang === 'en' ? 'No spins recorded yet.' : lang === 'ua' ? 'Спінів ще не було.' : 'Спинов пока не было.';
+      if (!wheelSpinHistory.length) {
+        box.innerHTML = `<div class="shop-info-title" style="font-size:12px;margin-bottom:4px;">${title}</div><div class="shop-info-desc" style="font-size:11px;">${emptyTxt}</div>`;
+        return;
+      }
+      const rows = wheelSpinHistory.slice(0, 5).map(item => {
+        const dt = new Date(item.ts || Date.now());
+        const hm = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+        const prizeColor = (WHEEL_PRIZES[item.idx] && WHEEL_PRIZES[item.idx].color) || '#60a5fa';
+        const lbl = (T().wheelLabels && T().wheelLabels[item.idx]) ? T().wheelLabels[item.idx] : item.label;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+          <span style="display:flex;align-items:center;gap:6px;"><span style="width:7px;height:7px;border-radius:50%;background:${prizeColor};"></span><strong>${escapeHtml(lbl)}</strong></span>
+          <span style="color:#94a3b8;font-family:'JetBrains Mono',monospace;">${hm}</span>
+        </div>`;
+      }).join('');
+      box.innerHTML = `<div class="shop-info-title" style="font-size:12px;margin-bottom:4px;">${title}</div>${rows}`;
     }
 
     function updateWheelControlsUI() {
@@ -8249,10 +8418,12 @@
                 }).join('')}
               </div>
             </div>
+            <div class="setting-group" id="wheelHistoryBox" style="width:100%;margin-top:6px;margin-bottom:0;text-align:left;padding:9px 10px;"></div>
           </div>
         `;
 
         drawWheelCanvas(wheelRotation);
+        renderWheelHistoryBox();
 
         const freeSpinBtn = document.getElementById('spinWheelFreeBtn');
         if (freeSpinBtn) {
