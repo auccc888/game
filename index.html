@@ -95,6 +95,35 @@
       flex-shrink: 0;
     }
 
+    .chart-7d {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      align-items: end;
+      height: 78px;
+      padding-top: 12px;
+    }
+    .chart-7d-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 3px;
+    }
+    .chart-7d-bar {
+      width: 100%;
+      min-height: 4px;
+      border-radius: 5px 5px 2px 2px;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      transition: height 0.3s ease;
+    }
+    .chart-7d-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: #94a3b8;
+    }
+
     .profile-stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -520,6 +549,21 @@
     }
 
     /* ==================== КОМБО-ШКАЛА + OVERDRIVE ==================== */
+    .news-banner {
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.14), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(250, 204, 21, 0.42);
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fef08a;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .news-banner.show { display: flex; }
+
     .combo-hud {
       background: rgba(11, 17, 32, 0.72);
       border: 1px solid rgba(56, 189, 248, 0.28);
@@ -862,11 +906,13 @@
 
     .upgrades-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
     }
 
     .upgrade-card {
+      min-width: 0;
+      overflow: hidden;
       background: var(--card-bg);
       backdrop-filter: blur(var(--ui-blur));
       -webkit-backdrop-filter: blur(var(--ui-blur));
@@ -903,7 +949,7 @@
 
     .upg-icon { font-size: 13px; line-height: 1; flex-shrink: 0; }
     .upg-title { font-size: 10px; font-weight: 800; color: #f1f5f9; white-space: nowrap; }
-    .upg-meta { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: #cbd5e1; white-space: nowrap; }
+    .upg-meta { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: #cbd5e1; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
     .upg-btn {
       width: 100%;
@@ -1974,6 +2020,8 @@
 
     <div class="active-boosts-bar" id="activeBoostsBar"></div>
 
+    <div class="news-banner" id="newsBanner"><span id="newsBannerText"></span><button id="closeNewsBannerBtn" style="background:none;border:none;color:#cbd5e1;font-weight:800;cursor:pointer;">✕</button></div>
+
     <!-- Комбо-шкала + Overdrive -->
     <div class="combo-hud" id="comboHud">
       <span class="combo-label" id="comboLabel">⚡ КОМБО</span>
@@ -2325,7 +2373,7 @@
       <div class="setting-group" style="margin-top:10px;margin-bottom:0;">
         <div class="setting-label-row">
           <span class="setting-title" id="aboutGameSettingTitle">ℹ️ Об игре</span>
-          <span class="setting-badge">v1.6</span>
+          <span class="setting-badge" id="serverStatusBadge">v1.7</span>
         </div>
         <div class="seg-grid-2" style="gap:6px;">
           <button class="seg-btn" id="openHowToPlayBtn">📖 Как играть</button>
@@ -2358,6 +2406,7 @@
         <button class="seg-btn" id="adminSpawnAnomalyBtn" style="width:100%;text-align:left;padding:10px 12px;">✨ Заспавнить Аномалию</button>
         <button class="seg-btn" id="adminDbStatsBtn" style="width:100%;text-align:left;padding:10px 12px;">📊 Статистика базы и 20PLAYERS</button>
         <button class="seg-btn" id="adminPlayersInfoBtn" style="width:100%;text-align:left;padding:10px 12px;">🕵️ Информация про игроков</button>
+        <button class="seg-btn" id="adminBacklogBtn" style="width:100%;text-align:left;padding:10px 12px;">📝 Скоро хочу добавить</button>
         <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
           <input type="number" class="lb-nick-input" id="adminSetCoinsInput" placeholder="Баланс (напр. 500000)" min="0">
           <button class="lb-refresh-btn" id="adminSetCoinsBtn" style="border-color:#facc15;color:#fde047;">✏️ Баланс</button>
@@ -2365,6 +2414,11 @@
         <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
           <input type="number" class="lb-nick-input" id="adminSetEarnedInput" placeholder="Общий заработок (напр. 1000000)" min="0">
           <button class="lb-refresh-btn" id="adminSetEarnedBtn" style="border-color:#facc15;color:#fde047;">✏️ Доход</button>
+        </div>
+        <div class="lb-nick-box" style="margin-top:4px;margin-bottom:0;">
+          <input type="text" class="lb-nick-input" id="adminAnnounceInput" placeholder="Объявление всем в игре..." maxlength="120">
+          <button class="lb-refresh-btn" id="adminAnnounceSaveBtn" style="border-color:#4ade80;color:#86efac;">📢</button>
+          <button class="lb-refresh-btn" id="adminAnnounceClearBtn" style="border-color:#f87171;color:#fca5a5;">🗑️</button>
         </div>
       </div>
     </div>
@@ -2378,6 +2432,17 @@
         <button class="modal-close-x" data-close="adminPlayersModal">✕</button>
       </div>
       <div id="adminPlayersContent"></div>
+    </div>
+  </div>
+
+  <!-- Модалка личного списка идей админа -->
+  <div class="modal-backdrop" id="adminBacklogModal">
+    <div class="modal-box" style="border-color:#facc15;">
+      <div class="modal-head">
+        <div class="modal-title" style="color:#fde047;">📝 Скоро хочу добавить</div>
+        <button class="modal-close-x" data-close="adminBacklogModal">✕</button>
+      </div>
+      <div id="adminBacklogContent"></div>
     </div>
   </div>
 
@@ -2418,7 +2483,7 @@
   <div class="modal-backdrop" id="changelogModal">
     <div class="modal-box">
       <div class="modal-head">
-        <div class="modal-title" id="changelogModalTitle">📜 Что нового (v1.6)</div>
+        <div class="modal-title" id="changelogModalTitle">📜 Что нового (v1.7)</div>
         <button class="modal-close-x" data-close="changelogModal">✕</button>
       </div>
       <div class="item-list" id="changelogContent"></div>
@@ -2518,6 +2583,7 @@
       <div class="prestige-box">
         <div class="prestige-stat" id="prestigeCurrentText">Перерождений: 0 • Множитель: x1</div>
         <div class="prestige-stat" id="prestigeNextText" style="color:#fde047;">Следующее: x1.25</div>
+        <div class="prestige-warn" id="prestigeCalcText" style="color:#7dd3fc;margin-bottom:6px;font-family:'JetBrains Mono',monospace;"></div>
         <div class="prestige-warn" id="prestigeWarnText">
           Сбрасывает монеты, прокачки и активные бустеры, но даёт постоянный множитель дохода и сохраняет счётчик перерождений.
         </div>
@@ -2668,6 +2734,7 @@
 
     let playerIdentity = getOrCreatePlayerIdentity();
 
+    const APP_VERSION = '1.7';
     const MAX_DAILY_ADS = 3;
     const AD_COOLDOWN_MS = 5 * 60 * 1000;
     const ADSGRAM_BLOCK_ID = "63569";
@@ -2773,7 +2840,7 @@
         howToPlayBtn: '📖 Как играть',
         changelogBtn: '📜 Что нового',
         howToPlayTitle: '📖 Как играть и механики',
-        changelogTitle: '📜 Что нового (v1.6)',
+        changelogTitle: '📜 Что нового (v1.7)',
         myStatsBtn: '📊 Статистика',
         rulesBtn: '⚖️ Правила',
         myStatsTitle: '📊 Личная статистика',
@@ -3061,7 +3128,7 @@
         howToPlayBtn: '📖 Як грати',
         changelogBtn: '📜 Що нового',
         howToPlayTitle: '📖 Як грати та механіки',
-        changelogTitle: '📜 Що нового (v1.6)',
+        changelogTitle: '📜 Що нового (v1.7)',
         myStatsBtn: '📊 Статистика',
         rulesBtn: '⚖️ Правила',
         myStatsTitle: '📊 Особиста статистика',
@@ -3350,7 +3417,7 @@
         howToPlayBtn: '📖 How to Play',
         changelogBtn: '📜 What’s New',
         howToPlayTitle: '📖 How to Play & Mechanics',
-        changelogTitle: '📜 What’s New (v1.6)',
+        changelogTitle: '📜 What’s New (v1.7)',
         myStatsBtn: '📊 Stats',
         rulesBtn: '⚖️ Rules',
         myStatsTitle: '📊 Personal Stats',
@@ -4041,6 +4108,8 @@
     let totalEarned = Math.max(coins, Math.floor(parseInt(localStorage.getItem('agenttap_total_earned'), 10) || 0));
     let totalTaps = parseInt(localStorage.getItem('agenttap_total_taps'), 10) || 0;
     let upgradesBought = parseInt(localStorage.getItem('agenttap_upgrades_bought'), 10) || 0;
+    let dailyEarningsHistory = safeJsonParse(localStorage.getItem('agenttap_daily_earnings'), {});
+    if (!dailyEarningsHistory || typeof dailyEarningsHistory !== 'object') dailyEarningsHistory = {};
     let personalStats = Object.assign(
       { tapEarned: 0, autoEarned: 0, maxTapHit: 0, overdriveCount: 0, anomaliesCaught: 0, maxDailyStreak: 0, timePlayedSec: 0 },
       safeJsonParse(localStorage.getItem('agenttap_personal_stats'), {})
@@ -4052,6 +4121,18 @@
     let prestigeCount = parseInt(localStorage.getItem('agenttap_prestige'), 10) || 0;
     let usedPromos = safeJsonParse(localStorage.getItem('agenttap_used_promos'), []);
     if (!Array.isArray(usedPromos)) usedPromos = [];
+    let firstSeenTs = parseInt(localStorage.getItem('agenttap_first_seen_ts'), 10) || 0;
+    if (!firstSeenTs) {
+      firstSeenTs = Date.now();
+      localStorage.setItem('agenttap_first_seen_ts', String(firstSeenTs));
+    }
+    let activityLog = safeJsonParse(localStorage.getItem('agenttap_activity_log'), []);
+    if (!Array.isArray(activityLog)) activityLog = [];
+    function logGameEvent(title, delta = '') {
+      activityLog.unshift({ title: String(title), delta: String(delta), ts: Date.now() });
+      if (activityLog.length > 15) activityLog = activityLog.slice(0, 15);
+      localStorage.setItem('agenttap_activity_log', JSON.stringify(activityLog));
+    }
     let lastSeenTs = parseInt(localStorage.getItem('agenttap_last_seen_ts'), 10) || 0;
     let pendingOfflineReward = 0;
     let autoIncomeCarry = 0;
@@ -4149,6 +4230,7 @@
       if (hubModal.classList.contains('open') && currentHubTab === 'quests') {
         renderHubContent();
       }
+      logGameEvent('⚠️ Откат за отписку от канала', '-10 000 💰');
       showToast(T().subQuestRollbackToast);
     }
 
@@ -4222,6 +4304,7 @@
       saveState();
       updateUI();
       renderHubContent();
+      logGameEvent('📢 Канал @AgentTapChannel', '+10 000 💰');
       showToast(t.subQuestRewardToast);
     }
 
@@ -4826,7 +4909,7 @@
             <button class="lb-refresh-btn" id="saveNickBtn">${t.lbSaveNick}</button>
           </div>
           <div class="lb-status-bar">
-            <span>${t.lbCount(sortedList.length)}</span>
+            <span>${t.lbCount(sortedList.length)} • 🟢 ${sortedList.filter(p => Date.now() - p.updatedAt <= 300000).length} • 24ч: ${sortedList.filter(p => Date.now() - p.updatedAt <= 86400000).length}</span>
             <button class="lb-refresh-btn" id="refreshLbBtn">${t.lbRefresh}</button>
           </div>
           <div class="item-list">${rowsHtml}</div>
@@ -5049,6 +5132,7 @@
     const adminModal = document.getElementById('adminModal');
     const adminDbModal = document.getElementById('adminDbModal');
     const adminPlayersModal = document.getElementById('adminPlayersModal');
+    const adminBacklogModal = document.getElementById('adminBacklogModal');
     const promoModal = document.getElementById('promoModal');
     const boostsModal = document.getElementById('boostsModal');
     const skinsModal = document.getElementById('skinsModal');
@@ -5482,7 +5566,34 @@
         </div>
         <div class="profile-stat-item">
           <div class="profile-stat-lbl">${t.profileSkinsPromoLbl}</div>
-          <div class="profile-stat-val">🎨 ${ownedSkins.length} • 🎟 ${usedPromos.length}</div>
+          <div class="profile-stat-val">🎨 ${ownedSkins.length}/13 • 🎟 ${usedPromos.length}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">💎 Престиж / Прогресс</div>
+          <div class="profile-stat-val">${Math.min(100, Math.floor((coins / Math.max(1, getPrestigeReq(prestigeCount))) * 100))}% • 🎮 ${Math.min(100, Math.round(((ownedSkins.length / 13) + (claimedAchievements.length / ACHIEVEMENTS.length) + ((rIdx + 1) / RANKS.length)) / 3 * 100))}%</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">📅 Стаж агента</div>
+          <div class="profile-stat-val">${new Date(firstSeenTs).toLocaleDateString(getNumberLocale())} (${Math.max(1, Math.floor((Date.now() - firstSeenTs) / 86400000) + 1)}д)</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">🏆 Место в топе</div>
+          <div class="profile-stat-val">${(() => {
+            const valid = cachedPlayersList.filter(p => !isHiddenPlayer(p)).sort((a, b) => b.totalEarned - a.totalEarned);
+            const idx = valid.findIndex(p => p.id === playerIdentity.id);
+            return idx >= 0 ? `#${idx + 1} / ${valid.length}` : (valid.length > 0 ? `> ${valid.length}` : '—');
+          })()}</div>
+        </div>
+        <div class="profile-stat-item">
+          <div class="profile-stat-lbl">⏳ До след. ранга</div>
+          <div class="profile-stat-val">${(() => {
+            const nr = RANKS[rIdx + 1];
+            if (!nr) return '👑 Макс';
+            const autoS = getAutoPerSec();
+            if (autoS <= 0) return 'Нужен автоклик';
+            const sec = Math.ceil(Math.max(0, nr.min - totalEarned) / autoS);
+            return '~' + formatTimePlayed(sec);
+          })()}</div>
         </div>
       `;
     }
@@ -6058,6 +6169,60 @@
       });
     });
 
+    const DAILY_TIPS = [
+      {
+        ru: "Тапай 2–4 пальцами одновременно — антикликер разрешает быструю игру руками и быстрее заряжает шкалу OVERDRIVE x2.",
+        ua: "Тапай 2–4 пальцями одночасно — антиклікер дозволяє швидку гру руками та швидше заряджає шкалу OVERDRIVE x2.",
+        en: "Tap with 2–4 fingers at once — the anti-autoclicker allows fast human multi-finger play and charges OVERDRIVE x2 faster."
+      },
+      {
+        ru: "Во время OVERDRIVE x2 расход энергии снижается вдвое — это лучший момент, чтобы выжать максимум монет из батареи.",
+        ua: "Під час OVERDRIVE x2 витрата енергії зменшується вдвічі — це найкращий момент, щоб витиснути максимум монет із батареї.",
+        en: "During OVERDRIVE x2, energy drain is cut in half — the best window to squeeze maximum coins from your battery."
+      },
+      {
+        ru: "Автоклик приносит 60% дохода даже офлайн (до 3 часов отсутствия). Перед сном выгодно вложиться именно в него.",
+        ua: "Автоклік приносить 60% доходу навіть офлайн (до 3 годин відсутності). Перед сном вигідно прокачати саме його.",
+        en: "Autoclicker earns 60% income while offline (up to 3 hours). Upgrading it before going AFK pays off fast."
+      },
+      {
+        ru: "Не пропускай светящиеся аномалии во время тапов — они дают мгновенные монеты, +35% энергии или буст дохода x2 на 20 секунд.",
+        ua: "Не пропускай сяючі аномалії під час тапів — вони дають миттєві монети, +35% енергії або буст доходу x2 на 20 секунд.",
+        en: "Catch glowing anomalies while tapping — they grant instant coins, +35% energy, or a 20s x2 income boost."
+      },
+      {
+        ru: "Приглашённые друзья дают +10 000 💰 сразу и +5% к постоянному доходу за каждого (вплоть до +100% — это удваивает весь доход навсегда).",
+        ua: "Запрошені друзі дають +10 000 💰 одразу і +5% до постійного доходу за кожного (до +100% — це подвоює весь дохід назавжди).",
+        en: "Invited friends give +10,000 💰 instantly and +5% permanent income each (up to +100%, doubling all income forever)."
+      },
+      {
+        ru: "Колесо Фортуны доступно каждые 3 часа, а каждый сектор имеет равный шанс 16.7% (1/6). Иногда выгоднее крутануть ради буста x2 на 2 минуты.",
+        ua: "Колесо Фортуни доступне кожні 3 години, а кожен сектор має рівний шанс 16.7% (1/6). Іноді вигідніше крутнути заради буста x2 на 2 хвилини.",
+        en: "The Lucky Wheel is ready every 3 hours with equal 16.7% (1/6) odds per sector — hitting the 2-minute x2 boost is huge early on."
+      },
+      {
+        ru: "В Настройках можно включить компактные числа (1.5M) и 120 FPS, а на слабых телефонах снизить графику до 480p или включить плавный режим.",
+        ua: "У Налаштуваннях можна увімкнути компактні числа (1.5M) та 120 FPS, а на слабких телефонах знизити графіку до 480p або плавний режим.",
+        en: "In Settings you can toggle compact numbers (1.5M) and 120 FPS, or switch to 480p / Smooth Motion on older phones."
+      },
+      {
+        ru: "Постоянный бонус канала @AgentTapChannel даёт +10 000 💰, x3 клик и бесплатный спин — главное не отписываться в течение 30 дней.",
+        ua: "Постійний бонус каналу @AgentTapChannel дає +10 000 💰, x3 клік і безкоштовний спін — головне не відписуватися протягом 30 днів.",
+        en: "The @AgentTapChannel quest rewards +10,000 💰, x3 tap, and 1 free spin — just stay subscribed for 30 days."
+      }
+    ];
+    let currentTipOffset = 0;
+    function getDailyTipText(offset = 0) {
+      const dayIdx = Math.floor(Date.now() / 86400000);
+      const idx = (dayIdx + offset) % DAILY_TIPS.length;
+      const lang = gameSettings.lang;
+      return {
+        idx: idx + 1,
+        total: DAILY_TIPS.length,
+        text: DAILY_TIPS[idx][lang] || DAILY_TIPS[idx].ru
+      };
+    }
+
     function renderHowToPlayModal() {
       const el = document.getElementById('howToPlayContent');
       if (!el) return;
@@ -6087,12 +6252,31 @@
           ? ['🧮 Точні формули та ліміти', 'Дохід = База × Престиж × (1 + Друзі×5%, макс. +100%) × Бусти × Overdrive. Офлайн: 60% авто/с до 3 год. Колесо: раз на 3 год. Реклама: 3/день (кд 5 хв).']
           : ['🧮 Точные формулы и лимиты', 'Доход = База × Престиж × (1 + Друзья×5%, макс. +100%) × Бустеры × Overdrive. Офлайн: 60% авто/с до 3 ч. Колесо: 1 раз в 3 ч. Реклама: 3/день (кд 5 мин).'];
       items.push(formulaItem);
-      el.innerHTML = items.map(([title, desc]) => `
+      const tip = getDailyTipText(currentTipOffset);
+      const tipTitle = lang === 'en' ? `💡 Tip of the Day (${tip.idx}/${tip.total})` : lang === 'ua' ? `💡 Порада дня (${tip.idx}/${tip.total})` : `💡 Совет дня (${tip.idx}/${tip.total})`;
+      const tipNextLbl = lang === 'en' ? 'Next' : lang === 'ua' ? 'Ще' : 'Ещё';
+      const tipHtml = `
+        <div class="shop-card panel-animate" style="flex-direction:column;align-items:stretch;gap:6px;border-color:rgba(250,204,21,0.45);background:rgba(250,204,21,0.08);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div class="shop-info-title" style="color:#fde047;">${tipTitle}</div>
+            <button type="button" class="action-pill-btn" id="nextDailyTipBtn" style="padding:3px 9px;font-size:11px;">🔄 ${tipNextLbl}</button>
+          </div>
+          <div class="shop-info-desc" style="line-height:1.45;color:#fef9c3;">${tip.text}</div>
+        </div>
+      `;
+      el.innerHTML = tipHtml + items.map(([title, desc]) => `
         <div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;">
           <div class="shop-info-title">${title}</div>
           <div class="shop-info-desc" style="line-height:1.4;">${desc}</div>
         </div>
       `).join('');
+      const nextTipBtn = document.getElementById('nextDailyTipBtn');
+      if (nextTipBtn) {
+        nextTipBtn.addEventListener('click', () => {
+          currentTipOffset = (currentTipOffset + 1) % DAILY_TIPS.length;
+          renderHowToPlayModal();
+        });
+      }
     }
 
     function renderChangelogModal() {
@@ -6100,7 +6284,8 @@
       if (!el) return;
       const lang = gameSettings.lang;
       const logs = lang === 'en' ? [
-        ['v1.6 — Settings & QoL', 'Added compact numbers (1.5M), tap numbers toggle, sound volume, How to Play guide, and Changelog.'],
+        ['v1.7 — Odds, Collection & Tips', 'Added exact Lucky Wheel odds (16.7% per sector), detailed 13-item collection breakdown, Tip of the Day, and fixed equal-width upgrade buttons.'],
+        ['v1.6 — Analytics, Profile & Info', 'Added the About section (Personal Stats with 7-day chart, global online counter, multiplier breakdown, device diagnostics, activity log), How to Play + formulas, Rules, FAQ, Public Ranks, YouTube button, server ping badge, expanded Profile (ID copy, age, top rank, ETA to next rank), Smooth Motion, sound volume (25/60/100%), compact numbers (1.5M), tap numbers toggle, and promo 20PLAYERS.'],
         ['v1.5 — Player Ideas & 4K Fix', 'Added the Ideas & Voting board on the main screen, 120 FPS & 2K quality, 4K GPU optimization, and 4-finger friendly anti-autoclicker.'],
         ['v1.4 — 8 Ranks & Rewards', 'Expanded to 8 ranks with coin rewards on every rank-up, fixed booster energy drain, and added 5-min ad cooldown.'],
         ['v1.3 — Channel Quest & Friends', 'Moved Friends to a standalone window, added smooth UI animations, and added the permanent @AgentTapChannel quest.'],
@@ -6108,7 +6293,8 @@
         ['v1.1 — Events, Combo & Top', 'Added Combo & OVERDRIVE x2, Anomaly orbs, Lucky Wheel, daily/weekly/secret missions, offline income, and Firebase leaderboard.'],
         ['v1.0 — AgentTap Launch', 'Core clicker with 4 upgrades, temporary boosters, skin & aura shop, 480p/1080p/4K graphics, and Prestige 💎.']
       ] : lang === 'ua' ? [
-        ['v1.6 — Налаштування та зручність', 'Додано компактні числа (1.5M), вимкнення цифр при тапі, гучність звуку, довідку «Як грати» та список оновлень.'],
+        ['v1.7 — Шанси, колекція та поради', 'Додано точні шанси Колеса Фортуни (по 16.7%), детальну розбивку колекції (13 предметів), Пораду дня та вирівняно ширину кнопок покращень.'],
+        ['v1.6 — Аналітика, Профіль та Інфо', 'Додано розділ «Про гру» (Особиста статистика з графіком за 7 днів, онлайн на сервері, розбір множника, діагностика пристрою, журнал подій), Як грати + формули, Правила, FAQ, Усі ранги, кнопку YouTube, пінг сервера, розширений Профіль (копіювання ID, стаж, місце в топі, час до рангу), плавний режим, гучність звуку (25/60/100%), компактні числа (1.5M), вимкнення цифр при тапі та промокод 20PLAYERS.'],
         ['v1.5 — Ідеї гравців і 4K', 'Додано дошку Ідей із голосуванням на головний екран, 120 FPS і 2K, оптимізацію 4K та антиклікер з підтримкою 4 пальців.'],
         ['v1.4 — 8 рангів і нагороди', '8 оновлених рангів з нагородами за кожен новий ранг, фікс витрати енергії при бустах, 5-хв кулдаун реклами.'],
         ['v1.3 — Завдання каналу та Друзі', 'Окреме вікно «Друзі», плавні анімації інтерфейсу та постійне завдання за підписку на @AgentTapChannel.'],
@@ -6116,7 +6302,8 @@
         ['v1.1 — Івенти, Комбо та Топ', 'Шкала Комбо й OVERDRIVE x2, сфери Аномалії, Колесо удачі, щоденні/щотижневі/секретні місії, офлайн-дохід і рейтинг Firebase.'],
         ['v1.0 — Запуск AgentTap', 'Базовий клікер: 4 прокачки, бустери, магазин скінів та аур, графіка 480p/1080p/4K і Переродження 💎.']
       ] : [
-        ['v1.6 — Настройки и удобство', 'Добавлены компактные числа (1.5M), отключение цифр при тапе, громкость звука, справка «Как играть» и история обновлений.'],
+        ['v1.7 — Шансы, коллекция и советы', 'Добавлены точные шансы Колеса Фортуны (по 16.7%), детальная разбивка коллекции (13 предметов), Совет дня и выровнена ширина кнопок улучшений.'],
+        ['v1.6 — Аналитика, Профиль и Инфо', 'Добавлен раздел «Об игре» (Личная статистика с графиком за 7 дней, онлайн на сервере, разбор множителя, диагностика устройства, журнал событий), Как играть + формулы, Правила, FAQ, Все ранги, кнопка YouTube, пинг сервера, расширенный Профиль (копирование ID, стаж, место в топе, время до ранга), плавный режим, громкость звука (25/60/100%), компактные числа (1.5M), отключение цифр при тапе и промокод 20PLAYERS.'],
         ['v1.5 — Идеи игроков и 4K', 'Добавлена доска Идей с голосованием на главный экран, 120 FPS и 2K, оптимизация 4K и антикликер с поддержкой 4 пальцев.'],
         ['v1.4 — 8 рангов и награды', '8 обновлённых рангов с денежными наградами за повышение, фикс расхода энергии при бустах и 5-мин кд рекламы.'],
         ['v1.3 — Задание канала и Друзья', 'Отдельное окно «Друзья», плавные анимации и постоянное задание за подписку на @AgentTapChannel.'],
@@ -6127,16 +6314,16 @@
       const roadmapHtml = lang === 'en'
         ? `<div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:#facc15;background:rgba(250,204,21,0.08);">
             <div class="shop-info-title" style="color:#fde047;">🚀 Coming Soon in AgentTap</div>
-            <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• ×5 / MAX upgrade buttons<br>• Safe Crack mini-game (every 6h)<br>• Mega-Crit ×5 (1.5% chance)<br>• Top-3 crown badges 🥇🥈🥉</div>
+            <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• ×5 / MAX upgrade buttons<br>• Safe Crack mini-game (every 6h)<br>• Mega-Crit ×5 (1.5% chance)<br>• Top-3 Podium & crown badges 🥇🥈🥉<br>• Player Titles in Profile & Top 🏷️</div>
           </div>`
         : lang === 'ua'
           ? `<div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:#facc15;background:rgba(250,204,21,0.08);">
               <div class="shop-info-title" style="color:#fde047;">🚀 Скоро в AgentTap</div>
-              <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• Кнопки прокачки ×5 / МАКС<br>• Міні-гра «Злам сейфа» (раз на 6 год)<br>• Мега-крит ×5 (шанс 1.5%)<br>• Медалі Топ-3 біля ніку 🥇🥈🥉</div>
+              <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• Кнопки прокачки ×5 / МАКС<br>• Міні-гра «Злам сейфа» (раз на 6 год)<br>• Мега-крит ×5 (шанс 1.5%)<br>• П’єдестал Топ-3 та медалі 🥇🥈🥉<br>• Титули гравця в Профілі та Топі 🏷️</div>
             </div>`
           : `<div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;border-color:#facc15;background:rgba(250,204,21,0.08);">
               <div class="shop-info-title" style="color:#fde047;">🚀 Скоро в AgentTap</div>
-              <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• Кнопки прокачки ×5 / МАКС<br>• Мини-игра «Взлом сейфа» (раз в 6ч)<br>• Мега-крит ×5 (шанс 1.5%)<br>• Значки Топ-3 рядом с ником 🥇🥈🥉</div>
+              <div class="shop-info-desc" style="line-height:1.4;color:#e2e8f0;">• Кнопки прокачки ×5 / МАКС<br>• Мини-игра «Взлом сейфа» (раз в 6ч)<br>• Мега-крит ×5 (шанс 1.5%)<br>• Пьедестал Топ-3 и медали 🥇🥈🥉<br>• Титулы игрока в Профиле и Топе 🏷️</div>
             </div>`;
       el.innerHTML = roadmapHtml + logs.map(([title, desc]) => `
         <div class="shop-card panel-animate" style="flex-direction:column;align-items:flex-start;gap:4px;">
@@ -6204,6 +6391,80 @@
           <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.streak}</div><div class="profile-stat-val">📅 ${bestStreak}</div></div>
           <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.time}</div><div class="profile-stat-val">⏱️ ${formatTimePlayed(personalStats.timePlayedSec)}</div></div>
           <div class="profile-stat-item"><div class="profile-stat-lbl">${lbls.taps}</div><div class="profile-stat-val">👆 ${fmtNum(totalTaps)}</div></div>
+        </div>
+        <div class="setting-group" style="margin-top:10px;margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">📈 Доход за последние 7 дней</div>
+          <div class="chart-7d">
+            ${(() => {
+              const days = [];
+              for (let i = 6; i >= 0; i--) {
+                const d = new Date(Date.now() - i * 86400000);
+                const key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+                const lbl = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`;
+                days.push({ lbl, val: Number(dailyEarningsHistory[key]) || 0 });
+              }
+              const maxVal = Math.max(1, ...days.map(x => x.val));
+              return days.map(x => {
+                const hPct = x.val > 0 ? Math.max(10, Math.round((x.val / maxVal) * 100)) : 5;
+                return `<div class="chart-7d-col" title="${fmtNum(x.val)}"><div class="chart-7d-bar" style="height:${hPct}%;opacity:${x.val > 0 ? 1 : 0.25};"></div><span class="chart-7d-lbl">${x.lbl}</span></div>`;
+              }).join('');
+            })()}
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">🧮 Разбор множителя</div>
+          <div class="shop-info-desc" style="line-height:1.45;">
+            Престиж <strong>x${getPrestigeMult(prestigeCount)}</strong> × Друзья <strong>x${(1 + getRefBonusPct() / 100).toFixed(2)}</strong> × Бусты <strong>x${((getBoostRemainingSec('x2_income') > 0 ? 2 : 1) * (getBoostRemainingSec('x3_income') > 0 ? 3 : 1) * (getBoostRemainingSec('super_1m') > 0 ? 2.5 : 1))}</strong> = <strong style="color:#4ade80;">x${getIncomeMultiplier().toFixed(2)}</strong>
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">🎨 ${lang === 'en' ? 'Collection Breakdown' : lang === 'ua' ? 'Розбивка колекції' : 'Разбивка коллекции'}</div>
+          <div class="shop-info-desc" style="line-height:1.5;">
+            ${(() => {
+              const cOwn = (cat) => (SKINS[cat] || []).filter(it => ownedSkins.includes(it.id) || it.cost === 0).length;
+              const tot = cOwn('avatar') + cOwn('aura') + cOwn('theme') + cOwn('click');
+              const all = SKINS.avatar.length + SKINS.aura.length + SKINS.theme.length + SKINS.click.length;
+              if (lang === 'en') {
+                return `Unlocked: <strong style="color:#4ade80;">${tot}/${all}</strong><br>🕵️ Avatars: <strong>${cOwn('avatar')}/${SKINS.avatar.length}</strong> • ✨ Auras: <strong>${cOwn('aura')}/${SKINS.aura.length}</strong> • 🎨 Themes: <strong>${cOwn('theme')}/${SKINS.theme.length}</strong> • ⚡ Effects: <strong>${cOwn('click')}/${SKINS.click.length}</strong>`;
+              }
+              if (lang === 'ua') {
+                return `Відкрито: <strong style="color:#4ade80;">${tot}/${all}</strong><br>🕵️ Персонажі: <strong>${cOwn('avatar')}/${SKINS.avatar.length}</strong> • ✨ Аури: <strong>${cOwn('aura')}/${SKINS.aura.length}</strong> • 🎨 Теми: <strong>${cOwn('theme')}/${SKINS.theme.length}</strong> • ⚡ Ефекти: <strong>${cOwn('click')}/${SKINS.click.length}</strong>`;
+              }
+              return `Открыто: <strong style="color:#4ade80;">${tot}/${all}</strong><br>🕵️ Персонажи: <strong>${cOwn('avatar')}/${SKINS.avatar.length}</strong> • ✨ Ауры: <strong>${cOwn('aura')}/${SKINS.aura.length}</strong> • 🎨 Темы: <strong>${cOwn('theme')}/${SKINS.theme.length}</strong> • ⚡ Эффекты: <strong>${cOwn('click')}/${SKINS.click.length}</strong>`;
+            })()}
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;border-color:rgba(250,204,21,0.35);background:rgba(250,204,21,0.06);">
+          <div class="shop-info-title" style="margin-bottom:4px;color:#fde047;">💡 ${lang === 'en' ? 'Tip of the Day' : lang === 'ua' ? 'Порада дня' : 'Совет дня'}</div>
+          <div class="shop-info-desc" style="line-height:1.45;color:#fef9c3;">${getDailyTipText(0).text}</div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">🌍 Глобально по серверу</div>
+          <div class="shop-info-desc" style="line-height:1.45;">
+            ${(() => {
+              const valid = cachedPlayersList.filter(p => !isHiddenPlayer(p));
+              if (valid.length === 0) return 'Открой Топ для загрузки глобальной статистики.';
+              const sumCoins = valid.reduce((s, p) => s + (Number(p.totalEarned) || 0), 0);
+              const sumTaps = valid.reduce((s, p) => s + (Number(p.totalTaps) || 0), 0);
+              const onlineNow = valid.filter(p => Date.now() - (Number(p.updatedAt) || 0) <= 300000).length;
+              const active24h = valid.filter(p => Date.now() - (Number(p.updatedAt) || 0) <= 86400000).length;
+              const top1 = [...valid].sort((a, b) => b.totalEarned - a.totalEarned)[0];
+              return `Игроков: <strong>${valid.length}</strong> • 🟢 Онлайн: <strong>${onlineNow}</strong> • 24ч: <strong>${active24h}</strong><br>Всего монет: <strong>${fmtNum(sumCoins)} 💰</strong> • Тапов: <strong>${fmtNum(sumTaps)}</strong><br>Лидер: <strong style="color:#fde047;">${escapeHtml(top1 ? top1.name : '—')}</strong>`;
+            })()}
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:8px;">
+          <div class="shop-info-title" style="margin-bottom:4px;">📱 Диагностика устройства</div>
+          <div class="shop-info-desc" style="line-height:1.45;">
+            Платформа: <strong>${escapeHtml(tg && tg.platform ? tg.platform : 'Web')}</strong> • Экран: <strong>${window.innerWidth}×${window.innerHeight}</strong> • FPS: <strong>~${measuredFps}</strong><br>
+            Вибрация: <strong>${tg && tg.HapticFeedback ? '✅' : '❌'}</strong> • Stars: <strong>${tg && typeof tg.openInvoice === 'function' ? '✅' : '❌'}</strong>
+          </div>
+        </div>
+        <div class="setting-group" style="margin-bottom:0;">
+          <div class="shop-info-title" style="margin-bottom:4px;">🧾 Журнал событий</div>
+          <div class="shop-info-desc" style="line-height:1.5;">
+            ${activityLog.length === 0 ? 'Событий пока нет.' : activityLog.slice(0, 8).map(ev => `• ${escapeHtml(ev.title)} <strong style="color:#4ade80;">${escapeHtml(ev.delta)}</strong>`).join('<br>')}
+          </div>
         </div>
       `;
     }
@@ -6820,6 +7081,67 @@
       });
     }
 
+
+    const DEFAULT_ADMIN_BACKLOG = [
+      'Еженедельные квесты по 5 заданий (вместо 3)',
+      'Новые ачивки (OVERDRIVE, Аномалии, Колесо, Друзья, ранги)',
+      'Кнопки быстрой прокачки ×5 / МАКС',
+      'Мини-игра «Взлом сейфа» (раз в 6 часов)',
+      'Мега-крит ×5 (шанс 1.5%)',
+      'Пьедестал Топ-3 и медали 🥇🥈🥉 рядом с ником',
+      'Титулы игрока в Профиле и Топе'
+    ];
+    let adminBacklogList = safeJsonParse(localStorage.getItem('agenttap_admin_backlog'), null);
+    if (!Array.isArray(adminBacklogList)) {
+      adminBacklogList = [...DEFAULT_ADMIN_BACKLOG];
+    }
+
+    function renderAdminBacklogModal() {
+      if (!isOwnerAdmin()) return;
+      const el = document.getElementById('adminBacklogContent');
+      if (!el) return;
+      const rows = adminBacklogList.map((item, idx) => `
+        <div class="shop-card" style="padding:8px 10px;">
+          <div class="shop-info-desc" style="color:#f8fafc;flex:1;">${idx + 1}. ${escapeHtml(item)}</div>
+          <button class="action-pill-btn" data-delbacklog="${idx}" style="background:rgba(220,38,38,0.28);border:1px solid #f87171;color:#fca5a5;padding:4px 8px;">✕</button>
+        </div>
+      `).join('');
+
+      el.innerHTML = `
+        <div class="panel-animate">
+          <div class="lb-nick-box" style="margin-bottom:10px;">
+            <input type="text" class="lb-nick-input" id="adminBacklogInput" placeholder="Добавить свою идею..." maxlength="100">
+            <button class="lb-refresh-btn" id="adminBacklogAddBtn" style="border-color:#4ade80;color:#86efac;">➕</button>
+          </div>
+          <div class="item-list">${rows}</div>
+        </div>
+      `;
+
+      document.getElementById('adminBacklogAddBtn')?.addEventListener('click', () => {
+        const inp = document.getElementById('adminBacklogInput');
+        const txt = (inp ? inp.value : '').trim();
+        if (!txt) return;
+        adminBacklogList.push(txt);
+        localStorage.setItem('agenttap_admin_backlog', JSON.stringify(adminBacklogList));
+        renderAdminBacklogModal();
+      });
+
+      el.querySelectorAll('[data-delbacklog]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.delbacklog);
+          adminBacklogList.splice(i, 1);
+          localStorage.setItem('agenttap_admin_backlog', JSON.stringify(adminBacklogList));
+          renderAdminBacklogModal();
+        });
+      });
+    }
+
+    document.getElementById('adminBacklogBtn').addEventListener('click', () => {
+      if (!isOwnerAdmin()) return;
+      renderAdminBacklogModal();
+      adminBacklogModal.classList.add('open');
+    });
+
     document.getElementById('adminPlayersInfoBtn').addEventListener('click', async () => {
       if (!isOwnerAdmin()) return;
       const contentEl = document.getElementById('adminPlayersContent');
@@ -6925,7 +7247,7 @@
         'agenttap_daily_streak', 'agenttap_last_daily_date', 'agenttap_streak_shield',
         'agenttap_wheel_spins', 'agenttap_free_wheel_spins', 'agenttap_wheel_rot', 'agenttap_last_wheel_ts',
         'agenttap_daily_quests', 'agenttap_weekly_quests', 'agenttap_secret_cycle',
-        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts', 'agenttap_secret_bal_date', 'agenttap_personal_stats',
+        'agenttap_used_promos', 'agenttap_last_seen_ts', 'agenttap_ad_date', 'agenttap_ad_count', 'agenttap_last_ad_ts', 'agenttap_secret_bal_date', 'agenttap_personal_stats', 'agenttap_daily_earnings', 'agenttap_activity_log', 'agenttap_first_seen_ts',
         'agenttap_invited_friends', 'agenttap_rewarded_refs', 'agenttap_channel_sub_quest'
       ];
       keysToRemove.forEach(k => localStorage.removeItem(k));
@@ -6934,7 +7256,11 @@
       totalEarned = 0;
       totalTaps = 0;
       upgradesBought = 0;
+      dailyEarningsHistory = {};
       personalStats = { tapEarned: 0, autoEarned: 0, maxTapHit: 0, overdriveCount: 0, anomaliesCaught: 0, maxDailyStreak: 0, timePlayedSec: 0 };
+      activityLog = [];
+      firstSeenTs = Date.now();
+      localStorage.setItem('agenttap_first_seen_ts', String(firstSeenTs));
       tapLevel = 0;
       autoLevel = 0;
       energyLevel = 0;
@@ -6992,6 +7318,8 @@
       refreshQuestPeriods();
       coins += intAmount;
       totalEarned += intAmount;
+      const dk = getTodayKey();
+      dailyEarningsHistory[dk] = (Number(dailyEarningsHistory[dk]) || 0) + intAmount;
       dailyQuestStats.earned += intAmount;
       weeklyQuestStats.earned += intAmount;
       secretCycleStats.earned += intAmount;
@@ -7109,6 +7437,7 @@
       localStorage.setItem('agenttap_total_taps', String(totalTaps));
       localStorage.setItem('agenttap_upgrades_bought', String(upgradesBought));
       localStorage.setItem('agenttap_personal_stats', JSON.stringify(personalStats));
+      localStorage.setItem('agenttap_daily_earnings', JSON.stringify(dailyEarningsHistory));
       localStorage.setItem('agenttap_energy', String(energy));
       localStorage.setItem('agenttap_tap_lvl', String(tapLevel));
       localStorage.setItem('agenttap_auto', String(autoLevel));
@@ -7330,7 +7659,25 @@
       const list = SKINS[currentSkinTab] || [];
       const eqId = equippedSkins[currentSkinTab];
 
-      skinsList.innerHTML = list.map(item => {
+      const countOwnedCat = (cat) => (SKINS[cat] || []).filter(it => ownedSkins.includes(it.id) || it.cost === 0).length;
+      const totalOwnedAll = ['avatar', 'aura', 'theme', 'click'].reduce((s, c) => s + countOwnedCat(c), 0);
+      const totalAvailAll = ['avatar', 'aura', 'theme', 'click'].reduce((s, c) => s + (SKINS[c] || []).length, 0);
+      const colSummaryTitle = gameSettings.lang === 'en' ? 'Collection' : gameSettings.lang === 'ua' ? 'Колекція' : 'Коллекция';
+      const colSummaryHtml = `
+        <div class="setting-group" style="margin-bottom:8px;padding:8px 10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-bottom:4px;">
+            <span style="font-weight:700;color:#e2e8f0;">🎨 ${colSummaryTitle}</span>
+            <strong style="color:#4ade80;">${totalOwnedAll} / ${totalAvailAll} (${Math.round((totalOwnedAll / Math.max(1, totalAvailAll)) * 100)}%)</strong>
+          </div>
+          <div class="shop-info-desc" style="font-size:11px;display:flex;flex-wrap:wrap;gap:8px;">
+            <span>🕵️ ${countOwnedCat('avatar')}/${SKINS.avatar.length}</span>
+            <span>✨ ${countOwnedCat('aura')}/${SKINS.aura.length}</span>
+            <span>🎨 ${countOwnedCat('theme')}/${SKINS.theme.length}</span>
+            <span>⚡ ${countOwnedCat('click')}/${SKINS.click.length}</span>
+          </div>
+        </div>
+      `;
+      skinsList.innerHTML = colSummaryHtml + list.map(item => {
         const isOwned = ownedSkins.includes(item.id) || item.cost === 0;
         const isEquipped = eqId === item.id;
         const sInfo = t.skins[item.id] || { title: item.id, desc: '' };
@@ -7401,6 +7748,22 @@
 
       document.getElementById('prestigeCurrentText').textContent = t.prestigeCurrent(prestigeCount, curMult);
       document.getElementById('prestigeNextText').textContent = t.prestigeNext(nextMult, fmtNum(reqCoins));
+      const calcEl = document.getElementById('prestigeCalcText');
+      if (calcEl) {
+        if (canPrestige) {
+          calcEl.textContent = gameSettings.lang === 'en' ? '✅ Ready to Prestige!' : gameSettings.lang === 'ua' ? '✅ Готово до переродження!' : '✅ Готово к перерождению!';
+        } else {
+          const remCoins = Math.max(0, reqCoins - coins);
+          const tapsNeed = Math.ceil(remCoins / Math.max(1, getTapPower()));
+          const autoS = getAutoPerSec();
+          const etaTxt = autoS > 0 ? formatTimePlayed(Math.ceil(remCoins / autoS)) : '—';
+          calcEl.textContent = gameSettings.lang === 'en'
+            ? `Need: ${fmtNum(remCoins)} 💰 • ~${fmtNum(tapsNeed)} taps • Auto: ~${etaTxt}`
+            : gameSettings.lang === 'ua'
+              ? `Залишилось: ${fmtNum(remCoins)} 💰 • ~${fmtNum(tapsNeed)} тапів • Авто: ~${etaTxt}`
+              : `Осталось: ${fmtNum(remCoins)} 💰 • ~${fmtNum(tapsNeed)} тапов • Авто: ~${etaTxt}`;
+        }
+      }
 
       const doBtn = document.getElementById('doPrestigeBtn');
       doBtn.disabled = !canPrestige;
@@ -7432,6 +7795,7 @@
       saveState();
       updateUI();
       renderPrestigeModal();
+      logGameEvent('💎 Перерождение #' + prestigeCount, 'x' + getPrestigeMult(prestigeCount));
       showToast(T().prestigeToast(prestigeCount, getPrestigeMult(prestigeCount)));
     });
 
@@ -7823,6 +8187,7 @@
             saveState();
             updateUI();
             renderHubContent();
+            logGameEvent('📋 Задание', '+' + fmtNum(q.reward) + ' 💰');
             showToast(t.questToast(fmtNum(q.reward)));
           });
         });
@@ -7866,6 +8231,24 @@
             <button class="btn-stars" id="spinWheelAdBtn" ${isSpinningWheel ? 'disabled' : ''}>
               ${t.wheelAdSpinBtn}
             </button>
+            <div class="setting-group" style="width:100%;margin-top:8px;margin-bottom:0;text-align:left;padding:9px 10px;">
+              <div class="shop-info-title" style="font-size:12px;margin-bottom:6px;">
+                ${gameSettings.lang === 'en' ? '🎯 Exact Sector Odds (16.7% each)' : gameSettings.lang === 'ua' ? '🎯 Точні шанси секторів (по 16.7%)' : '🎯 Точные шансы секторов (по 16.7%)'}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                ${WHEEL_PRIZES.map((p, idx) => {
+                  const lbl = (t.wheelLabels && t.wheelLabels[idx]) ? t.wheelLabels[idx] : '';
+                  const pct = (100 / WHEEL_PRIZES.length).toFixed(1);
+                  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:4px 7px;border-radius:8px;background:rgba(255,255,255,0.05);font-size:11px;">
+                    <span style="display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                      <span style="width:8px;height:8px;border-radius:50%;background:${p.color};flex-shrink:0;"></span>
+                      <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(lbl)}</span>
+                    </span>
+                    <strong style="color:#a5b4fc;flex-shrink:0;">${pct}%</strong>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
           </div>
         `;
 
@@ -8347,7 +8730,7 @@
       });
     });
 
-    [offlineModal, friendsModal, ideasModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, allRanksModal, howToPlayModal, changelogModal, myStatsModal, rulesModal, faqModal, publicRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
+    [offlineModal, friendsModal, ideasModal, settingsModal, adminModal, adminDbModal, adminPlayersModal, adminBacklogModal, allRanksModal, howToPlayModal, changelogModal, myStatsModal, rulesModal, faqModal, publicRanksModal, promoModal, boostsModal, skinsModal, prestigeModal, hubModal, leaderboardModal].forEach(modal => {
       modal.addEventListener('click', (e) => {
         if (e.target === modal) {
           modal.classList.remove('open');
@@ -8395,6 +8778,7 @@
       saveState();
       updateUI();
       offlineModal.classList.remove('open');
+      logGameEvent('🕵️ Офлайн-доход', '+' + fmtNum(gained) + ' 💰');
       showToast(T().offlineToast(fmtNum(gained)));
     }
 
@@ -8497,8 +8881,9 @@
       const energyCost = getEnergyCost();
       const regenCost = getRegenCost();
 
-      tapLvlTextEl.textContent = `${t.lvl}${tapLevel} • +1`;
-      autoLvlTextEl.textContent = `${t.lvl}${autoLevel} • +1/${t.sec}`;
+      const realGainPerLvl = Math.max(1, Math.floor(getIncomeMultiplier()));
+      tapLvlTextEl.textContent = `${t.lvl}${tapLevel} • +${fmtNum(realGainPerLvl)}`;
+      autoLvlTextEl.textContent = `${t.lvl}${autoLevel} • +${fmtNum(realGainPerLvl)}/${t.sec}`;
       energyLvlTextEl.textContent = `${t.lvl}${energyLevel} • +${ENERGY_PER_LEVEL}`;
       regenLvlTextEl.textContent = `${t.lvl}${regenLevel} • ${regenSec}→${regenSec + REGEN_PER_LEVEL}/${t.sec}`;
 
@@ -9034,7 +9419,86 @@
         saveState();
       } else {
         lastTickMs = Date.now();
-        checkOfflineEarnings();
+    
+    async function pingFirebaseStatus() {
+      const badge = document.getElementById('serverStatusBadge');
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!badge || !baseUrl) return;
+      const t0 = performance.now();
+      try {
+        const r = await fetch(`${baseUrl}/announcement.json`);
+        const ms = Math.round(performance.now() - t0);
+        if (r.ok) {
+          badge.textContent = `v${APP_VERSION} • 🟢 ${ms}мс`;
+          badge.style.color = '#4ade80';
+          const ann = await r.json();
+          const banner = document.getElementById('newsBanner');
+          const txt = document.getElementById('newsBannerText');
+          if (banner && txt && ann && ann.text && localStorage.getItem('agenttap_dismissed_ann') !== String(ann.updatedAt || ann.text)) {
+            txt.textContent = `📢 ${ann.text}`;
+            banner.dataset.annKey = String(ann.updatedAt || ann.text);
+            banner.classList.add('show');
+          }
+        } else {
+          badge.textContent = `v${APP_VERSION} • 🔴 Офлайн`;
+          badge.style.color = '#f87171';
+        }
+      } catch (e) {
+        badge.textContent = `v${APP_VERSION} • 🔴 Нет сети`;
+        badge.style.color = '#f87171';
+      }
+    }
+
+    document.getElementById('closeNewsBannerBtn')?.addEventListener('click', () => {
+      const banner = document.getElementById('newsBanner');
+      if (banner) {
+        if (banner.dataset.annKey) localStorage.setItem('agenttap_dismissed_ann', banner.dataset.annKey);
+        banner.classList.remove('show');
+      }
+    });
+
+    document.getElementById('adminAnnounceSaveBtn')?.addEventListener('click', async () => {
+      if (!isOwnerAdmin()) return;
+      const inp = document.getElementById('adminAnnounceInput');
+      const text = (inp ? inp.value : '').trim();
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!text || !baseUrl) return;
+      await fetch(`${baseUrl}/announcement.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, updatedAt: Date.now() })
+      });
+      pingFirebaseStatus();
+      showToast('📢 Объявление опубликовано!');
+    });
+
+    document.getElementById('adminAnnounceClearBtn')?.addEventListener('click', async () => {
+      if (!isOwnerAdmin()) return;
+      const baseUrl = getNormalizedFirebaseUrl();
+      if (!baseUrl) return;
+      await fetch(`${baseUrl}/announcement.json`, { method: 'DELETE' });
+      document.getElementById('newsBanner')?.classList.remove('show');
+      showToast('🗑️ Объявление убрано!');
+    });
+
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      pingFirebaseStatus();
+    });
+
+    function checkAutoShowChangelog() {
+      const seenVer = localStorage.getItem('agenttap_seen_version');
+      if (seenVer !== APP_VERSION) {
+        localStorage.setItem('agenttap_seen_version', APP_VERSION);
+        if (!offlineModal.classList.contains('open')) {
+          renderChangelogModal();
+          changelogModal.classList.add('open');
+        }
+      }
+    }
+
+    checkOfflineEarnings();
+    pingFirebaseStatus();
+    checkAutoShowChangelog();
         verifyChannelSubscriptionWatch();
       }
     });
@@ -9105,6 +9569,7 @@
           }
           saveState();
           updateUI();
+          logGameEvent('🕵️ Секретный протокол', '+75 000 💰');
           showToast(T().secretBalToast);
         }
       });
